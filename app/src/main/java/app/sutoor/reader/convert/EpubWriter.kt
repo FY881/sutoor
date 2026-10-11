@@ -18,6 +18,8 @@ data class BookContent(
     val language: String,
     val chapters: List<Chapter>,
     val resources: List<Resource> = emptyList(),
+    /** [track-a] path of the resource that is the cover image (MOBI/AZW3 EXTH 201, FB3), marked cover-image in the OPF. */
+    val cover: String? = null,
 )
 
 /** Writes a minimal, valid EPUB 3 so every text format goes through one reader engine. */
@@ -70,7 +72,10 @@ object EpubWriter {
             manifest.append("<item id=\"nav\" href=\"nav.xhtml\" media-type=\"application/xhtml+xml\" properties=\"nav\"/>")
             manifest.append("<item id=\"css\" href=\"style.css\" media-type=\"text/css\"/>")
             chapters.indices.forEach { manifest.append("<item id=\"ch$it\" href=\"ch$it.xhtml\" media-type=\"application/xhtml+xml\"/>") }
-            book.resources.forEachIndexed { i, r -> manifest.append("<item id=\"r$i\" href=\"${Text.esc(r.path)}\" media-type=\"${r.mediaType}\"/>") }
+            book.resources.forEachIndexed { i, r ->
+                val coverProp = if (r.path == book.cover) " properties=\"cover-image\"" else "" // [track-a]
+                manifest.append("<item id=\"r$i\" href=\"${Text.esc(r.path)}\" media-type=\"${r.mediaType}\"$coverProp/>")
+            }
             val spine = chapters.indices.joinToString("") { "<itemref idref=\"ch$it\"/>" }
             val author = book.author?.takeIf { it.isNotBlank() }?.let { "<dc:creator>${Text.esc(it)}</dc:creator>" } ?: ""
             put("OEBPS/content.opf", """<?xml version="1.0" encoding="UTF-8"?>
