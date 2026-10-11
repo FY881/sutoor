@@ -1,0 +1,89 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.plugin.compose")
+}
+
+val readium = "3.4.0"
+val screenshots = providers.gradleProperty("screenshots").isPresent
+
+android {
+    namespace = "app.sutoor.reader"
+    compileSdk = 37
+    compileSdkMinor = 2
+    defaultConfig {
+        applicationId = "app.sutoor.reader"
+        minSdk = 26
+        targetSdk = 36
+        versionCode = 3
+        versionName = "0.3.0"
+        vectorDrawables.useSupportLibrary = true
+    }
+    signingConfigs {
+        create("sutoor") {
+            storeFile = file("../../keys/sutoor.jks")
+            storePassword = System.getenv("SUTOOR_KS_PASS") ?: ""
+            keyAlias = "sutoor"
+            keyPassword = System.getenv("SUTOOR_KS_PASS") ?: ""
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix = ".dev"; versionNameSuffix = "-dev" }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("sutoor")
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
+    }
+    buildFeatures { compose = true; buildConfig = true }
+    packaging { resources.excludes += setOf("META-INF/*.kotlin_module", "META-INF/AL2.0", "META-INF/LGPL2.1") }
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = screenshots
+        unitTests.all { t ->
+            if (screenshots) {
+                t.systemProperty("roborazzi.test.record", "true")
+                t.systemProperty("robolectric.graphicsMode", "NATIVE")
+                t.maxHeapSize = "3g"
+            } else t.exclude("**/screenshots/**")
+        }
+    }
+    // Roborazzi screenshot tests live in src/screenshotTest and only compile with -Pscreenshots (x86_64 CI):
+    // Robolectric's native graphics have no linux-arm64 build, so the local arm64 build skips them.
+    if (screenshots) sourceSets.getByName("test").apply { java.srcDir("src/screenshotTest/java"); kotlin.srcDir("src/screenshotTest/java") }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    implementation(platform("androidx.compose:compose-bom:2026.09.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    implementation("androidx.activity:activity-compose:1.13.0")
+    implementation("androidx.appcompat:appcompat:1.8.0")
+    implementation("androidx.fragment:fragment-ktx:1.9.0")
+    implementation("androidx.core:core-ktx:1.19.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
+    implementation("androidx.documentfile:documentfile:1.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    implementation("org.readium.kotlin-toolkit:readium-shared:$readium")
+    implementation("org.readium.kotlin-toolkit:readium-streamer:$readium")
+    implementation("org.readium.kotlin-toolkit:readium-navigator:$readium")
+    implementation("org.readium.kotlin-toolkit:readium-adapter-pdfium:$readium")
+    implementation("org.jsoup:jsoup:1.23.2")
+    // Glass: real backdrop blur + Liquid-Glass refraction (Apache-2.0, github.com/chrisbanes/haze)
+    implementation("dev.chrisbanes.haze:haze-blur:2.0.1")
+    implementation("dev.chrisbanes.haze:haze-glass:2.0.1")
+    testImplementation("junit:junit:4.13.2")
+    if (screenshots) {
+        testImplementation("org.robolectric:robolectric:4.17")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi:1.76.0")
+        testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.76.0")
+        testImplementation("androidx.compose.ui:ui-test-junit4")
+        debugImplementation("androidx.compose.ui:ui-test-manifest")
+    }
+}

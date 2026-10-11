@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Sutoor" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="colorPrimary">@color/ink</item>
+        <item name="colorAccent">@color/amber</item>
+    </style>
+    <color name="bg">#FBF8F3</color>
+    <color name="ink">#0F4C5C</color>
+    <color name="amber">#E09F3E</color>
+    <color name="icon_bg">#0F4C5C</color>
+</resources>

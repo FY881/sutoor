@@ -1,0 +1,201 @@
+package app.sutoor.reader.ui
+
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.lifecycleScope
+import app.sutoor.reader.R
+import app.sutoor.reader.app
+import app.sutoor.reader.data.Annotation
+import app.sutoor.reader.data.Book
+import app.sutoor.reader.data.BookFormat
+import app.sutoor.reader.reader.ReaderActivity
+import app.sutoor.reader.reader.TextActions
+import app.sutoor.reader.ui.glass.GlassDialog
+import app.sutoor.reader.ui.glass.GlassTextAction
+import app.sutoor.reader.ui.glass.Glass
+import kotlinx.coroutines.launch
+
+class MainActivity : AppCompatActivity() {
+
+    private val pickFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> uri?.let { importAndOpen(it) } }
+    private val pickFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        uri ?: return@registerForActivityResult
+        runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+            .onFailure { runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) } }
+        app.prefs.addFolder(uri.toString())
+        rescan()
+    }
+    private var pendingOp: Pair<Book, FileOp>? = null
+    private val pickTarget = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        val op = pendingOp; pendingOp = null
+        if (uri == null || op == null) return@registerForActivityResult
+        runCatching { contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION) }
+        lifecycleScope.launch {
+            val ok = app.library.copyTo(op.first, uri, op.second == FileOp.MOVE)
+            Toast.makeText(this@MainActivity, if (ok) R.string.done else R.string.op_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+    private val legacyPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) { hasAccess.value = app.library.hasAllFilesAccess(); rescan() }
+
+    private val hasAccess = mutableStateOf(false)
+    private val firstRun = mutableStateOf(false)
+    private val aboutId = mutableStateOf<Long?>(null)
+    private val settingsOpen = mutableStateOf(false)
+    private val renameBook = mutableStateOf<Book?>(null)
+    private val deleteBook = mutableStateOf<Book?>(null)
+    private val supportOpen = mutableStateOf(false)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        hasAccess.value = app.library.hasAllFilesAccess()
+        firstRun.value = !app.prefs.onboarded
+        setContent {
+            val s by app.prefs.app.collectAsState()
+            LaunchedEffect(s.fullscreen) { applyFullscreen(s.fullscreen == "reading_library") }
+            SutoorTheme(appTheme = s.appTheme, dynamic = s.dynamicColor, accent = s.accent) {
+                val actions = LibraryActions(
+                    open = ::openBook,
+                    pickFile = { pickFile.launch(arrayOf("*/*")) },
+                    pickFolder = { pickFolder.launch(null) },
+                    grantAll = ::requestAllFiles,
+                    rescan = ::rescan,
+                    openAbout = { aboutId.value = it.id },
+                    openSettings = { settingsOpen.value = true },
+                    shareFiles = ::shareFiles,
+                    fileOp = ::fileOp,
+                    openAnnotation = ::openAnnotation,
+                    feedback = ::feedback,
+                    support = { supportOpen.value = true },
+                )
+                when {
+                    firstRun.value -> FirstRunScreen(
+                        hasAccess = hasAccess.value, onRequestAccess = ::requestAllFiles, onPermissionSettings = ::openAppSettings,
+                        onPickFolder = { pickFolder.launch(null) }, onPickFile = { pickFile.launch(arrayOf("*/*")) }, onClose = { finish() },
+                        onDone = { app.prefs.onboarded = true; app.prefs.setApp(app.prefs.app.value.copy(section = "BOOKS")); firstRun.value = false },
+                    )
+                    settingsOpen.value -> SettingsScreen(onBack = { settingsOpen.value = false })
+                    aboutId.value != null -> AboutDocScreen(aboutId.value!!, onBack = { aboutId.value = null }, onRead = { openBook(it) }, actions = actions)
+                    else -> LibraryScreen(actions)
+                }
+                renameBook.value?.let { b ->
+                    TextInputDialog(stringResource(R.string.rename_file), b.fileName, { renameBook.value = null }) { n ->
+                        if (n.isNotBlank()) lifecycleScope.launch { if (!app.library.rename(b, n)) Toast.makeText(this@MainActivity, R.string.op_failed, Toast.LENGTH_SHORT).show() }
+                    }
+                }
+                deleteBook.value?.let { b ->
+                    GlassDialog(onDismiss = { deleteBook.value = null }, title = stringResource(R.string.delete_file),
+                        confirm = { GlassTextAction(stringResource(R.string.delete), { deleteBook.value = null; lifecycleScope.launch { app.library.deleteFile(b) } }, Color(0xFFFF8A80)) },
+                        dismiss = { GlassTextAction(stringResource(R.string.cancel), { deleteBook.value = null }, Glass.colors.textSecondary) }) {
+                        Text(stringResource(R.string.delete_file_confirm, b.fileName))
+                    }
+                }
+                if (supportOpen.value) GlassDialog(onDismiss = { supportOpen.value = false }, title = stringResource(R.string.support_reader),
+                    confirm = { GlassTextAction(stringResource(R.string.m_share_app), { supportOpen.value = false; TextActions.share(this, getString(R.string.share_app_text)) }) },
+                    dismiss = { GlassTextAction(stringResource(R.string.cancel), { supportOpen.value = false }, Glass.colors.textSecondary) }) {
+                    Text(stringResource(R.string.support_body))
+                }
+            }
+        }
+        handleIntent(intent)
+        if (savedInstanceState == null && app.prefs.onboarded && app.prefs.app.value.readOnStart && intent?.action == Intent.ACTION_MAIN) {
+            app.repo.book(app.prefs.lastBookId)?.takeIf { !it.inTrash && !it.missing }?.let { openBook(it) }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); handleIntent(intent) }
+
+    override fun onResume() {
+        super.onResume()
+        hasAccess.value = app.library.hasAllFilesAccess()
+        if (app.prefs.onboarded && app.prefs.app.value.autoScan) rescan()
+    }
+
+    private fun applyFullscreen(on: Boolean) {
+        val c = WindowInsetsControllerCompat(window, window.decorView)
+        c.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        if (on) c.hide(WindowInsetsCompat.Type.statusBars()) else c.show(WindowInsetsCompat.Type.statusBars())
+        WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+    }
+
+    private fun handleIntent(i: Intent?) {
+        val uri = when (i?.action) {
+            Intent.ACTION_VIEW -> i.data
+            Intent.ACTION_SEND -> if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else @Suppress("DEPRECATION") i.getParcelableExtra(Intent.EXTRA_STREAM)
+            else -> null
+        } ?: return
+        i?.action = null
+        importAndOpen(uri)
+    }
+
+    private fun importAndOpen(uri: Uri) {
+        lifecycleScope.launch {
+            val id = app.library.import(uri)
+            val b = id?.let { app.repo.book(it) }
+            if (b == null) Toast.makeText(this@MainActivity, R.string.unsupported_file, Toast.LENGTH_LONG).show() else openBook(b)
+        }
+    }
+
+    private fun openBook(b: Book, locator: String? = null) {
+        if (b.format !in BookFormat.readable) {
+            Toast.makeText(this, getString(R.string.format_soon, b.format.label), Toast.LENGTH_LONG).show(); return
+        }
+        if (b.missing) { Toast.makeText(this, R.string.file_missing, Toast.LENGTH_LONG).show(); return }
+        if (b.inTrash) app.repo.restore(listOf(b.id))
+        val i = ReaderActivity.intent(this, b.id, locator)
+        if (app.prefs.app.value.multiDoc) i.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
+        startActivity(i)
+    }
+
+    private fun openAnnotation(a: Annotation) { app.repo.book(a.bookId)?.let { openBook(it, a.locator) } }
+
+    private fun shareFiles(list: List<Book>) {
+        val uris = ArrayList(list.mapNotNull { runCatching { app.library.shareUri(it) }.getOrNull() })
+        if (uris.isEmpty()) return
+        val i = if (uris.size == 1) Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0]).setType(app.library.mimeOf(list[0]))
+        else Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris).setType("*/*")
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        TextActions.start(this, Intent.createChooser(i, getString(R.string.share_file)))
+    }
+
+    private fun fileOp(b: Book, op: FileOp) {
+        when (op) {
+            FileOp.MOVE, FileOp.COPY -> { pendingOp = b to op; pickTarget.launch(null) }
+            FileOp.RENAME -> renameBook.value = b
+            FileOp.DELETE -> deleteBook.value = b
+        }
+    }
+
+    private fun feedback() {
+        val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_SUBJECT, "Sutoor ${app.packageManager.getPackageInfo(packageName, 0).versionName} feedback")
+        if (!TextActions.start(this, i)) Toast.makeText(this, R.string.op_failed, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun rescan() { app.rescan() }
+
+    private fun requestAllFiles() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching { startActivity(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))) }
+                .onFailure { startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) }
+        } else legacyPerm.launch(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+    }
+
+    private fun openAppSettings() {
+        TextActions.start(this, Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    }
+}

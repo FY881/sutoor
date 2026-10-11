@@ -1,0 +1,70 @@
+# Sutoor reader — CI (ubuntu x86_64). Builds the debug APK, runs JVM unit tests, records Roborazzi screenshots
+# of the main screens (library ×4 views, drawer, About document, reader bars, settings card EPUB/PDF, colour modes,
+# Contents/Bookmarks/Quotes tabs, Settings, first run, hints; light & dark) and uploads APK + PNGs as artifacts.
+# Screenshots need x86_64 (Robolectric native graphics has no linux-arm64 build), so they only run here.
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37.2" "build-tools;36.0.0" || true
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.1"
+
+      - name: Unit tests + debug APK
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug
+
+      - name: Roborazzi screenshots (record)
+        run: gradle --no-daemon --stacktrace -Pscreenshots :app:testDebugUnitTest --tests 'app.sutoor.reader.screenshots.*'
+
+      - name: Collect artifacts
+        if: always()
+        run: |
+          mkdir -p out/screens
+          cp app/build/outputs/apk/debug/*.apk out/ 2>/dev/null || true
+          (cd out && sha256sum *.apk > SHA256SUMS.txt) || true
+          cp app/build/outputs/roborazzi/*.png out/screens/ 2>/dev/null || true
+          ls -la out out/screens || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sutoor-debug-apk
+          path: |
+            out/*.apk
+            out/SHA256SUMS.txt
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sutoor-screenshots
+          path: out/screens/*.png
+          if-no-files-found: warn
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: test-reports
+          path: app/build/reports/tests/

@@ -1,0 +1,11 @@
+# build outputs & caches
+build/
+.gradle/
+.kotlin/
+local.properties
+*.apk
+*.aab
+# never commit signing material or reference material (ReadEra teardown stays out of any repo)
+*.jks
+*.keystore
+ref/
