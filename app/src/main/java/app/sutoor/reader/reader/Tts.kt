@@ -3,6 +3,9 @@ package app.sutoor.reader.reader
 import android.content.Context
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import app.sutoor.reader.tts.LangSwitch
+import app.sutoor.reader.tts.Sentences
+import app.sutoor.reader.tts.TtsConfig
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -20,8 +23,10 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 
 /**
- * Read aloud (ReadEra TTS, free tier = foreground): system TextToSpeech voices over Readium's content iterator.
- * Each text segment is highlighted and followed in the page; prev/next jump by segment; sleep timer stops playback.
+ * Read aloud: system TextToSpeech voices over Readium's content iterator.
+ * [track-d] 1.0: sentence-level highlighting (#92), user pronunciation lexicon (#93), voice per book / per paragraph
+ * language (#91, #97), skipping footnotes and headings (#90), speeds up to 3×, and background playback through
+ * ReadAloudService for Plus (#94; free stays foreground-only like ReadEra). Public API is unchanged for the reader.
  */
 class ReaderTts(
     private val context: Context,
@@ -34,15 +39,22 @@ class ReaderTts(
     private val ready = CompletableDeferred<Boolean>()
     private val waiting = ConcurrentHashMap<String, (Unit) -> Unit>()
     private var iterator: Content.Iterator? = null
-    private val segments = mutableListOf<Pair<Locator, String>>()
+    private data class Item(val locator: Locator, val text: String)
+    private val segments = mutableListOf<Item>()
     private var index = 0
     private var job: Job? = null
     private var timerJob: Job? = null
+    private var bookLang: String? = null
+    private var currentLang: String? = null
     var active = false; private set
     var playing = false; private set
     var rate = 1f
     var pitch = 1f
     var endAt = 0L; private set
+    /** [track-d] Read on every item, so settings changes apply immediately. */
+    var config: () -> TtsConfig = { TtsConfig() }
+    /** Text of the item being spoken (for the media notification). */
+    val currentText: String get() = segments.getOrNull(index)?.text.orEmpty()
 
     override fun onInit(status: Int) {
         val t = tts
@@ -65,12 +77,25 @@ class ReaderTts(
         stopSpeech()
         iterator = content.iterator()
         segments.clear(); index = 0
+        bookLang = language; currentLang = null
         active = true
         scope.launch {
-            if (ready.await()) runCatching { language?.let { tts?.language = Locale.forLanguageTag(it) } }
+            if (ready.await()) applyLanguage(language)
         }
         play()
         return true
+    }
+
+    /** Voice for [lang]: the user's chosen voice (per book or default Arabic) when installed, else the locale. */
+    private fun applyLanguage(lang: String?) {
+        val t = tts ?: return
+        if (lang == currentLang && currentLang != null) return
+        currentLang = lang
+        runCatching {
+            val wanted = config().voiceFor(lang)
+            val voice = wanted?.takeIf { it.isNotBlank() }?.let { n -> t.voices?.firstOrNull { it.name == n } }
+            if (voice != null) t.voice = voice else lang?.let { t.language = Locale.forLanguageTag(it) }
+        }
     }
 
     fun play() {
@@ -82,10 +107,12 @@ class ReaderTts(
             while (isActive && playing) {
                 if (endAt > 0 && System.currentTimeMillis() >= endAt) { stop(); break }
                 if (index >= segments.size && !fetchMore()) { stop(); break }
-                val (loc, text) = segments[index]
-                onSegment(loc)
+                val item = segments[index]
+                val cfg = config()
+                onSegment(item.locator)
+                if (cfg.langSwitch) applyLanguage(LangSwitch.languageFor(item.text, bookLang))
                 tts?.setSpeechRate(rate); tts?.setPitch(pitch)
-                for (chunk in TtsText.split(text)) { if (!isActive || !playing) break; speak(chunk) }
+                for (chunk in TtsText.split(cfg.lexicon.apply(item.text))) { if (!isActive || !playing) break; speak(chunk) }
                 if (isActive && playing) index++
             }
         }
@@ -117,10 +144,24 @@ class ReaderTts(
 
     private suspend fun fetchMore(): Boolean {
         val iter = iterator ?: return false
-        repeat(50) {
-            val el = runCatching { iter.nextOrNull() }.getOrNull() ?: return false
+        repeat(80) {
+            val el = runCatching { iter.nextOrNull() }.getOrNull() ?: return index < segments.size
             if (el is Content.TextElement) {
-                el.segments.forEach { s -> if (s.text.isNotBlank()) segments += s.locator to s.text }
+                val cfg = config()
+                // Role names from Readium (Heading/Body/Footnote/Quote) — matched by name to stay API-tolerant.
+                val role = el.role::class.simpleName.orEmpty()
+                val skip = (cfg.skipFootnotes && role.contains("Footnote", ignoreCase = true)) || (cfg.skipHeadings && role.contains("Heading", ignoreCase = true))
+                if (!skip) el.segments.forEach { s ->
+                    val text = s.text
+                    if (text.isBlank()) return@forEach
+                    if (!cfg.sentenceHighlight) { segments += Item(s.locator, text); return@forEach }
+                    for (r in Sentences.ranges(text)) {
+                        val sentence = text.substring(r.first, r.last + 1)
+                        val before = (s.locator.text.before.orEmpty() + text.substring(0, r.first)).takeLast(80)
+                        val after = (text.substring(r.last + 1) + s.locator.text.after.orEmpty()).take(80)
+                        segments += Item(s.locator.copy(text = Locator.Text(before = before, highlight = sentence, after = after)), sentence)
+                    }
+                }
                 if (index < segments.size) return true
             }
         }
