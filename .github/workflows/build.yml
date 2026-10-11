@@ -21,12 +21,11 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - uses: android-actions/setup-android@v3
-
       - name: Android SDK packages
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-36" "platforms;android-37.2" "build-tools;36.0.0" || true
+          SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | sort -V | tail -1)/sdkmanager
+          yes | $SM --licenses > /dev/null || true
+          $SM "platform-tools" "platforms;android-36" "platforms;android-37.2" "build-tools;36.0.0" || true
 
       - uses: gradle/actions/setup-gradle@v4
         with:
