@@ -19,6 +19,13 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
     signingConfigs {
+        // Shared debug key (committed, debug-only) so local and CI debug APKs install over each other.
+        getByName("debug") {
+            storeFile = rootProject.file("signing/debug.jks")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         create("sutoor") {
             storeFile = file("../../keys/sutoor.jks")
             storePassword = System.getenv("SUTOOR_KS_PASS") ?: ""

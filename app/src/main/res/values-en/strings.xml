@@ -345,7 +345,7 @@
     <string name="text_direction">Text direction</string>
     <string name="text_search">Text search</string>
     <string name="theme">Theme</string>
-    <string name="theme_classic">ReadEra classic (flat)</string>
+    <string name="theme_classic">Classic (flat)</string>
     <string name="theme_dark">Dark</string>
     <string name="theme_light">Light</string>
     <string name="theme_note">Dynamic colours need Android 12+</string>
@@ -357,7 +357,7 @@
     <string name="title_from_file">Title from file name</string>
     <string name="to_page">to page %1$d</string>
     <string name="translate">Translate</string>
-    <string name="tts_note">Read aloud works while the app is on screen (like ReadEra free) and uses the voices installed on your device.</string>
+    <string name="tts_note">Read aloud works while the app is on screen and uses the voices installed on your device.</string>
     <string name="tts_pitch">Pitch</string>
     <string name="tts_rate">Speech rate</string>
     <string name="tts_skip_headers">Skip headers and footers</string>

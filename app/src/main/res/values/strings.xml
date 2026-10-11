@@ -120,7 +120,7 @@
     <string name="fr_choose">كيف تريد أن تبدأ؟</string>
     <string name="fr_close_app">إغلاق التطبيق</string>
     <string name="fr_find_all">ابحث عن كل الكتب والمستندات على الجهاز</string>
-    <string name="fr_find_all_sub">مثل ReadEra: تظهر مكتبتك كاملة تلقائياً</string>
+    <string name="fr_find_all_sub">تظهر مكتبتك كاملة تلقائياً</string>
     <string name="fr_folders_scanned">المجلدات المفحوصة: %1$d</string>
     <string name="fr_from_folder">افتح الكتب من مجلد محدد</string>
     <string name="fr_from_folder_sub">بدون إذن الوصول لكل الملفات</string>
@@ -345,7 +345,7 @@
     <string name="text_direction">اتجاه النص</string>
     <string name="text_search">البحث في النص</string>
     <string name="theme">الثيم</string>
-    <string name="theme_classic">ReadEra كلاسيكي (مسطّح)</string>
+    <string name="theme_classic">كلاسيكي (مسطّح)</string>
     <string name="theme_dark">داكن</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_note">الألوان الديناميكية متاحة على أندرويد 12 وما بعده</string>
@@ -357,7 +357,7 @@
     <string name="title_from_file">العنوان من اسم الملف</string>
     <string name="to_page">إلى صفحة %1$d</string>
     <string name="translate">ترجمة</string>
-    <string name="tts_note">القراءة بصوت عالٍ تعمل والتطبيق ظاهر (كما في ReadEra المجاني). يستخدم أصوات النظام المثبتة.</string>
+    <string name="tts_note">القراءة بصوت عالٍ تعمل والتطبيق ظاهر. يستخدم أصوات النظام المثبتة.</string>
     <string name="tts_pitch">طبقة الصوت</string>
     <string name="tts_rate">سرعة الكلام</string>
     <string name="tts_skip_headers">تخطي الترويسات والتذييلات</string>
