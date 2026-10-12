@@ -73,6 +73,9 @@ class PrefsB(context: Context) {
 
     fun update(f: (ReaderBSettings) -> ReaderBSettings) = set(f(_s.value))
 
+    /** The underlying preferences file (small Track-B extras such as the accessibility snapshot). */
+    fun raw(): SharedPreferences = sp
+
     fun set(s: ReaderBSettings) {
         _s.value = s
         sp.edit().putString("spread", s.spread).putString("footnotes", s.footnotes).putInt("as_speed", s.autoScrollSpeed)

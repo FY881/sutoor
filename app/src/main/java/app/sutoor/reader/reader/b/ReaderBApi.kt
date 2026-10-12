@@ -83,8 +83,12 @@ interface ReaderBActions {
     fun undoInk()
     fun saveInkToFile()
     fun copyPdfSelection(action: String)
+    fun setInkPen(color: Int, width: Float)
+    fun styleOf(a: Annotation): String
+    fun setStyle(a: Annotation, style: String)
     // accessibility (#123-#127)
     fun accessibilityPreset(on: Boolean)
+    fun warmLevel(): Float
     fun requirePlus(feature: String): Boolean
 }
 

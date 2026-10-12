@@ -157,6 +157,16 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
         notifyPage(); invalidate()
     }
 
+    /** Auto-scroll (#28): moves the content up by [dy] px; horizontal mode turns the page when the bottom is reached. */
+    fun nudge(dy: Float): Boolean {
+        if (config.vertical) {
+            if (scrollY0 >= maxScrollY() - 0.5f) return false
+            scrollY0 = (scrollY0 + dy).coerceAtMost(maxScrollY()); notifyPage(); invalidate(); return true
+        }
+        if (scrollY0 < maxScrollY() - 0.5f) { scrollY0 = (scrollY0 + dy).coerceAtMost(maxScrollY()); invalidate(); return true }
+        return false // horizontal page fully visible: the caller turns the page after a dwell time
+    }
+
     /** Next screen: horizontal → next spread; vertical → scroll by 90 % of the viewport. */
     fun forward(animated: Boolean): Boolean = step(+1, animated)
     fun backward(animated: Boolean): Boolean = step(-1, animated)

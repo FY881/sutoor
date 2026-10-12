@@ -49,6 +49,9 @@ import app.sutoor.reader.ui.ChoiceDialog
 import app.sutoor.reader.ui.CollectionsDialog
 import app.sutoor.reader.ui.ReviewDialog
 import app.sutoor.reader.ui.glass.*
+import app.sutoor.reader.reader.b.QuoteExtras
+import app.sutoor.reader.reader.b.ReaderBHost
+import app.sutoor.reader.reader.b.ReaderBLayer
 import kotlinx.coroutines.delay
 import java.text.DateFormat
 import java.util.Date
@@ -123,6 +126,7 @@ fun ReaderOverlay(h: ReaderHost, initialPanel: ReaderPanel = ReaderPanel.NONE, i
         }
         if (panel == ReaderPanel.SEARCH) CompositionLocalProvider(LocalGlassColors provides chromeColors) { SearchPanel(h, chromeTint) { panel = ReaderPanel.NONE; h.clearSearch() } }
         if (panel == ReaderPanel.NAV) NavScreen(h, navTab, onTab = { navTab = it }) { panel = ReaderPanel.NONE }
+        ReaderBLayer(h) // [track-b] comfort filters, auto-scroll, viewers, PDF bars, tools sheet
 
         if (ui.hintStep.intValue >= 0 && ui.ready.value) HintsOverlay(ui.hintStep.intValue, onNext = { if (ui.hintStep.intValue >= 2) h.hintsDone() else ui.hintStep.intValue++ })
     }
@@ -157,7 +161,7 @@ private fun ReaderTopBar(h: ReaderHost, tint: Color, onSearch: () -> Unit, onNav
             if (ui.ttsAvailable.value) GlassBarIcon(onClick = { if (ui.ttsActive.value) h.ttsToggle() else h.ttsStart() }, contentDescription = stringResource(R.string.read_aloud)) {
                 Icon(Icons.AutoMirrored.Filled.VolumeUp, null, tint = if (ui.ttsActive.value) c.accent else c.text)
             }
-            if (!ui.isPdf.value) GlassBarIcon(onClick = onSearch, contentDescription = stringResource(R.string.text_search)) { Icon(Icons.Default.Search, null, tint = c.text) }
+            if (!ui.isPdf.value || (h as? ReaderBHost)?.readerB?.b?.pdfEngine?.value == true) GlassBarIcon(onClick = onSearch, contentDescription = stringResource(R.string.text_search)) { Icon(Icons.Default.Search, null, tint = c.text) }
             GlassBarIcon(onClick = onNav, contentDescription = stringResource(R.string.contents_bookmarks_quotes)) { Icon(Icons.AutoMirrored.Filled.Toc, null, tint = c.text) }
             GlassBarIcon(onClick = onSettings, contentDescription = stringResource(R.string.reading_settings)) { Icon(Icons.Outlined.Settings, null, tint = c.text) }
             Box {
@@ -189,7 +193,9 @@ private fun ReaderMenu(h: ReaderHost, open: Boolean, dismiss: () -> Unit, onDial
         GlassMenuItem(stringResource(R.string.add_to_have_read), { dismiss(); h.setFlag("have_read", b?.haveRead != true) }, checked = b?.haveRead == true)
         GlassMenuItem(stringResource(R.string.sec_collections), { dismiss(); onDialog("collections") })
         GlassMenuItem(stringResource(R.string.about_document), { dismiss(); h.openAboutDocument() })
-        GlassMenuItem(stringResource(R.string.export_notes), { dismiss(); h.exportNotes() })
+        val rb = (h as? ReaderBHost)?.readerB // [track-b]
+        if (rb != null) GlassMenuItem(stringResource(R.string.b_tools), { dismiss(); rb.b.sheet.value = true })
+        GlassMenuItem(stringResource(R.string.export_notes), { dismiss(); rb?.let { it.b.exportOpen.value = true } ?: h.exportNotes() })
         GlassMenuItem(stringResource(R.string.day_night), { dismiss(); h.toggleDayNight() })
         GlassMenuItem(stringResource(R.string.move_to_trash), { dismiss(); h.moveToTrash() })
         GlassMenuItem(stringResource(R.string.exit_reading), { dismiss(); h.close() })
@@ -466,6 +472,7 @@ private fun QuoteActionsDialog(h: ReaderHost, q: Annotation, onAllQuotes: () -> 
             Text("«${text.trim()}»", maxLines = 5, overflow = TextOverflow.Ellipsis, style = Glass.type.subhead, color = c.text)
             q.note?.takeIf { it.isNotBlank() }?.let { Text(it, style = Glass.type.footnote, color = c.textSecondary) }
             QuoteColors(q.color) { h.setQuoteColor(q, it) }
+            QuoteExtras(h, q) // [track-b] highlight style + quote card
             @Composable fun act(icon: androidx.compose.ui.graphics.vector.ImageVector, label: Int, f: () -> Unit) =
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { f() }.padding(vertical = 9.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(icon, null, tint = c.text.copy(alpha = 0.8f)); Spacer(Modifier.width(14.dp)); Text(stringResource(label), style = Glass.type.body, color = c.text)
