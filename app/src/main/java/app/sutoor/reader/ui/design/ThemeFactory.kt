@@ -38,6 +38,14 @@ object ThemeFactory {
         return ColorMath.nearestPassing(chosen, spec.card, 3.0)
     }
 
+    /** Bar fill that keeps the theme text readable (≥ 4.5:1): a dark ink bar on a light theme becomes a card-tinted bar. */
+    fun readableBar(spec: AppThemeSpec): Int {
+        val text = textOn(spec.bg)
+        if (ColorMath.contrast(text, spec.bar) >= 4.5) return spec.bar
+        for (i in 12 downTo 0 step 2) { val c = ColorMath.blend(spec.card, spec.bar, i / 100f); if (ColorMath.contrast(text, c) >= 4.5) return c }
+        return spec.card
+    }
+
     fun build(spec: AppThemeSpec, accentId: String? = Accents.AUTO, reduceTransparency: Boolean = false): Built {
         val dark = spec.dark
         val base = if (dark) DarkGlass else LightGlass
@@ -57,7 +65,7 @@ object ThemeFactory {
             tintThin = if (dark) Color.White.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.55f),
             meshBase = col(spec.bg),
             meshA = col(spec.bar), meshB = col(mesh[0]), meshC = col(mesh[1]), meshD = col(mesh[2]),
-            barTint = if (flat) col(spec.bar) else col(spec.bar).copy(alpha = if (dark) 0.70f else 0.78f),
+            barTint = if (flat) col(readableBar(spec)) else col(readableBar(spec)).copy(alpha = if (dark) 0.70f else 0.78f),
             noiseAlpha = if (flat) 0f else if (dark) 0.04f else 0.025f,
             flat = flat,
             separator = col(text).copy(alpha = 0.08f),
