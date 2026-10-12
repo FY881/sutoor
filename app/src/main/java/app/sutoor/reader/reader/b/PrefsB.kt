@@ -40,6 +40,8 @@ data class ReaderBSettings(
     val letterSpacing: Double = 0.0,        // #126 0..0.5 (Readium letterSpacing)
     val wordSpacing: Double = 0.0,          // #126 0..1 (Readium wordSpacing)
     val reduceMotion: String = "system",    // #127 system | on | off
+    val dyslexic: Boolean = false,          // #126 OpenDyslexic (Latin text; Arabic keeps the chosen Arabic font)
+    val a11yPreset: Boolean = false,        // #124 low-vision preset applied (big harakat font, 150 %, wide lines)
 )
 
 class PrefsB(context: Context) {
@@ -64,6 +66,7 @@ class PrefsB(context: Context) {
                 warmSun = getBoolean("warm_sun", d.warmSun), warmStrength = getFloat("warm_strength", d.warmStrength),
                 letterSpacing = getFloat("letter_sp", d.letterSpacing.toFloat()).toDouble(), wordSpacing = getFloat("word_sp", d.wordSpacing.toFloat()).toDouble(),
                 reduceMotion = getString("reduce_motion", d.reduceMotion)!!,
+                dyslexic = getBoolean("dyslexic", d.dyslexic), a11yPreset = getBoolean("a11y_preset", d.a11yPreset),
             )
         }
     }
@@ -80,7 +83,8 @@ class PrefsB(context: Context) {
             .putFloat("ruler_y", s.rulerY).putBoolean("high_contrast", s.highContrast).putString("warm", s.warm)
             .putInt("warm_from", s.warmFrom).putInt("warm_to", s.warmTo).putBoolean("warm_sun", s.warmSun)
             .putFloat("warm_strength", s.warmStrength).putFloat("letter_sp", s.letterSpacing.toFloat())
-            .putFloat("word_sp", s.wordSpacing.toFloat()).putString("reduce_motion", s.reduceMotion).apply()
+            .putFloat("word_sp", s.wordSpacing.toFloat()).putString("reduce_motion", s.reduceMotion)
+            .putBoolean("dyslexic", s.dyslexic).putBoolean("a11y_preset", s.a11yPreset).apply()
     }
 
     // ---- per-book typography (#31): JSON blobs keyed by book id, plus the user's "default" snapshot

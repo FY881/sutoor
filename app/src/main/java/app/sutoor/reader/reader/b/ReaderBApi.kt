@@ -1,0 +1,94 @@
+package app.sutoor.reader.reader.b
+
+import android.graphics.Bitmap
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import app.sutoor.reader.data.Annotation
+import kotlinx.coroutines.flow.StateFlow
+
+/** Track-B tools sheet pages. */
+enum class BPage { ROOT, READING, PDF, NOTES, ACCESS }
+
+/** What the image viewer shows (#32): a decoded picture, or a table's HTML rendered in a zoomable web view. */
+sealed class ViewerItem {
+    class Picture(val bitmap: Bitmap, val alt: String?) : ViewerItem()
+    class Table(val html: String, val baseUrl: String?) : ViewerItem()
+}
+
+/** A page of the PDF "mobile view" / reflow (#43 #45). */
+data class ReflowPage(val page: Int, val paragraphs: List<String>, val source: String)
+
+/** Observable Track-B state for the reader chrome (kept apart from the Activity so screenshot tests can fake it). */
+class ReaderBState {
+    val sheet = mutableStateOf(false)
+    val sheetPage = mutableStateOf(BPage.ROOT)
+    val footnote = mutableStateOf<String?>(null)               // #25 popup text
+    val viewer = mutableStateOf<ViewerItem?>(null)             // #32
+    val autoScroll = mutableStateOf(false)                     // #28 running
+    val autoScrollPaused = mutableStateOf(false)
+    val userFonts = mutableStateOf<List<String>>(emptyList())  // #27 file names
+    val exportOpen = mutableStateOf(false)                     // #88 #89
+    val quoteCard = mutableStateOf<Annotation?>(null)          // #85
+    val cameraText = mutableStateOf<String?>(null)             // #86 recognised text being edited
+    val busy = mutableStateOf<String?>(null)                   // progress message (OCR, export, crop analysis)
+    val plusPrompt = mutableStateOf<String?>(null)             // feature name that needs Sutoor Plus
+    // PDF
+    val pdfEngine = mutableStateOf(false)                      // the Sutoor PDF engine is showing this book
+    val pdfPages = mutableIntStateOf(0)
+    val pdfPage = mutableIntStateOf(0)                         // current physical page (0-based)
+    val thumbnails = mutableStateOf(false)                     // #37
+    val reflow = mutableStateOf(false)                         // #43 #45 mobile view open
+    val reflowPages = mutableStateOf<List<ReflowPage>>(emptyList())
+    val inkMode = mutableStateOf(false)                        // #41 pen on
+    val inkColor = mutableIntStateOf(0xFF1565C0.toInt())
+    val inkWidth = mutableFloatStateOf(3f)
+    val inkUnsaved = mutableIntStateOf(0)
+    val password = mutableStateOf<PasswordRequest?>(null)      // #38
+    val ocrPages = mutableStateOf<Set<Int>>(emptySet())        // pages that have an OCR text layer
+    val pdfHasText = mutableStateOf(true)                      // false for scans without a text layer
+    val pdfTextHit = mutableStateOf<String?>(null)             // selected PDF text (copy/quote/translate)
+}
+
+class PasswordRequest(val fileName: String, val wrong: Boolean, val onResult: (password: String?, remember: Boolean) -> Unit)
+
+/** What the Track-B chrome can ask the reader to do. Implemented by [ReaderB] (and fakes in screenshot tests). */
+interface ReaderBActions {
+    val b: ReaderBState
+    val bSettings: StateFlow<ReaderBSettings>
+    val isPlus: Boolean
+    fun updateB(f: (ReaderBSettings) -> ReaderBSettings)
+    // reading (#25-#32)
+    fun makeStyleDefault()
+    fun resetBookStyle()
+    fun toggleAutoScroll()
+    fun setAutoScrollSpeed(level: Int)
+    fun pickUserFont()
+    fun useUserFont(name: String)
+    fun removeUserFont(name: String)
+    fun followFootnote()
+    // notes (#85-#89)
+    fun export(format: NotesExport.Format)
+    fun shareQuoteCard(bitmap: Bitmap)
+    fun cameraQuote()
+    fun saveCameraQuote(text: String, note: String?)
+    // PDF (#34-#45)
+    fun pdfAnalyseCrop()
+    fun pdfResetCrop()
+    fun pdfGoTo(page: Int)
+    suspend fun pdfThumbnail(page: Int, widthPx: Int): Bitmap?
+    fun pdfOcr(pages: IntRange)
+    fun openReflow()
+    fun setInkMode(on: Boolean)
+    fun undoInk()
+    fun saveInkToFile()
+    fun copyPdfSelection(action: String)
+    // accessibility (#123-#127)
+    fun accessibilityPreset(on: Boolean)
+    fun requirePlus(feature: String): Boolean
+}
+
+/** Implemented by the reader activity to expose Track B to the overlay without touching [app.sutoor.reader.reader.ReaderHost]. */
+interface ReaderBHost {
+    val readerB: ReaderBActions
+}
