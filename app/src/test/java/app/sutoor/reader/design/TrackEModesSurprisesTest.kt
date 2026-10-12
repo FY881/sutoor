@@ -46,7 +46,7 @@ class TrackEModesSurprisesTest {
         assertEquals(10, p.daysLeft); assertEquals(34, p.pagesPerDay)
         assertTrue(ExamPlanner.plan(10, LocalDate.of(2026, 10, 11), LocalDate.of(2026, 10, 11)).overdue)
         assertEquals(21, RamadanPlan.pagesPerDay(1, 0))
-        assertTrue(RamadanPlan.pagesPerDay(21, 400, doubleLastTen = true) > RamadanPlan.pagesPerDay(21, 400, doubleLastTen = false))
+        assertTrue(RamadanPlan.pagesPerDay(15, 300, doubleLastTen = true) < RamadanPlan.pagesPerDay(15, 300, doubleLastTen = false))
         assertEquals(0, RamadanPlan.pagesPerDay(10, 604))
         assertEquals(10, Bedtime.timerMinutes(10, 60)); assertEquals(45, Bedtime.timerMinutes(500, 60))
         val q = KidsGate.question(42); assertTrue(KidsGate.check(q, q.answer.toString())); assertFalse(KidsGate.check(q, "x"))
@@ -79,7 +79,8 @@ class TrackEModesSurprisesTest {
         val qs = listOf("a", "b", "c", "d")
         val d = LocalDate.of(2026, 10, 12)
         assertEquals(QuoteOfDay.pick(qs, d), QuoteOfDay.pick(qs, d))
-        assertNotEquals(QuoteOfDay.pick(qs, d), QuoteOfDay.pick(qs, d.minusDays(1)))
+        for (k in 0L..40L) assertNotEquals(QuoteOfDay.pick(qs, d.plusDays(k)), QuoteOfDay.pick(qs, d.plusDays(k + 1)))
+        assertEquals(qs.toSet(), (0L until 4L).map { QuoteOfDay.pick(qs, d.plusDays(it)) }.toSet())
         assertNull(QuoteOfDay.pick(emptyList(), d))
         val year = 365L * 24 * 3600 * 1000
         assertTrue(FromPast.shouldShow(1, 1 + year)); assertFalse(FromPast.shouldShow(1, year / 2)); assertFalse(FromPast.shouldShow(0, year * 3))

@@ -114,19 +114,16 @@ object YearRecap {
 
 /** #5 quote of the day — from the user's own quotes, stable for the whole day, no repeats on consecutive days when possible. */
 object QuoteOfDay {
+    private fun gcd(a: Int, b: Int): Int = if (b == 0) a else gcd(b, a % b)
+
+    /** A stride coprime with [size]: walking the days visits every quote once per cycle and never repeats on consecutive days. */
+    fun stride(size: Int): Int = if (size <= 2) 1 else (size / 3 + 1 until size).firstOrNull { gcd(it, size) == 1 } ?: 1
+
     fun index(size: Int, date: LocalDate): Int {
         if (size <= 0) return -1
-        val day = date.toEpochDay()
-        var h = day * 2654435761L
-        h = h xor (h ushr 16)
-        return (abs(h) % size).toInt()
+        return Math.floorMod(date.toEpochDay() * stride(size), size.toLong()).toInt()
     }
-    fun pick(quotes: List<String>, date: LocalDate): String? {
-        if (quotes.isEmpty()) return null
-        var i = index(quotes.size, date)
-        if (quotes.size > 1 && i == index(quotes.size, date.minusDays(1))) i = (i + 1) % quotes.size
-        return quotes[i]
-    }
+    fun pick(quotes: List<String>, date: LocalDate): String? = if (quotes.isEmpty()) null else quotes[index(quotes.size, date)]
 }
 
 /** #6 "a letter from the past": opening a book after ≥ 1 year shows the first quote saved from it. */
