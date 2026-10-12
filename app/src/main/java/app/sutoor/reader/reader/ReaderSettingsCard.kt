@@ -28,6 +28,9 @@ fun ReaderSettingsCard(h: ReaderHost, modifier: Modifier = Modifier, onGeneral: 
     val fixed = h.ui.isFixed.value
     val c = Glass.colors
     val ar = isArabic()
+    val rb = (h as? app.sutoor.reader.reader.b.ReaderBHost)?.readerB // [track-b]
+    val bs = rb?.bSettings?.collectAsState()?.value
+    val engine = rb?.b?.pdfEngine?.value == true
     Column(
         modifier.widthIn(max = 400.dp).fillMaxWidth(0.86f).heightIn(max = 620.dp)
             .glass(RoundedCornerShape(GlassTokens.radiusM), tint = c.tintStrong.copy(alpha = 0.97f), elevation = 20.dp),
@@ -42,7 +45,12 @@ fun ReaderSettingsCard(h: ReaderHost, modifier: Modifier = Modifier, onGeneral: 
                 GlassDropdown(stringResource(R.string.color_mode), s.themeId, ReaderThemes.all.map { it.id } + "__quick", { if (it == "__quick") quick else ReaderThemes.byId(it).name(ar) }, { id ->
                     if (id == "__quick") h.toggleDayNight() else h.updateSettings { it.copy(themeId = id, themePrev = it.themeId) }
                 }, leading = { id -> if (id != "__quick") { ColorDot(androidx.compose.ui.graphics.Color(ReaderThemes.byId(id).bg), false, {}, 18.dp); Spacer(Modifier.width(8.dp)) } })
-                GlassDropdown(stringResource(R.string.font_face), s.fontId, ReaderFonts.all.map { it.id }, { ReaderFonts.byId(it).label }, { id -> h.updateSettings { it.copy(fontId = id) } })
+                // [track-b] "My fonts" (#27) appear after the bundled fonts; picking any font clears the other kind
+                val userFonts = rb?.b?.userFonts?.value.orEmpty().map { "user:$it" }
+                val fontValue = bs?.userFont?.takeIf { it.isNotBlank() }?.let { "user:$it" } ?: s.fontId
+                GlassDropdown(stringResource(R.string.font_face), fontValue, ReaderFonts.all.map { it.id } + userFonts, { if (it.startsWith("user:")) "✦ " + it.removePrefix("user:").substringBeforeLast('.') else ReaderFonts.byId(it).label }, { id ->
+                    if (id.startsWith("user:")) rb?.useUserFont(id.removePrefix("user:")) else { rb?.let { r -> if (r.bSettings.value.userFont.isNotBlank() || r.bSettings.value.dyslexic) r.updateB { it.copy(userFont = "", dyslexic = false) } }; h.updateSettings { it.copy(fontId = id) } }
+                })
                 GlassStepperBox(stringResource(R.string.font_size), "${(s.fontSize * 100).roundToInt()}%",
                     { h.updateSettings { it.copy(fontSize = maxOf(0.5, ((it.fontSize - 0.1) * 10).roundToInt() / 10.0)) } },
                     { h.updateSettings { it.copy(fontSize = minOf(3.5, ((it.fontSize + 0.1) * 10).roundToInt() / 10.0)) } })
@@ -86,15 +94,18 @@ fun ReaderSettingsCard(h: ReaderHost, modifier: Modifier = Modifier, onGeneral: 
                 GlassDropdown(stringResource(R.string.zoom), s.pdfFit, fits.keys.toList(), { fits.getValue(it) }, { f -> h.updateSettings { it.copy(pdfFit = f) } })
                 GlassBox(null) {
                     GlassSwitchRow(stringResource(R.string.pdf_invert), s.pdfInvertImages, { v -> h.updateSettings { it.copy(pdfInvertImages = v) } })
-                    // Engine features PDFium's Readium adapter does not expose yet: kept visible but disabled (honest "soon").
-                    GlassSwitchRow(stringResource(R.string.pdf_two_pages), s.pdfTwoPages, {}, subtitle = stringResource(R.string.soon_engine), enabled = false)
-                    GlassSwitchRow(stringResource(R.string.pdf_smart_crop), s.pdfSmartCrop, {}, subtitle = stringResource(R.string.soon_engine), enabled = false)
-                    GlassSwitchRow(stringResource(R.string.pdf_smart_split), s.pdfSmartSplit, {}, subtitle = stringResource(R.string.soon_engine), enabled = false)
-                    GlassSwitchRow(stringResource(R.string.pdf_lock_zoom), s.pdfLockZoom, {}, subtitle = stringResource(R.string.soon_engine), enabled = false)
+                    // [track-b] live with the Sutoor PDF engine (#34-#36); disabled only on the basic Readium engine
+                    val off = stringResource(R.string.b_needs_engine)
+                    GlassSwitchRow(stringResource(R.string.pdf_two_pages), s.pdfTwoPages, { v -> h.updateSettings { it.copy(pdfTwoPages = v) } }, subtitle = if (engine) stringResource(R.string.b_two_pages_sub) else off, enabled = engine)
+                    GlassSwitchRow(stringResource(R.string.pdf_smart_crop), s.pdfSmartCrop, { v -> h.updateSettings { it.copy(pdfSmartCrop = v) } }, subtitle = if (engine) stringResource(R.string.b_crop_sub) else off, enabled = engine)
+                    GlassSwitchRow(stringResource(R.string.pdf_smart_split), s.pdfSmartSplit, { v -> h.updateSettings { it.copy(pdfSmartSplit = v) } }, subtitle = if (engine) stringResource(R.string.b_split_sub) else off, enabled = engine)
+                    GlassSwitchRow(stringResource(R.string.pdf_lock_zoom), s.pdfLockZoom, { v -> h.updateSettings { it.copy(pdfLockZoom = v) } }, subtitle = if (engine) stringResource(R.string.b_lock_zoom_sub, ((bs?.pdfZoom ?: 1f) * 100).roundToInt()) else off, enabled = engine)
+                    if (engine) GlassSwitchRow(stringResource(R.string.b_enhance), bs?.pdfEnhance == true, { v -> rb?.updateB { it.copy(pdfEnhance = v) } }, subtitle = stringResource(R.string.b_enhance_sub))
                 }
             }
         }
         HorizontalDividerLine()
+        if (rb != null) GlassTextAction(stringResource(R.string.b_more_tools), { rb.b.sheet.value = true }, ReadEra.Link) // [track-b]
         GlassTextAction(stringResource(R.string.general_settings).uppercase(), onGeneral, Glass.colors.text)
     }
 }

@@ -1,0 +1,11 @@
+Sutoor reader — third-party components added by the reader track
+
+PdfiumAndroid 1.9.8 (github.com/marain87/PdfiumAndroid, fork of barteksc/PdfiumAndroid) — Apache License 2.0
+PDFium (Google) — BSD-3-Clause / Apache License 2.0
+PdfBox-Android 2.0.27.0 (github.com/TomRoush/PdfBox-Android) — Apache License 2.0
+Tesseract4Android 4.9.0 (github.com/adaptech-cz/Tesseract4Android) — Apache License 2.0
+Tesseract OCR engine — Apache License 2.0
+tessdata_fast models ara.traineddata, eng.traineddata (github.com/tesseract-ocr/tessdata_fast) — Apache License 2.0
+OpenDyslexic font (bundled by Readium navigator) — SIL Open Font License 1.1
+
+Full text of the Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0

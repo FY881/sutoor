@@ -44,7 +44,12 @@ import org.json.JSONObject
 import org.readium.adapter.pdfium.navigator.PdfiumEngineProvider
 import org.readium.adapter.pdfium.navigator.PdfiumNavigatorFragment
 import org.readium.adapter.pdfium.navigator.PdfiumPreferences
+import app.sutoor.reader.reader.b.ReaderB
+import app.sutoor.reader.reader.b.ReaderBActions
+import app.sutoor.reader.reader.b.ReaderBHost
+import app.sutoor.reader.reader.pdf.SutoorPdfFragment
 import org.readium.r2.navigator.DecorableNavigator
+import org.readium.r2.navigator.HyperlinkNavigator
 import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.OverflowableNavigator
 import org.readium.r2.navigator.SelectableNavigator
@@ -79,7 +84,7 @@ import org.readium.r2.shared.publication.services.search.search
 import org.readium.r2.shared.util.AbsoluteUrl
 
 @OptIn(ExperimentalReadiumApi::class, FlowPreview::class)
-class ReaderActivity : AppCompatActivity(), ReaderHost {
+class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
 
     companion object {
         private const val EXTRA_ID = "book_id"
@@ -106,6 +111,9 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
     private var dragStartBrightness = 0.5f
 
     override val ui = ReaderUiState()
+    // [track-b] EPUB extras, Sutoor PDF engine, notes & accessibility live in ReaderB; the activity only forwards hooks.
+    private val rb = ReaderB(this, this, { navigator }, { if (::publication.isInitialized) publication else null }, { book })
+    override val readerB: ReaderBActions get() = rb
     private val repo get() = app.repo
     private val prefs get() = app.prefs
     override val settings: StateFlow<ReaderSettings> get() = prefs.reader
@@ -135,11 +143,13 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         setContentView(root)
         applyWindow(prefs.reader.value)
         setControls(false)
+        rb.refreshAnnotations = { refreshAnnotations() } // [track-b]
+        rb.resubmitPrefs = { submit(prefs.reader.value) } // [track-b]
         tts = ReaderTts(this, lifecycleScope, onSegment = ::onTtsSegment, onState = { a, p -> ui.ttsActive.value = a; ui.ttsPlaying.value = p; ui.ttsEndAt.longValue = tts?.endAt ?: 0L; if (!a) clearTtsDecoration() })
 
         lifecycleScope.launch {
             try {
-                publication = app.opener.open(book)
+                publication = rb.openPdf(book) ?: app.opener.open(book) // [track-b] protected PDFs (#38)
                 onOpened()
             } catch (e: Exception) {
                 Toast.makeText(this@ReaderActivity, getString(R.string.cannot_open) + "\n" + (e.message ?: ""), Toast.LENGTH_LONG).show()
@@ -172,6 +182,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         }
         ui.isPdf.value = kind == Kind.PDF
         ui.isFixed.value = kind != Kind.EPUB
+        val rbPdf = if (kind == Kind.PDF) rb.pdfFactory(pub, initial) else null // [track-b] Sutoor PDF engine
         val factory = when (kind) {
             Kind.EPUB -> EpubNavigatorFactory(pub).createFragmentFactory(
                 initialLocator = initial,
@@ -180,10 +191,12 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
                     override fun onExternalLinkActivated(url: AbsoluteUrl) {
                         runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url.toString()))) }
                     }
+                    override fun shouldFollowInternalLink(link: Link, context: HyperlinkNavigator.LinkContext?): Boolean = rb.shouldFollowInternalLink(link, context) // [track-b] #25
                 },
                 configuration = EpubNavigatorFragment.Configuration {
                     servedAssets = listOf("fonts/.*")
                     selectionActionModeCallback = selectionCallback
+                    rb.configure(this) // [track-b] highlight styles #87
                     ReaderFonts.all.filter { it.files.isNotEmpty() }.forEach { f ->
                         addFontFamilyDeclaration(FontFamily(f.family!!)) {
                             f.files.forEach { (path, bold) ->
@@ -198,11 +211,11 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
                     }
                 },
             )
-            Kind.PDF -> PdfNavigatorFactory(pub, PdfiumEngineProvider()).createFragmentFactory(initialLocator = initial, initialPreferences = pdfPrefs(s))
+            Kind.PDF -> rbPdf?.first ?: PdfNavigatorFactory(pub, PdfiumEngineProvider()).createFragmentFactory(initialLocator = initial, initialPreferences = pdfPrefs(s))
             Kind.IMAGE -> ImageNavigatorFragment.createFactory(pub, initial, null)
         }
         supportFragmentManager.fragmentFactory = factory
-        val cls = when (kind) { Kind.EPUB -> EpubNavigatorFragment::class.java; Kind.PDF -> PdfiumNavigatorFragment::class.java; Kind.IMAGE -> ImageNavigatorFragment::class.java }
+        val cls = when (kind) { Kind.EPUB -> EpubNavigatorFragment::class.java; Kind.PDF -> rbPdf?.second ?: PdfiumNavigatorFragment::class.java; Kind.IMAGE -> ImageNavigatorFragment::class.java }
         supportFragmentManager.commitNow { replace(R.id.reader_container, cls, Bundle(), TAG) }
         val nav = supportFragmentManager.findFragmentByTag(TAG) as VisualNavigator
         navigator = nav
@@ -223,6 +236,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         ui.ready.value = true
         ui.ttsAvailable.value = kind == Kind.EPUB
         if (!prefs.hintsShown) ui.hintStep.intValue = 0
+        rb.onOpened(kind == Kind.EPUB) // [track-b]
         lifecycleScope.launch {
             positions = runCatching { pub.positions() }.getOrDefault(emptyList())
             ui.totalPositions.intValue = positions.size
@@ -255,6 +269,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         override fun onTap(event: TapEvent): Boolean {
             val s = prefs.reader.value
             if (ui.hintStep.intValue >= 0) { advanceHint(); return true }
+            if (rb.onTap(event)) return true // [track-b] auto-scroll pause, image/table viewer
             if (ui.controls.value) { setControls(false); return true }
             val v = navigator?.publicationView ?: container
             val vertical = if (kind == Kind.EPUB) s.scroll else s.pdfScroll
@@ -262,7 +277,8 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
                 TapZone.TOP_LEFT -> if (s.dayNightByTouch) { toggleDayNight(); true } else { setControls(true); true }
                 TapZone.TOP_RIGHT -> if (s.bookmarkByTouch) { toggleBookmark(); true } else { setControls(true); true }
                 TapZone.CENTER -> { setControls(true); true }
-                else -> if (flipAdapter != null) false else { setControls(true); true } // sides/bands → DirectionalNavigationAdapter
+                else -> if (rb.tapFlip(event.point.x, v.width.toFloat(), vertical, if (vertical) s.flipByTouchVer else s.flipByTouchHor)) true // [track-b] fade/curl
+                    else if (flipAdapter != null) false else { setControls(true); true } // sides/bands → DirectionalNavigationAdapter
             }
         }
 
@@ -297,7 +313,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
             o,
             tapEdges = setOf(if (vertical) DirectionalNavigationAdapter.TapEdge.Vertical else DirectionalNavigationAdapter.TapEdge.Horizontal),
             handleTapsWhileScrolling = vertical,
-            animatedTransition = s.flipAnimation,
+            animatedTransition = s.flipAnimation && !rb.reduceMotion(), // [track-b] #127
         ).also { nav.addInputListener(it) }
     }
 
@@ -315,7 +331,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         val t = ReaderThemes.byId(s.themeId)
         val f = ReaderFonts.byId(s.fontId)
         val custom = !s.publisherStyles
-        return EpubPreferences(
+        return rb.epub(EpubPreferences( // [track-b] spread, spacing, dyslexia font, my fonts, high contrast
             theme = if (t.dark) Theme.DARK else Theme.LIGHT,
             backgroundColor = Color(t.bg.toInt()),
             textColor = Color(t.fg.toInt()),
@@ -333,7 +349,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
             columnCount = if (s.twoColumns) ColumnCount.TWO else ColumnCount.ONE,
             publisherStyles = s.publisherStyles,
             scroll = s.scroll,
-        )
+        ))
     }
 
     private fun pdfPrefs(s: ReaderSettings) = PdfiumPreferences(
@@ -344,6 +360,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
     private fun submit(s: ReaderSettings) {
         when (val n = navigator) {
             is EpubNavigatorFragment -> n.submitPreferences(epubPrefs(s))
+            is SutoorPdfFragment -> n.applyConfig() // [track-b]
             is PdfNavigatorFragment<*, *> -> (n as PdfiumNavigatorFragment).submitPreferences(pdfPrefs(s))
             else -> {}
         }
@@ -407,12 +424,16 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         jumpFrom()
         lifecycleScope.launch { publication.locateProgression(p.coerceIn(0.0, 1.0))?.let { navigator?.go(it) } }
     }
-    override fun goToPosition(n: Int) { positions.getOrNull(n - 1)?.let { go(it) } }
+    override fun goToPosition(n: Int) { positions.getOrNull(n - 1)?.let { go(it) } ?: run { if (rb.pdfEngineActive) { jumpFrom(); rb.pdfGoTo(n - 1) } } } // [track-b]
     override fun historyBack() { val cur = ui.locator.value ?: return; history.goBack(cur)?.let { navigator?.go(it) }; syncHistory() }
     override fun historyForward() { val cur = ui.locator.value ?: return; history.goForward(cur)?.let { navigator?.go(it) }; syncHistory() }
     override fun pinHistory() { ui.locator.value?.let { history.pin(it) }; syncHistory(); Toast.makeText(this, R.string.added_to_history, Toast.LENGTH_SHORT).show() }
-    private fun next() { (navigator as? OverflowableNavigator)?.goForward(animated = prefs.reader.value.flipAnimation) }
-    private fun prev() { (navigator as? OverflowableNavigator)?.goBackward(animated = prefs.reader.value.flipAnimation) }
+    private fun next() { rb.flip(1) } // [track-b] page animations #30
+    private fun prev() { rb.flip(-1) }
+
+    // [track-b] #29 keyboard & Bluetooth page turners (before the WebView consumes arrows/space)
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        (event.keyCode != KeyEvent.KEYCODE_VOLUME_DOWN && event.keyCode != KeyEvent.KEYCODE_VOLUME_UP && rb.onKey(event)) || super.dispatchKeyEvent(event)
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (prefs.reader.value.volumeKeys && !ui.controls.value && navigator != null) {
@@ -462,7 +483,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         val nav = navigator as? DecorableNavigator ?: return
         val decos = list.filter { it.kind != AnnKind.BOOKMARK }.mapNotNull { a ->
             val loc = runCatching { Locator.fromJSON(JSONObject(a.locator)) }.getOrNull() ?: return@mapNotNull null
-            Decoration(id = a.id.toString(), locator = loc, style = Decoration.Style.Highlight(tint = a.color, isActive = !a.note.isNullOrBlank()))
+            Decoration(id = a.id.toString(), locator = loc, style = rb.decorationStyle(a)) // [track-b] #87 styles
         }
         lifecycleScope.launch { nav.applyDecorations(decos, GROUP) }
     }
@@ -475,6 +496,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
             val loc = s.locator
             val color = Highlights.at(prefs.reader.value.quoteColor)
             val id = repo.addAnnotation(book.id, AnnKind.HIGHLIGHT, loc.toJSON().toString(), loc.text.highlight, null, color, ui.chapter.value, loc.locations.totalProgression ?: ui.progression.value)
+            rb.onAnnotationCreated(id) // [track-b]
             sel.clearSelection()
             if (withNote) ui.editing.value = repo.annotations(book.id).firstOrNull { it.id == id }
         }
@@ -552,6 +574,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         ui.searching.value = true
         searchJob = lifecycleScope.launch {
             try {
+                if (rb.pdfEngineActive) { ui.searchResults.value = rb.searchPdf(query); decorateSearch(); return@launch } // [track-b] #39
                 val it = publication.search(query) ?: run { ui.searching.value = false; return@launch }
                 val acc = mutableListOf<Locator>()
                 while (acc.size < 500) {

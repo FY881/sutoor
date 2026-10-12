@@ -91,6 +91,11 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.1")      // Apache-2.0: scheduled auto backup (#116)
     implementation("androidx.biometric:biometric:1.1.0")          // Apache-2.0: app lock / private shelf (#128)
     implementation("com.google.zxing:core:3.5.3")                 // Apache-2.0: reading-list QR codes (#13)
+    // [track-b] Sutoor PDF engine: PDFium Java binding (same one Readium's adapter bundles, Apache-2.0) + PDFBox text/ink (Apache-2.0)
+    implementation("com.github.marain87:PdfiumAndroid:1.9.8")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // [track-b] on-device OCR (Tesseract4Android, Apache-2.0; tessdata_fast ara+eng models in assets/tessdata, Apache-2.0)
+    implementation("com.github.adaptech-cz.Tesseract4Android:tesseract4android:4.9.0")
     testImplementation("junit:junit:4.13.2")
     if (screenshots) {
         testImplementation("org.robolectric:robolectric:4.17")
