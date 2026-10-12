@@ -13,6 +13,10 @@ class_name = "SutoorControl"
 tag = "v1"
 new_sqlite_classes = ["SutoorControl"]
 
+# #196 free Cron Triggers: every 15 minutes: alert evaluation, A/B auto-stop, pruning, and yesterday's rollup (written once per day).
+[triggers]
+crons = ["*/15 * * * *"]
+
 [observability]
 enabled = false
 

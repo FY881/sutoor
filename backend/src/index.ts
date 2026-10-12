@@ -17,6 +17,10 @@ export class SutoorControl extends DurableObject<Env> {
   async fetch(req: Request): Promise<Response> {
     return this.core.handle(req);
   }
+  /** #196 Cron Trigger entry (RPC, not reachable over HTTP): rollups, pruning, alert evaluation, A/B auto-stop. */
+  async cron(): Promise<string> {
+    return JSON.stringify(await this.core.cron());
+  }
 }
 
 const FAIL_OPEN = { ok: false, failOpen: true, error: "backend_unavailable" };
@@ -32,5 +36,9 @@ export default {
       if (url.pathname.startsWith("/v1/")) return new Response(JSON.stringify(FAIL_OPEN), { status: 200, headers: { "content-type": "application/json" } });
       return new Response(JSON.stringify({ ok: false, error: "unavailable" }), { status: 503, headers: { "content-type": "application/json" } });
     }
+  },
+  async scheduled(_event: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
+    const stub = env.SUTOOR.get(env.SUTOOR.idFromName("main"));
+    ctx.waitUntil(stub.cron().then(() => undefined, () => undefined));
   },
 } satisfies ExportedHandler<Env>;

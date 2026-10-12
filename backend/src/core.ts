@@ -4,6 +4,7 @@
 
 import { SCHEMA, type Sql } from "./sql";
 import { b64, canonicalJson, randomToken, safeEqual, sha256hex, verifyEd25519, bucket, unb64 } from "./crypto";
+import { adminExtra, publicExtra, cronRun, gateRequest, localize, assignExperiments, L10N_LOCALES, runL10nAgent, TokenBuckets } from "./extra";
 
 export interface Env {
   OWNER_PAIR_CODE?: string;      // wrangler secret: one-time pairing code for the first owner device
@@ -14,22 +15,23 @@ export interface Env {
   AI_MODEL?: string;
 }
 
-export const API_VERSION = "2026-10-11.1";
+export const API_VERSION = "2026-10-12.1";
 const SKEW_MS = 5 * 60_000;
 const REAUTH_MS = 5 * 60_000;
 const MAX_GRANT_MS = 30 * 24 * 3600_000;
 const DAY_MS = 24 * 3600_000;
 
-export const AGENTS = ["health", "release", "support", "growth"] as const;
+export const AGENTS = ["health", "release", "support", "growth", "l10n"] as const;
 export const SCOPES = [
   "read:dashboard", "read:metrics", "read:versions", "read:broadcasts", "read:flags", "read:audit", "read:users",
   "draft:broadcast", "draft:version-rule", "draft:flag", "draft:support-reply", "draft:promo",
+  "read:feedback", "read:crashes", "draft:translation",
 ] as const;
 const DRAFT_KIND_SCOPE: Record<string, string> = {
   "broadcast": "draft:broadcast", "version-rule": "draft:version-rule", "flag": "draft:flag",
-  "support-reply": "draft:support-reply", "promo": "draft:promo",
+  "support-reply": "draft:support-reply", "promo": "draft:promo", "translation": "draft:translation",
 };
-const ROLLBACKABLE = new Set(["config", "versions", "broadcasts", "memberships", "promos", "plus", "users"]);
+const ROLLBACKABLE = new Set(["config", "versions", "broadcasts", "memberships", "promos", "plus", "users", "experiments", "packs", "releases", "feedback"]);
 const SEVERITY: Record<string, number> = { allow: 0, warn: 1, force: 2, block: 3 };
 
 export const DEFAULT_CONFIG = {
@@ -39,19 +41,22 @@ export const DEFAULT_CONFIG = {
   minSupportedVc: 1,
   latestVc: 1,
   configTtlSec: 3600,
+  aiQuota: { free: 3, plus: 60 },
 };
 
-type Json = Record<string, any>;
+export type Json = Record<string, any>;
 
-function json(data: unknown, status = 200, extra: Record<string, string> = {}): Response {
+export function json(data: unknown, status = 200, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra } });
 }
-const err = (status: number, code: string, message?: string) => json({ ok: false, error: code, message: message ?? code }, status);
-const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+export const err = (status: number, code: string, message?: string) => json({ ok: false, error: code, message: message ?? code }, status);
+export const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 export class Core {
   private rate = new Map<string, { t: number; n: number }>();
-  constructor(private sql: Sql, private env: Env, private now: () => number = () => Date.now()) {
+  readonly buckets: TokenBuckets;
+  constructor(readonly sql: Sql, readonly env: Env, readonly now: () => number = () => Date.now()) {
+    this.buckets = new TokenBuckets(now);
     for (const s of SCHEMA) this.sql.run(s);
   }
 
@@ -63,13 +68,13 @@ export class Core {
   listDocs<T = Json>(coll: string): T[] {
     return this.sql.all<{ json: string }>("SELECT json FROM docs WHERE coll = ? ORDER BY updated DESC", coll).map((r) => JSON.parse(r.json));
   }
-  private writeDoc(coll: string, id: string, v: unknown | null) {
+  writeDoc(coll: string, id: string, v: unknown | null) {
     if (v === null) this.sql.run("DELETE FROM docs WHERE coll = ? AND id = ?", coll, id);
     else this.sql.run("INSERT INTO docs (coll, id, json, updated) VALUES (?, ?, ?, ?) ON CONFLICT(coll, id) DO UPDATE SET json = excluded.json, updated = excluded.updated", coll, id, JSON.stringify(v), this.now());
   }
   config(): typeof DEFAULT_CONFIG {
     const c = this.getDoc<typeof DEFAULT_CONFIG>("config", "global");
-    return { ...DEFAULT_CONFIG, ...(c ?? {}), flags: { ...DEFAULT_CONFIG.flags, ...(c?.flags ?? {}) }, maintenance: { ...DEFAULT_CONFIG.maintenance, ...(c?.maintenance ?? {}) } };
+    return { ...DEFAULT_CONFIG, ...(c ?? {}), flags: { ...DEFAULT_CONFIG.flags, ...(c?.flags ?? {}) }, maintenance: { ...DEFAULT_CONFIG.maintenance, ...(c?.maintenance ?? {}) }, aiQuota: { ...DEFAULT_CONFIG.aiQuota, ...(c?.aiQuota ?? {}) } };
   }
 
   // ------------------------------------------------------------------ audit (append-only, hash-chained)
@@ -111,6 +116,8 @@ export class Core {
     const p = url.pathname.replace(/\/+$/, "") || "/";
     try {
       this.bump("_req");
+      const gate = await gateRequest(this, req, p);
+      if (gate) return gate;
       if (p === "/health") return json({ ok: true, service: "sutoor", api: API_VERSION, ts: this.now() });
       if (p.startsWith("/v1/")) return await this.publicRoute(req, url, p);
       if (p.startsWith("/agent/v1/")) return await this.agentRoute(req, url, p);
@@ -122,10 +129,10 @@ export class Core {
     }
   }
 
-  private bump(key: string, n = 1, day = dayOf(this.now())) {
+  bump(key: string, n = 1, day = dayOf(this.now())) {
     this.sql.run("INSERT INTO metrics (day, key, n) VALUES (?, ?, ?) ON CONFLICT(day, key) DO UPDATE SET n = n + excluded.n", day, key, n);
   }
-  private limited(key: string, perMin: number): boolean {
+  limited(key: string, perMin: number): boolean {
     const t = Math.floor(this.now() / 60_000);
     const r = this.rate.get(key);
     if (!r || r.t !== t) { this.rate.set(key, { t, n: 1 }); return false; }
@@ -142,6 +149,8 @@ export class Core {
       const body = (await req.json().catch(() => ({}))) as Json;
       return json(this.ingestMetrics(body));
     }
+    const extra = await publicExtra(this, req, url, p);
+    if (extra) return extra;
     const m = p.match(/^\/v1\/broadcasts\/([\w-]{1,64})\/(seen|clicked|dismissed)$/);
     if (m && req.method === "POST") {
       const body = (await req.json().catch(() => ({}))) as Json;
@@ -196,7 +205,8 @@ export class Core {
         if (t.tiers?.length && !t.tiers.includes(tier)) continue;
         if (t.langs?.length && !t.langs.includes(lang)) continue;
         if (t.countries?.length && !t.countries.includes(country)) continue;
-        broadcasts.push({ id: b.id, style: b.style ?? "banner", title: lang === "en" ? b.titleEn || b.titleAr : b.titleAr || b.titleEn, body: lang === "en" ? b.bodyEn || b.bodyAr : b.bodyAr || b.bodyEn, ctaLabel: b.ctaLabel ?? null, ctaUrl: b.ctaUrl ?? null, endAt: b.endAt ?? null });
+        const loc = localize(b, lang);
+        broadcasts.push({ id: b.id, style: b.style ?? "banner", title: loc.title, body: loc.body, lang: loc.lang, ctaLabel: b.ctaLabel ?? null, ctaUrl: b.ctaUrl ?? null, endAt: b.endAt ?? null });
         if (h) this.sql.run("INSERT OR IGNORE INTO bstat (bid, h, kind) VALUES (?, ?, 'delivered')", b.id, h);
       }
     }
@@ -205,6 +215,8 @@ export class Core {
       ok: true, failOpen: true, api: API_VERSION, ts: now, ttlSec: cfg.configTtlSec,
       maintenance: maint ? { on: true, message: lang === "en" ? cfg.maintenance.messageEn || cfg.maintenance.messageAr : cfg.maintenance.messageAr || cfg.maintenance.messageEn, until: cfg.maintenance.until } : { on: false },
       flags, update, broadcasts, latestVc: cfg.latestVc,
+      experiments: install.length >= 8 ? await assignExperiments(this, install) : {},
+      packsVersion: (this.getDoc<Json>("packs", "manifest")?.manifest?.version as number | undefined) ?? 0,
     };
   }
 
@@ -213,7 +225,7 @@ export class Core {
     const counts = body?.counts && typeof body.counts === "object" ? body.counts : {};
     let accepted = 0;
     for (const [k, v] of Object.entries(counts).slice(0, 50)) {
-      if (!/^(open|fail|ai|sync_err|ocr|tts|export|crash)_[a-z0-9_]{1,32}$/.test(k)) continue;
+      if (!/^(open|fail|ai|sync_err|ocr|tts|export|crash|exp)_[a-z0-9_]{1,48}$/.test(k)) continue;
       const n = Math.max(0, Math.min(1000, Math.floor(Number(v) || 0)));
       if (!n) continue;
       this.bump(k, n);
@@ -284,10 +296,14 @@ export class Core {
     let m: RegExpMatchArray | null;
 
     if (p === "/admin/dashboard" && M === "GET") return json({ ok: true, ...(await this.dashboard()) });
+    const extra = await adminExtra(this, req, url, p, { actor, reason, body, deviceId: auth.deviceId });
+    if (extra) return extra;
     if (p === "/admin/config" && M === "GET") return json({ ok: true, config: this.config(), plus: this.getDoc("plus", "global") ?? defaultPlus() });
     if (p === "/admin/config" && M === "PUT") {
       const r = needReason(); if (r) return r;
-      const next = { ...this.config(), ...pick(body.config ?? {}, ["maintenance", "flags", "overrides", "minSupportedVc", "latestVc", "configTtlSec"]) };
+      const next = { ...this.config(), ...pick(body.config ?? {}, ["maintenance", "flags", "overrides", "minSupportedVc", "latestVc", "configTtlSec", "aiQuota"]) };
+      if (!Array.isArray(next.overrides)) return err(400, "bad_overrides");
+      next.overrides = next.overrides.slice(0, 100).map(sanitizeOverride).filter((o): o is NonNullable<ReturnType<typeof sanitizeOverride>> => o !== null);
       const out = await this.mutate(actor, "config.update", "config", "global", next, reason);
       return json({ ok: true, config: next, seq: out.seq });
     }
@@ -411,6 +427,7 @@ export class Core {
       const r = needReason(); if (r) return r;
       return this.decideDraft(m[1], m[2] as "approve" | "reject", actor, reason);
     }
+    if (p === "/admin/agents/l10n/run" && M === "POST") return runL10nAgent(this, body);
     if ((m = p.match(/^\/admin\/agents\/(health|release|support|growth)\/run$/)) && M === "POST") return this.runBuiltinAgent(m[1], body);
     return err(404, "not_found");
   }
@@ -444,10 +461,11 @@ export class Core {
     const grantPayload = { id: g.id, agent: g.agent, scopes: [...g.scopes].sort(), exp: g.exp, issuedAt: g.issuedAt, deviceId };
     if (!(await verifyEd25519(dev.publicKey, "SUTOOR-GRANT-v1\n" + canonicalJson(grantPayload), ownerSig))) return err(401, "bad_grant_signature");
     const token = "sgt_" + g.id + "." + randomToken(24);
-    const doc = { ...grantPayload, ownerSig, note: String(g.note ?? "").slice(0, 200), revoked: false, createdAt: this.now(), tokenHash: await sha256hex(token) };
-    const { tokenHash, ...pub } = doc;
+    // The token hash lives in its own collection so it never enters the audit log, agent context or backups.
+    const doc = { ...grantPayload, ownerSig, note: String(g.note ?? "").slice(0, 200), revoked: false, createdAt: this.now() };
+    this.writeDoc("grant_tokens", g.id, { tokenHash: await sha256hex(token) });
     const out = await this.mutate(actor, "grant.create", "grants", g.id, doc, reason);
-    return json({ ok: true, grant: pub, token, seq: out.seq }); // token is shown once
+    return json({ ok: true, grant: doc, token, seq: out.seq }); // token is shown once
   }
 
   /** Validates an agent bearer token: exists, not revoked, not expired, owner signature still verifies. */
@@ -456,7 +474,8 @@ export class Core {
     const mm = t.match(/^sgt_([\w-]{8,64})\.[\w-]+$/);
     if (!mm) return err(401, "no_grant");
     const g = this.getDoc<Json>("grants", mm[1]);
-    if (!g || !safeEqual(g.tokenHash, await sha256hex(t))) return err(401, "bad_grant");
+    const th = this.getDoc<Json>("grant_tokens", mm[1])?.tokenHash ?? g?.tokenHash ?? "";
+    if (!g || !th || !safeEqual(th, await sha256hex(t))) return err(401, "bad_grant");
     if (g.revoked) return err(403, "grant_revoked");
     if (g.exp <= this.now()) return err(403, "grant_expired");
     const dev = this.getDoc<Json>("devices", g.deviceId);
@@ -488,6 +507,8 @@ export class Core {
     if (has("read:broadcasts")) ctx.broadcasts = this.listDocs("broadcasts");
     if (has("read:flags")) ctx.config = this.config();
     if (has("read:audit")) ctx.audit = this.sql.all<any>("SELECT * FROM audit ORDER BY seq DESC LIMIT 50").map(auditOut);
+    if (has("read:feedback")) ctx.feedback = this.listDocs<Json>("feedback").slice(0, 50).map((f) => ({ id: f.id, ts: f.ts, vc: f.vc, sdk: f.sdk, format: f.format, category: f.category, message: f.message, status: f.status })); // no install ids
+    if (has("read:crashes")) ctx.crashes = this.sql.all<any>("SELECT format, vc, sdk, model, SUM(n) AS n FROM crash WHERE day >= ? GROUP BY format, vc, sdk, model ORDER BY n DESC LIMIT 50", dayOf(this.now() - 7 * DAY_MS));
     if (has("read:users")) ctx.users = this.listDocs<Json>("users").map((u) => ({ id: u.id, tier: u.tier, lastSeen: u.lastSeen, suspended: !!u.suspended })); // no emails
     return ctx;
   }
@@ -524,6 +545,12 @@ export class Core {
         if (!/^[A-Z0-9_-]{3,32}$/.test(code)) return err(400, "bad_draft_payload");
         const pr = { code, plan: d.payload.plan ?? "monthly", days: Number(d.payload.days ?? 30), maxUses: Number(d.payload.maxUses ?? 100), used: 0, expiresAt: d.payload.expiresAt ?? null, active: true };
         applied = { seq: (await this.mutate(by, "promo.upsert", "promos", code, pr, reason)).seq };
+      } else if (d.kind === "translation") {
+        const coll = d.payload.coll === "releases" ? "releases" : "broadcasts";
+        const cur = this.getDoc<Json>(coll, String(d.payload.id ?? ""));
+        if (!cur || typeof d.payload.i18n !== "object") return err(400, "bad_draft_payload");
+        const merged = { ...cur, i18n: { ...(cur.i18n ?? {}), ...d.payload.i18n } };
+        applied = { seq: (await this.mutate(by, coll === "releases" ? "release.translate" : "broadcast.translate", coll, cur.id ?? String(d.payload.id), merged, reason)).seq };
       } else if (d.kind === "support-reply") {
         applied = { note: "approved text; the owner sends it from the admin app share sheet (backend never emails users)" };
       }
@@ -574,6 +601,8 @@ export class Core {
   }
 
   // ------------------------------------------------------------------ dashboard
+  async cron() { return cronRun(this); }
+
   async dashboard() {
     const now = this.now(); const today = dayOf(now);
     const days7 = Array.from({ length: 7 }, (_, i) => dayOf(now - (i + 1) * DAY_MS));
@@ -594,7 +623,10 @@ export class Core {
     const plusCount = this.listDocs<Json>("memberships").filter((m) => m.plan && m.plan !== "none" && (m.until == null || m.until > now)).length;
     const head = this.sql.all<any>("SELECT seq, hash FROM audit ORDER BY seq DESC LIMIT 1")[0];
     const pendingDrafts = this.listDocs<Json>("drafts").filter((d) => d.status === "pending").length;
+    const crashesToday = Number(this.sql.all<{ n: number }>("SELECT COALESCE(SUM(n), 0) AS n FROM crash WHERE day = ?", today)[0]?.n ?? 0);
+    const newFeedback = this.listDocs<Json>("feedback").filter((f) => f.status === "new").length;
     return {
+      crashesToday, newFeedback,
       ts: now, dau, wau, byVersion, opens: pickPrefix("open_"), failures: pickPrefix("fail_"), ai: pickPrefix("ai_"),
       syncErrors: Object.entries(t).filter(([k]) => k.startsWith("sync_err")).reduce((a, [, v]) => a + v, 0),
       requestsToday: req, plusCount, users: this.listDocs("users").length, alerts, pendingDrafts,
@@ -611,14 +643,34 @@ function decodeReason(h: string | null): string {
   if (!h) return "";
   try { return decodeURIComponent(h.replace(/\+/g, " ")).trim().slice(0, 500); } catch { return h.trim().slice(0, 500); }
 }
-function pick(o: Json, keys: string[]) { const r: Json = {}; for (const k of keys) if (o[k] !== undefined) r[k] = o[k]; return r; }
-function defaultPlus() { return { trialDays: 7, prices: { EG: { monthly: 49, yearly: 349, lifetime: 699, currency: "EGP" }, US: { monthly: 2.99, yearly: 19.99, lifetime: 39.99, currency: "USD" } }, billingLive: false }; }
-function auditOut(r: any) { return { seq: r.seq, ts: r.ts, actor: r.actor, action: r.action, coll: r.coll, docId: r.doc_id, reason: r.reason, before: r.before ? JSON.parse(r.before) : null, after: r.after ? JSON.parse(r.after) : null, ref: r.ref, hash: r.hash, prev: r.prev }; }
-const s = (v: unknown, n: number) => (v == null ? "" : String(v).slice(0, n));
-const optNum = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number.isFinite(Number(v)) ? Math.floor(Number(v)) : null);
+export function sanitizeOverride(o: Json) {
+  if (!o || typeof o.flag !== "string" || !(o.flag in DEFAULT_CONFIG.flags) || typeof o.value !== "boolean") return null;
+  const tier = o.tier === "free" || o.tier === "plus" ? o.tier : undefined;
+  const minVc = optNum(o.minVc); const maxVc = optNum(o.maxVc);
+  if (minVc != null && maxVc != null && minVc > maxVc) return null;
+  return { flag: o.flag, value: o.value, ...(minVc != null ? { minVc } : {}), ...(maxVc != null ? { maxVc } : {}), ...(tier ? { tier } : {}), note: s(o.note, 120) };
+}
+export function pick(o: Json, keys: string[]) { const r: Json = {}; for (const k of keys) if (o[k] !== undefined) r[k] = o[k]; return r; }
+export function defaultPlus() { return { trialDays: 7, prices: { EG: { monthly: 49, yearly: 349, lifetime: 699, currency: "EGP" }, US: { monthly: 2.99, yearly: 19.99, lifetime: 39.99, currency: "USD" } }, billingLive: false }; }
+export function auditOut(r: any) { return { seq: r.seq, ts: r.ts, actor: r.actor, action: r.action, coll: r.coll, docId: r.doc_id, reason: r.reason, before: r.before ? JSON.parse(r.before) : null, after: r.after ? JSON.parse(r.after) : null, ref: r.ref, hash: r.hash, prev: r.prev }; }
+export const s = (v: unknown, n: number) => (v == null ? "" : String(v).slice(0, n));
+export const optNum = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number.isFinite(Number(v)) ? Math.floor(Number(v)) : null);
 export function sanitizeRule(r: Json) {
   if (!r || !["allow", "warn", "force", "block"].includes(r.action)) return null;
   return { id: s(r.id, 48), action: r.action, minVc: optNum(r.minVc), maxVc: optNum(r.maxVc), messageAr: s(r.messageAr, 400), messageEn: s(r.messageEn, 400), url: r.url ? s(r.url, 300) : null, rolloutPct: Math.max(0, Math.min(100, Number(r.rolloutPct ?? 100))), changelogAr: s(r.changelogAr, 2000), changelogEn: s(r.changelogEn, 2000), enabled: r.enabled !== false };
+}
+/** {lang: {title, body}} for broadcasts / {lang: {notes}} for releases — only the 17 UI locales, length-capped. */
+export function sanitizeI18n(v: unknown): Record<string, Json> {
+  const out: Record<string, Json> = {};
+  if (!v || typeof v !== "object") return out;
+  for (const [k, x] of Object.entries(v as Json)) {
+    if (!(L10N_LOCALES as readonly string[]).includes(k) || !x || typeof x !== "object") continue;
+    const e: Json = {};
+    for (const f of ["title", "body", "notes"]) if (typeof x[f] === "string" && x[f]) e[f] = String(x[f]).slice(0, f === "title" ? 120 : 2000);
+    if (typeof x.review === "boolean") e.review = x.review;
+    if (Object.keys(e).length) out[k] = e;
+  }
+  return out;
 }
 export function sanitizeBroadcast(b: Json) {
   if (!b || !(b.titleAr || b.titleEn)) return null;
@@ -627,7 +679,7 @@ export function sanitizeBroadcast(b: Json) {
   return {
     id: s(b.id, 48), status: ["draft", "scheduled", "live", "ended"].includes(b.status) ? b.status : "draft", style: ["banner", "card", "dialog"].includes(b.style) ? b.style : "banner",
     titleAr: s(b.titleAr, 120), titleEn: s(b.titleEn, 120), bodyAr: s(b.bodyAr, 1000), bodyEn: s(b.bodyEn, 1000), ctaLabel: b.ctaLabel ? s(b.ctaLabel, 40) : null, ctaUrl: b.ctaUrl ? s(b.ctaUrl, 300) : null,
-    startAt: optNum(b.startAt), endAt: optNum(b.endAt),
+    startAt: optNum(b.startAt), endAt: optNum(b.endAt), i18n: sanitizeI18n(b.i18n),
     target: { minVc: optNum(t.minVc), maxVc: optNum(t.maxVc), tiers: arr(t.tiers), langs: arr(t.langs), countries: arr(t.countries).map((c) => c.toUpperCase()) },
   };
 }
@@ -647,4 +699,4 @@ export async function verifyGoogleIdToken(token: string, clientId: string, nowMs
     return ok ? String(payload.email).toLowerCase() : null;
   } catch { return null; }
 }
-export { b64 };
+export { b64, L10N_LOCALES };

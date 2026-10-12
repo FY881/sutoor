@@ -22,4 +22,8 @@ export const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS seen (day TEXT NOT NULL, h TEXT NOT NULL, vc INTEGER, PRIMARY KEY (day, h))`,
   `CREATE TABLE IF NOT EXISTS bstat (bid TEXT NOT NULL, h TEXT NOT NULL, kind TEXT NOT NULL, PRIMARY KEY (bid, h, kind))`,
   `CREATE TABLE IF NOT EXISTS nonces (nonce TEXT PRIMARY KEY, ts INTEGER NOT NULL)`,
+  // #180 crash breakdown: counters only (format × version × Android SDK × device model), never content.
+  `CREATE TABLE IF NOT EXISTS crash (day TEXT NOT NULL, format TEXT NOT NULL, vc INTEGER NOT NULL, sdk INTEGER NOT NULL, model TEXT NOT NULL, kind TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, format, vc, sdk, model, kind))`,
+  // #192 AI gateway: per-install (hashed) daily request counter.
+  `CREATE TABLE IF NOT EXISTS quota (day TEXT NOT NULL, h TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, h))`,
 ];
