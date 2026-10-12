@@ -31,6 +31,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
+import app.sutoor.reader.i18n.LanguagePage // [track-c]
+import app.sutoor.reader.i18n.UiLanguages // [track-c]
 import app.sutoor.reader.BuildConfig
 import app.sutoor.reader.R
 import app.sutoor.reader.app
@@ -200,7 +202,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     Group { listOf("google" to "Google", "duckduckgo" to "DuckDuckGo", "wikipedia" to "Wikipedia", "bing" to "Bing").forEach { (k, l) -> RadioRow(l, a.webEngine == k) { setA { it.copy(webEngine = k) } } } }
                 }
                 // [track-c] 17 UI languages + Automatic (native names), digits, calendar
-                "language" -> app.sutoor.reader.i18n.LanguagePage(a.language, { k -> setA { it.copy(language = k) }; app.sutoor.reader.i18n.UiLanguages.apply(k) })
+                "language" -> LanguagePage(a.language, { k -> setA { it.copy(language = k) }; UiLanguages.apply(k) })
                 "about" -> Group {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Emoji3D(E3.Books, 48.dp); Spacer(Modifier.width(12.dp))
@@ -257,7 +259,7 @@ private fun RemovableRow(text: String, onRemove: () -> Unit) {
 
 @Composable fun scopeLabel(k: String) = stringResource(when (k) { "downloads" -> R.string.scope_downloads; "folders" -> R.string.scope_folders; else -> R.string.scope_everywhere })
 @Composable fun fullscreenLabel(k: String) = stringResource(when (k) { "off" -> R.string.fs_off; "reading_library" -> R.string.fs_reading_library; else -> R.string.fs_reading })
-@Composable fun languageLabel(k: String) = app.sutoor.reader.i18n.UiLanguages.byTag(k.takeIf { it != "auto" })?.native ?: stringResource(R.string.lang_auto) // [track-c]
+@Composable fun languageLabel(k: String) = UiLanguages.byTag(k.takeIf { it != "auto" })?.native ?: stringResource(R.string.lang_auto) // [track-c]
 @Composable fun themeLabel(k: String) = stringResource(when (k) { "classic" -> R.string.theme_classic; "system" -> R.string.theme_system; "light" -> R.string.theme_light; "dark" -> R.string.theme_dark; else -> R.string.theme_teal })
 @Composable fun indicatorOptions() = listOf(
     "dot_line" to stringResource(R.string.ind_dot_line), "page" to stringResource(R.string.ind_page),
