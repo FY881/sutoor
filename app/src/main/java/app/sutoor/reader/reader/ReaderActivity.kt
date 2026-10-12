@@ -26,6 +26,9 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.commitNow
 import androidx.lifecycle.lifecycleScope
 import app.sutoor.reader.R
+import app.sutoor.reader.i18n.localizedName // [track-c]
+import app.sutoor.reader.i18n.I18nReader // [track-c]
+import app.sutoor.reader.i18n.Quran as I18nQuran // [track-c]
 import app.sutoor.reader.app
 import app.sutoor.reader.data.AnnKind
 import app.sutoor.reader.data.Annotation
@@ -189,6 +192,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
                 initialPreferences = epubPrefs(s),
                 listener = object : EpubNavigatorFragment.Listener {
                     override fun onExternalLinkActivated(url: AbsoluteUrl) {
+                        if (I18nQuran.handleLink(this@ReaderActivity, url.toString())) return // [track-c] verse references
                         runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url.toString()))) }
                     }
                     override fun shouldFollowInternalLink(link: Link, context: HyperlinkNavigator.LinkContext?): Boolean = rb.shouldFollowInternalLink(link, context) // [track-b] #25
@@ -219,6 +223,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
         supportFragmentManager.commitNow { replace(R.id.reader_container, cls, Bundle(), TAG) }
         val nav = supportFragmentManager.findFragmentByTag(TAG) as VisualNavigator
         navigator = nav
+        if (nav is EpubNavigatorFragment) I18nReader.attach(this, lifecycleScope, nav, book, pub.metadata.languages.firstOrNull()) { prefs.reader.value.fontId == "original" } // [track-c] Arabic/i18n text layer
         applyThemeToContainer(s)
 
         // Taps (ReadEra): upper-left = Day⇄Night, upper-right = bookmark, centre = menu, sides = flip (adapter below).
@@ -341,11 +346,12 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
             lineHeight = if (custom) s.lineHeight else null,
             pageMargins = if (s.marginsOn) s.pageMargins else 0.0,
             textAlign = if (!custom) null else when (s.align) { "justify" -> TextAlign.JUSTIFY; "center" -> TextAlign.CENTER; "end" -> TextAlign.END; "start" -> TextAlign.START; else -> null },
-            hyphens = if (custom) s.hyphenation else null,
+            hyphens = if (custom) I18nReader.hyphens(this, I18nReader.language(this, book, publication.metadata.languages.firstOrNull()), s.hyphenation) else null, // [track-c] off for ar/he/fa
+            language = I18nReader.readiumLanguage(this, book, publication.metadata.languages.firstOrNull()), // [track-c]
             paragraphSpacing = if (custom && s.paragraphSpacing > 0) s.paragraphSpacing else null,
             paragraphIndent = if (custom && s.paragraphIndent >= 0) s.paragraphIndent else null,
-            readingProgression = when (s.direction) { "ltr" -> ReadingProgression.LTR; "rtl" -> ReadingProgression.RTL; else -> null },
-            verticalText = if (s.direction == "vertical") true else null,
+            readingProgression = I18nReader.progression(I18nReader.direction(this, book, s.direction)), // [track-c] per-book direction
+            verticalText = if (I18nReader.direction(this, book, s.direction) == "vertical") true else null,
             columnCount = if (s.twoColumns) ColumnCount.TWO else ColumnCount.ONE,
             publisherStyles = s.publisherStyles,
             scroll = s.scroll,
@@ -448,9 +454,9 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
         val s = prefs.reader.value
         val name: String
         if (kind == Kind.EPUB) {
-            val (n, p) = ReaderThemes.toggle(s.themeId, s.themePrev); updateSettings { it.copy(themeId = n, themePrev = p) }; name = ReaderThemes.byId(n).name(isAr())
+            val (n, p) = ReaderThemes.toggle(s.themeId, s.themePrev); updateSettings { it.copy(themeId = n, themePrev = p) }; name = ReaderThemes.byId(n).localizedName(this) /* [track-c] */
         } else {
-            val (n, p) = ReaderThemes.toggle(s.pdfThemeId, s.pdfThemePrev); updateSettings { it.copy(pdfThemeId = n, pdfThemePrev = p) }; name = ReaderThemes.byId(n).name(isAr())
+            val (n, p) = ReaderThemes.toggle(s.pdfThemeId, s.pdfThemePrev); updateSettings { it.copy(pdfThemeId = n, pdfThemePrev = p) }; name = ReaderThemes.byId(n).localizedName(this) /* [track-c] */
         }
         Toast.makeText(this, getString(R.string.color_mode_toast, name), Toast.LENGTH_SHORT).show()
     }
@@ -575,7 +581,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
         searchJob = lifecycleScope.launch {
             try {
                 if (rb.pdfEngineActive) { ui.searchResults.value = rb.searchPdf(query); decorateSearch(); return@launch } // [track-b] #39
-                val it = publication.search(query) ?: run { ui.searching.value = false; return@launch }
+                val it = publication.search(query, org.readium.r2.shared.publication.services.search.SearchService.Options(caseSensitive = false, diacriticSensitive = false)) /* [track-c] #57 */ ?: run { ui.searching.value = false; return@launch }
                 val acc = mutableListOf<Locator>()
                 while (acc.size < 500) {
                     val page = it.next().getOrNull() ?: break
@@ -617,7 +623,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
     private fun startTtsAt(from: Locator?) {
         val t = tts ?: return
         t.rate = prefs.reader.value.ttsRate; t.pitch = prefs.reader.value.ttsPitch
-        val lang = book.language ?: publication.metadata.languages.firstOrNull() ?: LibraryModel.guessLanguage(book.title)
+        val lang = I18nReader.language(this, book, publication.metadata.languages.firstOrNull()) ?: LibraryModel.guessLanguage(book.title) // [track-c]
         if (!t.start(publication, from, lang)) { Toast.makeText(this, R.string.tts_unavailable, Toast.LENGTH_LONG).show(); return }
         prefs.reader.value.ttsTimerMin.takeIf { it > 0 }?.let { t.setTimer(it); ui.ttsEndAt.longValue = t.endAt }
         setControls(false)

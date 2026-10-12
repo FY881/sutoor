@@ -80,7 +80,7 @@ data class AppSettings(
     val hiddenFiles: Boolean = false,
     val autoScan: Boolean = true,
     val multiDoc: Boolean = false,
-    val language: String = "auto", // auto | ar | en
+    val language: String = "auto", // auto | a UiLanguages tag (17 languages) [track-c]
     val translatorPkg: String = "", // "" = ask / system chooser
     val dictionaryPkg: String = "",
     val webEngine: String = "google", // google | duckduckgo | wikipedia | bing

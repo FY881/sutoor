@@ -14,6 +14,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sutoor.reader.R
+import app.sutoor.reader.i18n.localizedName // [track-c]
 import app.sutoor.reader.ui.isArabic
 import app.sutoor.reader.ui.glass.*
 import kotlin.math.roundToInt
@@ -31,6 +32,7 @@ fun ReaderSettingsCard(h: ReaderHost, modifier: Modifier = Modifier, onGeneral: 
     val rb = (h as? app.sutoor.reader.reader.b.ReaderBHost)?.readerB // [track-b]
     val bs = rb?.bSettings?.collectAsState()?.value
     val engine = rb?.b?.pdfEngine?.value == true
+    val ctx = androidx.compose.ui.platform.LocalContext.current // [track-c] theme names from resources
     Column(
         modifier.widthIn(max = 400.dp).fillMaxWidth(0.86f).heightIn(max = 620.dp)
             .glass(RoundedCornerShape(GlassTokens.radiusM), tint = c.tintStrong.copy(alpha = 0.97f), elevation = 20.dp),
@@ -42,7 +44,7 @@ fun ReaderSettingsCard(h: ReaderHost, modifier: Modifier = Modifier, onGeneral: 
             val quick = stringResource(R.string.quick_switch)
             if (!fixed) {
                 GlassDropdown(stringResource(R.string.page_flipping), s.scroll, listOf(false, true), { if (it) vertical else horizontal }, { v -> h.updateSettings { it.copy(scroll = v) } })
-                GlassDropdown(stringResource(R.string.color_mode), s.themeId, ReaderThemes.all.map { it.id } + "__quick", { if (it == "__quick") quick else ReaderThemes.byId(it).name(ar) }, { id ->
+                GlassDropdown(stringResource(R.string.color_mode), s.themeId, ReaderThemes.all.map { it.id } + "__quick", { if (it == "__quick") quick else ReaderThemes.byId(it).localizedName(ctx) }, { id ->
                     if (id == "__quick") h.toggleDayNight() else h.updateSettings { it.copy(themeId = id, themePrev = it.themeId) }
                 }, leading = { id -> if (id != "__quick") { ColorDot(androidx.compose.ui.graphics.Color(ReaderThemes.byId(id).bg), false, {}, 18.dp); Spacer(Modifier.width(8.dp)) } })
                 // [track-b] "My fonts" (#27) appear after the bundled fonts; picking any font clears the other kind
@@ -87,7 +89,7 @@ fun ReaderSettingsCard(h: ReaderHost, modifier: Modifier = Modifier, onGeneral: 
                 GlassBox(null) { GlassSwitchRow(stringResource(R.string.publisher_styles), s.publisherStyles, { v -> h.updateSettings { it.copy(publisherStyles = v) } }) }
             } else {
                 GlassDropdown(stringResource(R.string.page_flipping), s.pdfScroll, listOf(true, false), { if (it) vertical else horizontal }, { v -> h.updateSettings { it.copy(pdfScroll = v) } })
-                GlassDropdown(stringResource(R.string.color_mode), s.pdfThemeId, ReaderThemes.all.map { it.id } + "__quick", { if (it == "__quick") quick else ReaderThemes.byId(it).name(ar) }, { id ->
+                GlassDropdown(stringResource(R.string.color_mode), s.pdfThemeId, ReaderThemes.all.map { it.id } + "__quick", { if (it == "__quick") quick else ReaderThemes.byId(it).localizedName(ctx) }, { id ->
                     if (id == "__quick") h.toggleDayNight() else h.updateSettings { it.copy(pdfThemeId = id, pdfThemePrev = it.pdfThemeId) }
                 }, leading = { id -> if (id != "__quick") { ColorDot(androidx.compose.ui.graphics.Color(ReaderThemes.byId(id).bg), false, {}, 18.dp); Spacer(Modifier.width(8.dp)) } })
                 val fits = mapOf("width" to stringResource(R.string.fit_width), "page" to stringResource(R.string.fit_page))

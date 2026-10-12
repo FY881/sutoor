@@ -32,6 +32,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
+import app.sutoor.reader.i18n.LanguagePage // [track-c]
+import app.sutoor.reader.i18n.UiLanguages // [track-c]
+import app.sutoor.reader.i18n.localizedName // [track-c]
 import app.sutoor.reader.BuildConfig
 import app.sutoor.reader.R
 import app.sutoor.reader.app
@@ -80,7 +83,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     GlassSectionTitle(stringResource(R.string.st_reading))
                     Group {
                         NavRow(stringResource(R.string.st_flipping), null) { page = "flip" }
-                        NavRow(stringResource(R.string.st_color_modes), ReaderThemes.byId(r.themeId).name(isArabic())) { page = "colors" }
+                        NavRow(stringResource(R.string.st_color_modes), ReaderThemes.byId(r.themeId).localizedName(LocalContext.current)) { page = "colors" } // [track-c]
                         NavRow(stringResource(R.string.st_tts), null) { page = "tts" }
                         NavRow(stringResource(R.string.st_apps), null) { page = "apps" }
                         GlassSwitchRow(stringResource(R.string.st_fullscreen_reading), a.fullscreen != "off", { v -> setA { it.copy(fullscreen = if (v) "reading" else "off") } })
@@ -183,7 +186,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     }
                     Group {
                         Text(stringResource(R.string.tts_timer), style = Glass.type.headline, color = c.text)
-                        SleepTimer.options.forEach { m -> RadioRow(if (m == 0) stringResource(R.string.timer_off) else stringResource(R.string.timer_min, m), r.ttsTimerMin == m) { setR { it.copy(ttsTimerMin = m) } } }
+                        SleepTimer.options.forEach { m -> RadioRow(if (m == 0) stringResource(R.string.timer_off) else androidx.compose.ui.res.pluralStringResource(R.plurals.c_minutes, m, m) /* [track-c] plural */, r.ttsTimerMin == m) { setR { it.copy(ttsTimerMin = m) } } }
                     }
                     GlassButton(onClick = { TextActions.start(ctx, Intent("com.android.settings.TTS_SETTINGS")) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.tts_system_settings)) }
                     Text(stringResource(R.string.tts_note), style = Glass.type.footnote, color = c.textSecondary, modifier = Modifier.padding(top = 8.dp))
@@ -203,14 +206,8 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     GlassSectionTitle(stringResource(R.string.web_search))
                     Group { listOf("google" to "Google", "duckduckgo" to "DuckDuckGo", "wikipedia" to "Wikipedia", "bing" to "Bing").forEach { (k, l) -> RadioRow(l, a.webEngine == k) { setA { it.copy(webEngine = k) } } } }
                 }
-                "language" -> Group {
-                    listOf("auto" to R.string.lang_auto, "ar" to R.string.lang_ar, "en" to R.string.lang_en).forEach { (k, l) ->
-                        RadioRow(stringResource(l), a.language == k) {
-                            setA { it.copy(language = k) }
-                            AppCompatDelegate.setApplicationLocales(if (k == "auto") LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(k))
-                        }
-                    }
-                }
+                // [track-c] 17 UI languages + Automatic (native names), digits, calendar
+                "language" -> LanguagePage(a.language, { k -> setA { it.copy(language = k) }; UiLanguages.apply(k) })
                 "about" -> Group {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Emoji3D(E3.Books, 48.dp); Spacer(Modifier.width(12.dp))
@@ -267,7 +264,7 @@ private fun RemovableRow(text: String, onRemove: () -> Unit) {
 
 @Composable fun scopeLabel(k: String) = stringResource(when (k) { "downloads" -> R.string.scope_downloads; "folders" -> R.string.scope_folders; else -> R.string.scope_everywhere })
 @Composable fun fullscreenLabel(k: String) = stringResource(when (k) { "off" -> R.string.fs_off; "reading_library" -> R.string.fs_reading_library; else -> R.string.fs_reading })
-@Composable fun languageLabel(k: String) = stringResource(when (k) { "ar" -> R.string.lang_ar; "en" -> R.string.lang_en; else -> R.string.lang_auto })
+@Composable fun languageLabel(k: String) = UiLanguages.byTag(k.takeIf { it != "auto" })?.native ?: stringResource(R.string.lang_auto) // [track-c]
 @Composable fun themeLabel(k: String) = stringResource(when (k) { "classic" -> R.string.theme_classic; "system" -> R.string.theme_system; "light" -> R.string.theme_light; "dark" -> R.string.theme_dark; else -> R.string.theme_teal })
 @Composable fun indicatorOptions() = listOf(
     "dot_line" to stringResource(R.string.ind_dot_line), "page" to stringResource(R.string.ind_page),
@@ -290,7 +287,7 @@ fun ColorModesPreview(selected: String, readEraOnly: Boolean = false, onPick: (S
                             .border(if (on) 3.dp else 1.dp, if (on) c.accent else Color.White.copy(alpha = 0.15f), RoundedCornerShape(10.dp))
                             .clickable { onPick(t.id) }.padding(10.dp),
                     ) {
-                        Text(t.name(ar), color = Color(t.fg), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(t.localizedName(LocalContext.current) /* [track-c] */, color = Color(t.fg), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(if (ar) "كان يا ما كان في قديم الزمان…" else "Once upon a time…", color = Color(t.fg), fontSize = 11.sp, lineHeight = 15.sp, maxLines = 2)
                     }
                 }

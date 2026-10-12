@@ -34,7 +34,7 @@ android {
         }
     }
     buildTypes {
-        debug { applicationIdSuffix = ".dev"; versionNameSuffix = "-dev" }
+        debug { applicationIdSuffix = ".dev"; versionNameSuffix = "-dev"; isPseudoLocalesEnabled = true /* [track-c] en-XA, ar-XB */ }
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("sutoor")

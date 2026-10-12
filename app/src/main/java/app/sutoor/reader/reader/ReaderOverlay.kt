@@ -1,6 +1,7 @@
 package app.sutoor.reader.reader
 
 import androidx.compose.animation.AnimatedVisibility
+import app.sutoor.reader.i18n.localDigits // [track-c]
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -177,7 +178,7 @@ private fun ReaderTopBar(h: ReaderHost, tint: Color, onSearch: () -> Unit, onNav
                 ui.chapter.value.isNotBlank() -> ui.chapter.value
                 else -> ""
             }
-            if (section.isNotBlank()) Text(section + (if (info != null && ui.chapter.value.isNotBlank()) " · ${ui.chapter.value}" else ""), style = Glass.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (section.isNotBlank()) Text(localDigits(section) + (if (info != null && ui.chapter.value.isNotBlank()) " · ${ui.chapter.value}" else ""), /* [track-c] digits */ style = Glass.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -233,7 +234,7 @@ private fun ReaderBottomBar(h: ReaderHost, tint: Color, onGoto: () -> Unit, onOr
             Spacer(Modifier.weight(1f))
             val label = drag?.let { d -> if (ui.totalPositions.intValue > 0) "${(d * ui.totalPositions.intValue).toInt().coerceAtLeast(1)} $of ${ui.totalPositions.intValue}" else PageIndicator.percent(d.toDouble()) }
                 ?: PageIndicator.label("page", ui.position.intValue, ui.totalPositions.intValue, ui.progression.value, of)
-            Text(label, style = Glass.type.headline, color = c.text, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onGoto).padding(horizontal = 10.dp, vertical = 4.dp))
+            Text(localDigits(label) /* [track-c] digits */, style = Glass.type.headline, color = c.text, modifier = Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onGoto).padding(horizontal = 10.dp, vertical = 4.dp))
             Spacer(Modifier.weight(1f))
             GlassBarIcon(onClick = onOrientation, contentDescription = stringResource(R.string.screen_orientation)) { Icon(Icons.Default.ScreenRotation, null, tint = c.text) }
             GlassBarIcon(onClick = { h.pinHistory() }, contentDescription = stringResource(R.string.add_to_history)) { Icon(Icons.Outlined.PushPin, null, tint = c.text) }
@@ -279,7 +280,7 @@ private fun PageFooter(h: ReaderHost, fg: Color, modifier: Modifier) {
     val vertical = if (ui.isFixed.value) s.pdfScroll else s.scroll
     val style = if (vertical) s.indicatorVer else s.indicatorHor
     val of = stringResource(R.string.of)
-    val text = PageIndicator.label(style, ui.position.intValue, ui.totalPositions.intValue, ui.progression.value, of)
+    val text = localDigits(PageIndicator.label(style, ui.position.intValue, ui.totalPositions.intValue, ui.progression.value, of)) // [track-c] digits
     if (style == "none" && !s.showClock) return
     val col = fg.copy(alpha = 0.55f)
     Column(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -371,7 +372,7 @@ private fun TtsPlayer(h: ReaderHost, tint: Color, modifier: Modifier) {
                     if (ui.ttsEndAt.longValue > 0) Text(" " + SleepTimer.remainingLabel(ui.ttsEndAt.longValue, now), style = Glass.type.caption, color = c.accent)
                 }
                 GlassMenu(timerMenu, { timerMenu = false }) {
-                    SleepTimer.options.forEach { m -> GlassMenuItem(if (m == 0) stringResource(R.string.timer_off) else stringResource(R.string.timer_min, m), { timerMenu = false; h.ttsTimer(m) }) }
+                    SleepTimer.options.forEach { m -> GlassMenuItem(if (m == 0) stringResource(R.string.timer_off) else androidx.compose.ui.res.pluralStringResource(R.plurals.c_minutes, m, m) /* [track-c] plural */, { timerMenu = false; h.ttsTimer(m) }) }
                 }
             }
         }

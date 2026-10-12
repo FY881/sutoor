@@ -81,7 +81,7 @@ object LibraryModel {
     fun search(list: List<Book>, q: String): List<Book> {
         val t = q.trim()
         if (t.isEmpty()) return list
-        // [track-a] #12 Arabic-aware matching (hamza/ya/ta-marbuta/tashkeel/«ال» insensitive)
+        // [track-a] #12 + [track-c] #57 (integrator: A's matcher is a superset of i18n.ArabicText.contains) Arabic-aware matching (hamza/ya/ta-marbuta/tashkeel/«ال» insensitive)
         return list.filter { AR.matches(t, it.title, it.author, it.fileName, it.series) }
     }
 

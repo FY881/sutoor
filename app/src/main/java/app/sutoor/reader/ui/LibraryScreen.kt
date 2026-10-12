@@ -39,6 +39,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sutoor.reader.R
+import app.sutoor.reader.i18n.ArabicText // [track-c]
 import app.sutoor.reader.app
 import app.sutoor.reader.data.*
 import app.sutoor.reader.data.Annotation
@@ -311,7 +312,7 @@ private fun SelectionBar(selection: Set<Long>, visible: List<Book>, section: Sec
     val ids = selection.toList()
     GlassToolbarRow(
         navigation = { GlassBarIcon(onClick = onClear, contentDescription = stringResource(R.string.cancel)) { Icon(Icons.Default.Close, null, tint = c.text) } },
-        title = { Text(stringResource(R.string.n_selected, selection.size), color = c.text) },
+        title = { Text(androidx.compose.ui.res.pluralStringResource(R.plurals.c_selected, selection.size, selection.size) /* [track-c] plural */, color = c.text) },
         actions = {
             if (section == Section.TRASH) {
                 GlassBarIcon(onClick = { app.repo.restore(ids); onClear() }, contentDescription = stringResource(R.string.restore)) { Icon(Icons.Default.RestoreFromTrash, null, tint = c.text) }
@@ -486,7 +487,7 @@ private fun QuotesSection(query: String, pad: PaddingValues, open: (Annotation) 
     val books by app.repo.books.collectAsState()
     var byBook by rememberSaveable { mutableStateOf(0) }
     val all = remember(changes) { app.repo.allAnnotations().filter { it.kind != AnnKind.BOOKMARK } }
-    val list = all.filter { query.isBlank() || it.text?.contains(query, true) == true || it.note?.contains(query, true) == true }
+    val list = all.filter { query.isBlank() || ArabicText.contains(it.text, query) || ArabicText.contains(it.note, query) } // [track-c] #57
     val titles = books.associate { it.id to it }
     val c = Glass.colors
     LazyColumn(contentPadding = pad, verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -541,7 +542,7 @@ private fun DictionarySection(query: String, pad: PaddingValues) {
     val app = LocalContext.current.app
     val ctx = LocalContext.current
     val changes by app.repo.changes.collectAsState()
-    val words = remember(changes) { app.repo.words() }.filter { query.isBlank() || it.word.contains(query, true) }
+    val words = remember(changes) { app.repo.words() }.filter { query.isBlank() || ArabicText.contains(it.word, query) } // [track-c] #57
     val c = Glass.colors
     LazyColumn(contentPadding = pad, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (words.isEmpty()) item { EmptyState(Section.DICTIONARY, PaddingValues(top = 60.dp), query.isNotBlank()) }
