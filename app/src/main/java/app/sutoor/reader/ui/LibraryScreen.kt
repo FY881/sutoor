@@ -1,5 +1,10 @@
 package app.sutoor.reader.ui
 
+import app.sutoor.reader.integration.LibraryFrame
+import app.sutoor.reader.integration.LibraryHighlightsHeader
+import app.sutoor.reader.ui.design.AdaptiveLayout
+import app.sutoor.reader.ui.design.LayoutKind
+
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -158,8 +163,8 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
 
     // [integrator] #144 tablets / landscape ≥ 600dp: sections stay visible beside the books (two panes)
     val cfg = androidx.compose.ui.platform.LocalConfiguration.current
-    val wide = app.sutoor.reader.ui.design.AdaptiveLayout.kind(cfg.screenWidthDp, cfg.screenHeightDp, false) == app.sutoor.reader.ui.design.LayoutKind.TWO_PANE
-    app.sutoor.reader.integration.LibraryFrame(
+    val wide = AdaptiveLayout.kind(cfg.screenWidthDp, cfg.screenHeightDp, false) == LayoutKind.TWO_PANE
+    LibraryFrame(
         wide = wide,
         drawerState = drawer,
         drawerContent = {
@@ -184,7 +189,7 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
                     visible.isEmpty() -> EmptyState(section, pad, filters.isNotEmpty() || query.isNotBlank())
                     else -> BookList(visible, view, section, pad, cardActions, selection, selecting, bookCols,
                         header = if (!searching && !selecting && group == null && (section == Section.READING_NOW || section == Section.BOOKS))
-                            ({ app.sutoor.reader.integration.LibraryHighlightsHeader(books) { actions.open(it) } }) else null, // [integrator] §7 surprises
+                            ({ LibraryHighlightsHeader(books) { actions.open(it) } }) else null, // [integrator] §7 surprises
                         swipe = when (section) {
                             Section.READING_NOW -> { b -> app.repo.clearRecent(listOf(b.id)) }
                             Section.FAVORITES -> { b -> app.repo.setFlag(b.id, "favorite", false) }

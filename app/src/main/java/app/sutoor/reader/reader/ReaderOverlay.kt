@@ -1,5 +1,7 @@
 package app.sutoor.reader.reader
 
+import app.sutoor.reader.integration.ReaderGLayer
+
 import androidx.compose.animation.AnimatedVisibility
 import app.sutoor.reader.i18n.localDigits // [track-c]
 import androidx.compose.animation.fadeIn
@@ -128,7 +130,7 @@ fun ReaderOverlay(h: ReaderHost, initialPanel: ReaderPanel = ReaderPanel.NONE, i
         if (panel == ReaderPanel.SEARCH) CompositionLocalProvider(LocalGlassColors provides chromeColors) { SearchPanel(h, chromeTint) { panel = ReaderPanel.NONE; h.clearSearch() } }
         if (panel == ReaderPanel.NAV) NavScreen(h, navTab, onTab = { navTab = it }) { panel = ReaderPanel.NONE }
         ReaderBLayer(h) // [track-b] comfort filters, auto-scroll, viewers, PDF bars, tools sheet
-        app.sutoor.reader.integration.ReaderGLayer(h) // [integrator] letter from the past, finish celebration
+        ReaderGLayer(h) // [integrator] letter from the past, finish celebration
 
         if (ui.hintStep.intValue >= 0 && ui.ready.value) HintsOverlay(ui.hintStep.intValue, onNext = { if (ui.hintStep.intValue >= 2) h.hintsDone() else ui.hintStep.intValue++ })
     }

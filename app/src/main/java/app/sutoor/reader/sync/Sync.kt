@@ -1,5 +1,8 @@
 package app.sutoor.reader.sync
 
+import app.sutoor.reader.integration.Gates
+import app.sutoor.reader.remote.Flags
+
 import android.content.ContentValues
 import app.sutoor.reader.data.AnnKind
 import app.sutoor.reader.data.Repo
@@ -216,7 +219,7 @@ class SyncEngine(private val repo: Repo, private val device: String) {
 
     /** One round: download → decrypt → merge → apply locally → encrypt → upload. */
     fun sync(backend: SyncBackend, passphrase: String): SyncState {
-        if (!app.sutoor.reader.integration.Gates.on(app.sutoor.reader.remote.Flags.SYNC)) throw SyncException("paused") // [integrator] Track F kill switch
+        if (!Gates.on(Flags.SYNC)) throw SyncException("paused") // [integrator] Track F kill switch
         if (passphrase.length < 8) throw SyncException("weak_passphrase")
         val remote = backend.get()?.let { enc ->
             val plain = try { E2E.decrypt(enc, passphrase) } catch (e: E2E.BadPassphrase) { throw SyncException("bad_passphrase") }

@@ -1,5 +1,8 @@
 package app.sutoor.reader.i18n
 
+import app.sutoor.reader.integration.Gates
+import app.sutoor.reader.remote.Flags
+
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
@@ -96,7 +99,7 @@ class I18nDb private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "sutoor_i
 
     // ---- dictionaries ----
     fun importPack(id: String, input: InputStream): Int {
-        if (!app.sutoor.reader.integration.Gates.on(app.sutoor.reader.remote.Flags.DICTIONARY)) return 0 // [integrator] Track F kill switch
+        if (!Gates.on(Flags.DICTIONARY)) return 0 // [integrator] Track F kill switch
         val db = writableDatabase; var n = 0
         db.beginTransaction()
         try {
@@ -110,7 +113,7 @@ class I18nDb private constructor(ctx: Context) : SQLiteOpenHelper(ctx, "sutoor_i
     }
     fun installed(): Set<String> = readableDatabase.rawQuery("SELECT id FROM dict_installed", null).use { c -> buildSet { while (c.moveToNext()) add(c.getString(0)) } }
     fun lookup(word: String, limit: Int = 8): List<DictEntry> {
-        if (!app.sutoor.reader.integration.Gates.on(app.sutoor.reader.remote.Flags.DICTIONARY)) return emptyList() // [integrator] Track F kill switch
+        if (!Gates.on(Flags.DICTIONARY)) return emptyList() // [integrator] Track F kill switch
         val keys = DictCatalog.keys(word).map { it.replace("\"", "") }.filter { it.isNotBlank() }
         if (keys.isEmpty()) return emptyList()
         val q = keys.joinToString(" OR ") { "k:\"$it\"" }

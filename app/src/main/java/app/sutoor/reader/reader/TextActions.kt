@@ -1,5 +1,7 @@
 package app.sutoor.reader.reader
 
+import app.sutoor.reader.modes.ModeController
+
 import android.app.SearchManager
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -61,7 +63,7 @@ object TextActions {
     }
 
     fun webSearch(c: Context, text: String) {
-        if (!app.sutoor.reader.modes.ModeController.flags.value.externalLinksAllowed) { android.widget.Toast.makeText(c, app.sutoor.reader.R.string.g_not_in_kids, android.widget.Toast.LENGTH_SHORT).show(); return } // [integrator] Track E kids flags
+        if (!ModeController.flags.value.externalLinksAllowed) { android.widget.Toast.makeText(c, app.sutoor.reader.R.string.g_not_in_kids, android.widget.Toast.LENGTH_SHORT).show(); return } // [integrator] Track E kids flags
         val engine = c.app.prefs.app.value.webEngine
         if (engine == "google" && start(c, Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, text))) return
         val url = when (engine) {

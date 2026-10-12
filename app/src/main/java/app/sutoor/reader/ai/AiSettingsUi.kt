@@ -1,5 +1,7 @@
 package app.sutoor.reader.ai
 
+import app.sutoor.reader.library.ui.AField
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -85,7 +87,7 @@ fun AiSettingsContent(m: AiSettingsModel, a: AiSettingsActions) {
                 } else {
                     var key by remember { mutableStateOf("") }
                     // [integrator] the key is masked while typing (Track A's form field), never shown back in full
-                    app.sutoor.reader.library.ui.AField(key, { key = it.trim() }, stringResource(R.string.d_ai_key), Modifier.fillMaxWidth(), password = true, ltr = true)
+                    AField(key, { key = it.trim() }, stringResource(R.string.d_ai_key), Modifier.fillMaxWidth(), password = true, ltr = true)
                     if (key.isNotBlank()) GlassTextAction(stringResource(R.string.d_save), { a.saveKey(key); key = "" })
                     GlassTextAction(stringResource(R.string.d_ai_key_get), { a.getKey() })
                 }

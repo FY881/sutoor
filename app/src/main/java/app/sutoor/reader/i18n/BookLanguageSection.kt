@@ -1,5 +1,8 @@
 package app.sutoor.reader.i18n
 
+import app.sutoor.reader.plus.Plus
+import app.sutoor.reader.plus.PlusFeature
+
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
@@ -44,7 +47,7 @@ fun BookLanguageSection(bookKey: String, declaredLang: String?) {
             Text(stringResource(R.string.c_diacritics), style = Glass.type.headline, color = c.text, modifier = Modifier.padding(top = 6.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 listOf(DiacriticsMode.SHOW to R.string.c_diac_show, DiacriticsMode.LIGHT to R.string.c_diac_light, DiacriticsMode.HIDE to R.string.c_diac_hide).forEach { (k, l) ->
-                    val locked = k == DiacriticsMode.LIGHT && !app.sutoor.reader.plus.Plus.of(ctx).has(app.sutoor.reader.plus.PlusFeature.LIGHT_DIACRITICS) // [integrator] #59 Plus
+                    val locked = k == DiacriticsMode.LIGHT && !Plus.of(ctx).has(PlusFeature.LIGHT_DIACRITICS) // [integrator] #59 Plus
                     FilterChip(diac == k, { if (locked) android.widget.Toast.makeText(ctx, R.string.d_plus_only, android.widget.Toast.LENGTH_SHORT).show() else { diac = if (diac == k) null else k; p.setBookDiacritics(bookKey, diac) } }, { Text(stringResource(l) + if (locked) " · " + stringResource(R.string.d_plus_badge) else "") }, colors = FilterChipDefaults.filterChipColors(selectedContainerColor = c.accent.copy(alpha = 0.22f)))
                 }
             }

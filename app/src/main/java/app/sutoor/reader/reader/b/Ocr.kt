@@ -1,5 +1,8 @@
 package app.sutoor.reader.reader.b
 
+import app.sutoor.reader.integration.Gates
+import app.sutoor.reader.remote.Flags
+
 import android.content.Context
 import android.graphics.Bitmap
 import app.sutoor.reader.reader.pdf.TextAssembly
@@ -25,7 +28,7 @@ object Ocr {
         return root.absolutePath
     }
 
-    fun available(c: Context): Boolean = app.sutoor.reader.integration.Gates.on(app.sutoor.reader.remote.Flags.OCR) /* [integrator] Track F kill switch */ && runCatching { c.assets.list("tessdata")?.contains("ara.traineddata") == true }.getOrDefault(false)
+    fun available(c: Context): Boolean = Gates.on(Flags.OCR) /* [integrator] Track F kill switch */ && runCatching { c.assets.list("tessdata")?.contains("ara.traineddata") == true }.getOrDefault(false)
 
     /** Recognises [bitmap] and returns a text layer for page [page] (boxes in fractions of the bitmap). */
     fun recognise(c: Context, bitmap: Bitmap, page: Int): PageText? {

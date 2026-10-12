@@ -1,5 +1,8 @@
 package app.sutoor.reader.i18n
 
+import app.sutoor.reader.plus.Plus
+import app.sutoor.reader.plus.PlusFeature
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,7 +76,7 @@ fun LanguagePage(current: String, onPick: (String) -> Unit, prefs: I18nPrefs = I
             Text(stringResource(R.string.c_diacritics), style = Glass.type.footnote, color = c.textSecondary, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
             listOf(DiacriticsMode.SHOW to R.string.c_diac_show, DiacriticsMode.LIGHT to R.string.c_diac_light, DiacriticsMode.HIDE to R.string.c_diac_hide).forEach { (k, l) ->
                 // [integrator] #59 light diacritics is Plus (Track D entitlements)
-                val locked = k == DiacriticsMode.LIGHT && !app.sutoor.reader.plus.Plus.of(ctx).has(app.sutoor.reader.plus.PlusFeature.LIGHT_DIACRITICS)
+                val locked = k == DiacriticsMode.LIGHT && !Plus.of(ctx).has(PlusFeature.LIGHT_DIACRITICS)
                 RadioRow(stringResource(l) + if (locked) " · " + stringResource(R.string.d_plus_badge) else "", s.diacritics == k) {
                     if (locked) android.widget.Toast.makeText(ctx, R.string.d_plus_only, android.widget.Toast.LENGTH_SHORT).show() else prefs.update { it.copy(diacritics = k) }
                 }

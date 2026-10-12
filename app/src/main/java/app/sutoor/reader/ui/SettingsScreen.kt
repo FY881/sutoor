@@ -1,5 +1,7 @@
 package app.sutoor.reader.ui
 
+import app.sutoor.reader.integration.LicencesList
+
 import app.sutoor.reader.library.ui.TrackAActivity
 import app.sutoor.reader.ui.design.DesignActivity // [track-e]
 import app.sutoor.reader.surprises.TappableLogo // [track-e]
@@ -227,7 +229,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     Text(stringResource(R.string.about_privacy), style = Glass.type.subhead, color = c.text)
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.open_source_licenses), style = Glass.type.headline, color = c.text)
-                    app.sutoor.reader.integration.LicencesList() // [integrator] full list incl. 1.0 deps + Tanzil (CC BY 3.0)
+                    LicencesList() // [integrator] full list incl. 1.0 deps + Tanzil (CC BY 3.0)
                 }
             }
         }

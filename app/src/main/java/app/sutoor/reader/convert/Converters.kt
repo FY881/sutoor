@@ -415,21 +415,7 @@ object Converters {
         }
         text.childNodesList().filterIsInstance<Element>().forEach { block(it) }
         if (cur.isNotBlank()) chapters += Chapter(curTitle, cur.toString())
-        // [integrator] #25: Word footnotes/endnotes → an EPUB3 notes chapter; references become noterefs (see run()).
-        val lang = Text.guessLanguage(plain.toString())
-        val notesHtml = StringBuilder()
-        for ((file, tag, prefix) in listOf(Triple("word/footnotes.xml", "footnote", "fn"), Triple("word/endnotes.xml", "endnote", "en"))) {
-            val x = files[file]?.let { runCatching { parseXml(it) }.getOrNull() } ?: continue
-            x.documentElement.children(tag).forEach { n ->
-                val t = n.attr("type")
-                if (t == "separator" || t == "continuationSeparator" || t == "continuationNotice") return@forEach
-                val id = n.attr("id"); val num = noteNums["$prefix$id"] ?: return@forEach
-                val body = n.descendants("p").joinToString("") { p -> runsHtml(p).let { h -> if (h.isBlank()) "" else "<p>$h</p>" } }
-                notesHtml.append("<aside epub:type=\"footnote\" id=\"$prefix$id\"><p><sup>$num</sup></p>$body</aside>\n")
-            }
-        }
-        if (notesHtml.isNotEmpty()) chapters += Chapter(if (Text.isRtlLanguage(lang)) "الحواشي" else "Notes", notesHtml.toString())
-        return BookContent(title, author, lang, NoteLinks.resolve(chapters), resources)
+        return BookContent(title, author, Text.guessLanguage(plain.toString()), chapters, resources)
     }
 
     // ---------------------------------------------------------------- helpers

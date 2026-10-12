@@ -1,11 +1,17 @@
 package app.sutoor.reader
 
+import app.sutoor.reader.integration.Gates
+import app.sutoor.reader.integration.Integration
+import app.sutoor.reader.modes.ModeController
+import app.sutoor.reader.remote.Flags
+import app.sutoor.reader.remote.Remote
+
 import app.sutoor.reader.formats.Archives
 import app.sutoor.reader.formats.BookSource
 import app.sutoor.reader.formats.FormatRouter
 import app.sutoor.reader.library.TrackA
 import app.sutoor.reader.sync.Backup
-import app.sutoor.reader.modes.ModeController // [track-e]
+import ModeController // [track-e]
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
@@ -52,7 +58,7 @@ class SutoorApp : Application() {
         library = Library(this, repo, prefs)
         TrackA.init(this, repo) // [track-a] library/sync/privacy hooks
         ModeController.init(this) // [track-e] restores active modes + their theme
-        app.sutoor.reader.integration.Integration.wire(this) // [integrator] cross-track seams (integration/Integration.kt)
+        Integration.wire(this) // [integrator] cross-track seams (integration/Integration.kt)
     }
 }
 
@@ -71,9 +77,9 @@ class BookOpener(private val context: Context) {
     suspend fun open(book: Book): Publication = withContext(Dispatchers.IO) {
         if (book.format !in BookFormat.readable) throw OpenError("unsupported")
         val fmt = book.format.name.lowercase()
-        app.sutoor.reader.remote.Remote.count(context, "open_$fmt") // [integrator] Track F anonymous counters (opt-in, inert without backend)
+        Remote.count(context, "open_$fmt") // [integrator] Track F anonymous counters (opt-in, inert without backend)
         try { openInner(book) } catch (e: Exception) {
-            if (e !is kotlinx.coroutines.CancellationException) app.sutoor.reader.remote.Remote.reportCrash(context, fmt) // [integrator] #180 (opt-in)
+            if (e !is kotlinx.coroutines.CancellationException) Remote.reportCrash(context, fmt) // [integrator] #180 (opt-in)
             throw e
         }
     }
@@ -98,7 +104,7 @@ class BookOpener(private val context: Context) {
         val out = File(context.filesDir, "converted/${book.key}-v$CONVERTER_VERSION." + if (comic) "cbz" else "epub")
         if (out.exists() && out.length() > 0) return out
         // [integrator] Track F kill switch for the 1.0 converters (MOBI/AZW3/RTF/DOC/CHM/FB3/CB7); the classic formats always open
-        if (book.format in NEW_CONVERTERS && !app.sutoor.reader.integration.Gates.on(app.sutoor.reader.remote.Flags.CONVERTERS))
+        if (book.format in NEW_CONVERTERS && !Gates.on(Flags.CONVERTERS))
             throw OpenError(context.getString(R.string.g_feature_paused))
         val bytes = readBytes(book)
         out.parentFile?.mkdirs()

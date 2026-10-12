@@ -1,5 +1,8 @@
 package app.sutoor.reader.reader.b
 
+import app.sutoor.reader.integration.PlusGate
+import app.sutoor.reader.modes.ModeController
+
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -85,7 +88,7 @@ class ReaderB(
     override val b = ReaderBState()
     private val prefs by lazy { act.prefsB } // lazy: created with the activity, before its context is attached
     override val bSettings: StateFlow<ReaderBSettings> get() = prefs.settings
-    override val isPlus: Boolean get() = BuildConfig.DEBUG || prefs.plusOverride || app.sutoor.reader.integration.PlusGate.plus() // [integrator] Track D entitlements
+    override val isPlus: Boolean get() = BuildConfig.DEBUG || prefs.plusOverride || PlusGate.plus() // [integrator] Track D entitlements
     private val repo get() = act.app.repo
     private val shared get() = act.app.prefs
     private val scope get() = act.lifecycleScope
@@ -233,7 +236,7 @@ class ReaderB(
     private fun effectiveAnim(): String {
         val chosen = prefs.settings.value.pageAnim.let { if (it == "curl" && !isPlus) "slide" else it }
         val base = if (!shared.reader.value.flipAnimation && chosen == "slide") "none" else chosen
-        if (!app.sutoor.reader.modes.ModeController.flags.value.pageTurnAnimations) return "none" // [integrator] Track E: Quran-respect mode
+        if (!ModeController.flags.value.pageTurnAnimations) return "none" // [integrator] Track E: Quran-respect mode
         return Motion.pageAnim(base, reduceMotion())
     }
 

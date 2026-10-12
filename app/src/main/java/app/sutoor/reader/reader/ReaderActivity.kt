@@ -1,5 +1,10 @@
 package app.sutoor.reader.reader
 
+import app.sutoor.reader.integration.ReaderG
+import app.sutoor.reader.integration.ReaderGHost
+import app.sutoor.reader.integration.RootSearch
+import app.sutoor.reader.modes.ModeController
+
 import app.sutoor.reader.tts.TrackDReader // [track-d]
 import app.sutoor.reader.stats.TrackD // [track-d]
 import android.content.Context
@@ -89,7 +94,7 @@ import org.readium.r2.shared.publication.services.search.search
 import org.readium.r2.shared.util.AbsoluteUrl
 
 @OptIn(ExperimentalReadiumApi::class, FlowPreview::class)
-class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, app.sutoor.reader.integration.ReaderGHost {
+class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost {
 
     companion object {
         private const val EXTRA_ID = "book_id"
@@ -121,7 +126,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, app.sutoor.
     private val rb = ReaderB(this, this, { navigator }, { if (::publication.isInitialized) publication else null }, { book })
     override val readerB: ReaderBActions get() = rb
     // [integrator] letter from the past, finish celebration, page-turn/bookmark haptics (integration/ReaderG.kt)
-    override val readerG = app.sutoor.reader.integration.ReaderG(this) { if (::book.isInitialized) ui.book.value ?: book else null }
+    override val readerG = ReaderG(this) { if (::book.isInitialized) ui.book.value ?: book else null }
     private val repo get() = app.repo
     private val prefs get() = app.prefs
     override val settings: StateFlow<ReaderSettings> get() = prefs.reader
@@ -287,7 +292,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, app.sutoor.
             if (ui.controls.value) { setControls(false); return true }
             val v = navigator?.publicationView ?: container
             // [integrator] Track E modes (kids / one-handed): only the bottom half of the page reacts to taps
-            if (app.sutoor.reader.modes.ModeController.flags.value.bottomHalfTapOnly && event.point.y < v.height / 2f) return true
+            if (ModeController.flags.value.bottomHalfTapOnly && event.point.y < v.height / 2f) return true
             val vertical = if (kind == Kind.EPUB) s.scroll else s.pdfScroll
             return when (TapZones.classify(event.point.x, event.point.y, v.width.toFloat(), v.height.toFloat(), vertical)) {
                 TapZone.TOP_LEFT -> if (s.dayNightByTouch) { toggleDayNight(); true } else { setControls(true); true }
@@ -605,8 +610,8 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, app.sutoor.
                 }
                 it.close()
                 // [integrator] Track C #56: one Arabic word also finds its root family (الكتاب، يكتبون، مكتوب…)
-                if (kind == Kind.EPUB && app.sutoor.reader.integration.RootSearch.eligible(query))
-                    ui.searchResults.value = app.sutoor.reader.integration.RootSearch.merge(acc, app.sutoor.reader.integration.RootSearch.search(publication, query))
+                if (kind == Kind.EPUB && RootSearch.eligible(query))
+                    ui.searchResults.value = RootSearch.merge(acc, RootSearch.search(publication, query))
                 decorateSearch()
             } finally { ui.searching.value = false }
         }

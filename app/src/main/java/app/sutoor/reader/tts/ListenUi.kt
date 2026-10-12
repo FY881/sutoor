@@ -1,5 +1,8 @@
 package app.sutoor.reader.tts
 
+import app.sutoor.reader.integration.Gates
+import app.sutoor.reader.remote.Flags
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -108,7 +111,7 @@ fun ListenContent(m: ListenModel, a: ListenActions, inBook: Boolean, modifier: M
         if (m.voices.none { VoiceRanker.qualityLabelKey(it.quality) >= 2 && !it.networkRequired }) {
             Text(stringResource(R.string.d_voice_install_hint), style = Glass.type.footnote, color = c.textSecondary, modifier = Modifier.padding(top = 8.dp))
         }
-        if (app.sutoor.reader.integration.Gates.on(app.sutoor.reader.remote.Flags.TTS_VOICES)) GlassTextAction(stringResource(R.string.d_voice_install), { a.installVoices() }) // [integrator] Track F kill switch
+        if (Gates.on(Flags.TTS_VOICES)) GlassTextAction(stringResource(R.string.d_voice_install), { a.installVoices() }) // [integrator] Track F kill switch
 
         SectionTitle(stringResource(R.string.d_listen))
         ToggleRow(stringResource(R.string.d_lang_switch), m.langSwitch, a::setLangSwitch)

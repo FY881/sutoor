@@ -1,10 +1,14 @@
 package app.sutoor.reader.ai
 
+import app.sutoor.reader.plus.PlusFeature
+import app.sutoor.reader.plus.TrackDModes
+import app.sutoor.reader.remote.Remote
+
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
-import app.sutoor.reader.plus.PlusFeature
+import PlusFeature
 import app.sutoor.reader.stats.TrackD
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -65,13 +69,13 @@ class AiClient(private val context: Context) {
     }
 
     /** [integrator] own proxy URL, else the Sutoor backend from Track F once it is deployed (empty until then). */
-    fun proxyUrl(): String = prefs.aiProxyUrl.ifBlank { app.sutoor.reader.remote.Remote.aiProxyUrl(context) }
+    fun proxyUrl(): String = prefs.aiProxyUrl.ifBlank { Remote.aiProxyUrl(context) }
     fun endpoint(): String = prefs.aiBaseUrl.ifBlank { AiPresets.byId(prefs.aiPreset).baseUrl }
     fun model(): String = prefs.aiModel.ifBlank { AiPresets.byId(prefs.aiPreset).model }
 
     /** Pre-flight: everything that can refuse before any byte leaves the phone. */
     fun gate(task: AiTask, text: String, feature: PlusFeature? = null): AiResult.Refused? {
-        if (!prefs.aiEnabled || !app.sutoor.reader.plus.TrackDModes.aiAllowed()) return AiResult.Refused(AiResult.Reason.DISABLED)
+        if (!prefs.aiEnabled || !TrackDModes.aiAllowed()) return AiResult.Refused(AiResult.Reason.DISABLED)
         if (QuranGuard.check(text) == QuranGuard.Verdict.QURAN && task in setOf(AiTask.EXPLAIN, AiTask.SIMPLIFY, AiTask.SUMMARY, AiTask.PREVIOUSLY, AiTask.QUIZ)) return AiResult.Refused(AiResult.Reason.QURAN)
         if (feature != null && !plus.has(feature)) return AiResult.Refused(AiResult.Reason.PLUS_ONLY)
         return null
@@ -79,7 +83,7 @@ class AiClient(private val context: Context) {
 
     /** Sends one request; checks provider, quota and network, consumes one quota unit on success. */
     suspend fun complete(task: AiTask, system: String, prompt: String, maxTokens: Int = 600): AiResult {
-        if (!prefs.aiEnabled || !app.sutoor.reader.plus.TrackDModes.aiAllowed()) return AiResult.Refused(AiResult.Reason.DISABLED) // [integrator] modes + kill switch
+        if (!prefs.aiEnabled || !TrackDModes.aiAllowed()) return AiResult.Refused(AiResult.Reason.DISABLED) // [integrator] modes + kill switch
         when (prefs.aiProvider) {
             "offline" -> return AiResult.Refused(AiResult.Reason.OFFLINE)
             "proxy" -> if (proxyUrl().isBlank()) return AiResult.Refused(AiResult.Reason.PROXY_NOT_DEPLOYED)

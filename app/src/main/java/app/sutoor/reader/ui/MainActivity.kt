@@ -1,5 +1,8 @@
 package app.sutoor.reader.ui
 
+import app.sutoor.reader.integration.DeepLinks
+import app.sutoor.reader.modes.ModeController
+
 import app.sutoor.reader.privacy.ui.TrackAGate
 import android.content.Intent
 import android.net.Uri
@@ -26,7 +29,7 @@ import app.sutoor.reader.data.Book
 import app.sutoor.reader.data.BookFormat
 import app.sutoor.reader.reader.ReaderActivity
 import app.sutoor.reader.reader.TextActions
-import app.sutoor.reader.remote.Remote // [track-f]
+import Remote // [track-f]
 import app.sutoor.reader.remote.RemoteOverlay // [track-f]
 import app.sutoor.reader.ui.glass.GlassDialog
 import app.sutoor.reader.ui.glass.GlassTextAction
@@ -144,7 +147,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun handleIntent(i: Intent?) {
         // [integrator] Track B #89 deep links from exported notes: sutoor://open?book=…&ann=…
-        app.sutoor.reader.integration.DeepLinks.parse(i?.data)?.let { t ->
+        DeepLinks.parse(i?.data)?.let { t ->
             i?.data = null
             val b = app.repo.book(t.bookId)
             if (b == null) Toast.makeText(this, R.string.g_link_not_found, Toast.LENGTH_LONG).show()
@@ -196,7 +199,7 @@ class MainActivity : AppCompatActivity() {
         when (op) {
             FileOp.MOVE, FileOp.COPY -> { pendingOp = b to op; pickTarget.launch(null) }
             FileOp.RENAME -> renameBook.value = b
-            FileOp.DELETE -> if (app.sutoor.reader.modes.ModeController.flags.value.deleteAllowed) deleteBook.value = b else Toast.makeText(this, R.string.g_not_in_kids, Toast.LENGTH_SHORT).show() // [integrator] Track E kids flags
+            FileOp.DELETE -> if (ModeController.flags.value.deleteAllowed) deleteBook.value = b else Toast.makeText(this, R.string.g_not_in_kids, Toast.LENGTH_SHORT).show() // [integrator] Track E kids flags
         }
     }
 
