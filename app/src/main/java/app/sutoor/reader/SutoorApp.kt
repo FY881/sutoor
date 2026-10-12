@@ -11,7 +11,6 @@ import app.sutoor.reader.formats.BookSource
 import app.sutoor.reader.formats.FormatRouter
 import app.sutoor.reader.library.TrackA
 import app.sutoor.reader.sync.Backup
-import ModeController // [track-e]
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap

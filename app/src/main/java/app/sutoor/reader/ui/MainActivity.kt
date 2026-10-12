@@ -29,7 +29,6 @@ import app.sutoor.reader.data.Book
 import app.sutoor.reader.data.BookFormat
 import app.sutoor.reader.reader.ReaderActivity
 import app.sutoor.reader.reader.TextActions
-import Remote // [track-f]
 import app.sutoor.reader.remote.RemoteOverlay // [track-f]
 import app.sutoor.reader.ui.glass.GlassDialog
 import app.sutoor.reader.ui.glass.GlassTextAction
