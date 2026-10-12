@@ -85,6 +85,9 @@ dependencies {
     // Glass: real backdrop blur + Liquid-Glass refraction (Apache-2.0, github.com/chrisbanes/haze)
     implementation("dev.chrisbanes.haze:haze-blur:2.0.1")
     implementation("dev.chrisbanes.haze:haze-glass:2.0.1")
+    // [track-b] Sutoor PDF engine: PDFium Java binding (same one Readium's adapter bundles, Apache-2.0) + PDFBox text/ink (Apache-2.0)
+    implementation("com.github.marain87:PdfiumAndroid:1.9.8")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     testImplementation("junit:junit:4.13.2")
     if (screenshots) {
         testImplementation("org.robolectric:robolectric:4.17")
