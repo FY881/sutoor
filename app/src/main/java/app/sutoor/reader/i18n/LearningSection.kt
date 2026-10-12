@@ -59,7 +59,7 @@ fun LearningSection() {
                         TextButton(onClick = { scope.launch { withContext(Dispatchers.IO) { I18nDb.of(ctx).save(Sm2.review(card, g, I18nDb.today())) }; reload() } }) { Text(stringResource(l), color = c.accent) }
                     }
                 }
-            } else TextButton(onClick = { showAnswer = true }) { Text(stringResource(R.string.c_vocab_due), color = c.accent) }
+            } else TextButton(onClick = { showAnswer = true }) { Text(stringResource(R.string.c_show_answer), color = c.accent) }
         }
         TextButton(onClick = {
             scope.launch {

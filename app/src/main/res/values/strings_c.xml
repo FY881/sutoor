@@ -58,6 +58,7 @@
     <string name="c_religious_notice">نص ديني: يُعرض الاقتباس من الكتاب نفسه فقط، دون تفسير أو فتوى من الذكاء الاصطناعي.</string>
     <string name="c_verse_source">نص الآية من Tanzil (CC BY 3.0) حرفيًا</string>
     <string name="c_preview_text">سطور يقرأ معك بكل لغة</string>
+    <string name="c_show_answer">إظهار المعنى</string>
     <string name="c_theme_day">نهار</string>
     <string name="c_theme_night">ليل</string>
     <string name="c_theme_night_contrast">ليل عالي التباين</string>

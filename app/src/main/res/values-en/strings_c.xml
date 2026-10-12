@@ -58,6 +58,7 @@
     <string name="c_religious_notice">Religious text: only quotations from the book itself are shown, with no AI interpretation or rulings.</string>
     <string name="c_verse_source">Verse text from Tanzil (CC BY 3.0), verbatim</string>
     <string name="c_preview_text">Sutoor reads with you in every language</string>
+    <string name="c_show_answer">Show meaning</string>
     <string name="c_theme_day">Day</string>
     <string name="c_theme_night">Night</string>
     <string name="c_theme_night_contrast">Night contrast</string>
