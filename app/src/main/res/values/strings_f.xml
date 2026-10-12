@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Track F: reader ↔ backend (remote config, broadcasts, version rules, feedback, metrics opt-in). -->
+<resources>
+    <string name="f_update_title">تحديث متاح</string>
+    <string name="f_update_force_title">تحديث مطلوب</string>
+    <string name="f_update_block_title">هذا الإصدار متوقف عن الميزات المتصلة</string>
+    <string name="f_update_now">حدّث الآن</string>
+    <string name="f_later">لاحقًا</string>
+    <string name="f_keep_reading">تابع القراءة</string>
+    <string name="f_update_default">يتوفر إصدار أحدث من سطور بإصلاحات وتحسينات.</string>
+    <string name="f_reading_ok">القراءة تعمل كالمعتاد دون اتصال.</string>
+    <string name="f_maintenance">صيانة قصيرة: الميزات المتصلة متوقفة مؤقتًا، والقراءة تعمل كالمعتاد.</string>
+    <string name="f_close">إغلاق</string>
+    <string name="f_open">افتح</string>
+    <string name="f_feedback_title">أرسل ملاحظة</string>
+    <string name="f_feedback_hint">اكتب ما حدث أو اقتراحك…</string>
+    <string name="f_feedback_privacy">يُرسل نص ملاحظتك مع إصدار التطبيق وأندرويد وطراز الجهاز فقط — لا أسماء كتب ولا محتواها.</string>
+    <string name="f_send">إرسال</string>
+    <string name="f_sent">وصلت ملاحظتك، شكرًا لك!</string>
+    <string name="f_send_failed">تعذّر الإرسال، حاول لاحقًا.</string>
+    <string name="f_cat_bug">خلل</string>
+    <string name="f_cat_idea">فكرة</string>
+    <string name="f_cat_format">صيغة ملف</string>
+    <string name="f_cat_question">سؤال</string>
+    <string name="f_cat_other">أخرى</string>
+    <string name="f_metrics">مشاركة قياسات مجهولة</string>
+    <string name="f_metrics_sub">عدّادات فقط (مثل: فُتح EPUB، فشل MOBI) بمعرّف عشوائي — لا عناوين ولا محتوى. مطفأة افتراضيًا.</string>
+    <string name="f_reset_id">إعادة تعيين المعرّف المجهول</string>
+    <string name="f_reset_id_done">أُنشئ معرّف جديد</string>
+    <string name="f_whats_new">ما الجديد</string>
+    <string name="f_offline_state">غير متصل بخادم سطور — كل الميزات تعمل محليًا.</string>
+</resources>

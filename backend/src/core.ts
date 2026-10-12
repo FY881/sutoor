@@ -1,0 +1,702 @@
+// Sutoor control core. Runs inside the Durable Object (one global instance "main") and in Node tests.
+// Public reader endpoints are fail-open; admin endpoints require an Ed25519 signature from the paired owner device;
+// agents act only through owner-signed, scoped, expiring grants and can only create DRAFTS.
+
+import { SCHEMA, type Sql } from "./sql";
+import { b64, canonicalJson, randomToken, safeEqual, sha256hex, verifyEd25519, bucket, unb64 } from "./crypto";
+import { adminExtra, publicExtra, cronRun, gateRequest, localize, assignExperiments, L10N_LOCALES, runL10nAgent, TokenBuckets } from "./extra";
+
+export interface Env {
+  OWNER_PAIR_CODE?: string;      // wrangler secret: one-time pairing code for the first owner device
+  GOOGLE_CLIENT_ID?: string;     // optional: when set, pairing also needs a Google ID token for an owner email
+  OWNER_EMAILS?: string;         // comma separated allowlist, e.g. "omw70op@gmail.com"
+  AI_API_KEY?: string;           // optional, server-side only (OpenAI-compatible, e.g. OpenRouter free model)
+  AI_BASE_URL?: string;
+  AI_MODEL?: string;
+}
+
+export const API_VERSION = "2026-10-12.1";
+const SKEW_MS = 5 * 60_000;
+const REAUTH_MS = 5 * 60_000;
+const MAX_GRANT_MS = 30 * 24 * 3600_000;
+const DAY_MS = 24 * 3600_000;
+
+export const AGENTS = ["health", "release", "support", "growth", "l10n"] as const;
+export const SCOPES = [
+  "read:dashboard", "read:metrics", "read:versions", "read:broadcasts", "read:flags", "read:audit", "read:users",
+  "draft:broadcast", "draft:version-rule", "draft:flag", "draft:support-reply", "draft:promo",
+  "read:feedback", "read:crashes", "draft:translation",
+] as const;
+const DRAFT_KIND_SCOPE: Record<string, string> = {
+  "broadcast": "draft:broadcast", "version-rule": "draft:version-rule", "flag": "draft:flag",
+  "support-reply": "draft:support-reply", "promo": "draft:promo", "translation": "draft:translation",
+};
+const ROLLBACKABLE = new Set(["config", "versions", "broadcasts", "memberships", "promos", "plus", "users", "experiments", "packs", "releases", "feedback"]);
+const SEVERITY: Record<string, number> = { allow: 0, warn: 1, force: 2, block: 3 };
+
+export const DEFAULT_CONFIG = {
+  maintenance: { on: false, messageAr: "", messageEn: "", until: null as number | null },
+  flags: { ai: true, sync: true, ocr: true, ttsVoices: true, broadcasts: true, converters: true, metrics: true, dictionary: true },
+  overrides: [] as Array<{ flag: string; value: boolean; minVc?: number; maxVc?: number; tier?: string }>,
+  minSupportedVc: 1,
+  latestVc: 1,
+  configTtlSec: 3600,
+  aiQuota: { free: 3, plus: 60 },
+};
+
+export type Json = Record<string, any>;
+
+export function json(data: unknown, status = 200, extra: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra } });
+}
+export const err = (status: number, code: string, message?: string) => json({ ok: false, error: code, message: message ?? code }, status);
+export const dayOf = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+
+export class Core {
+  private rate = new Map<string, { t: number; n: number }>();
+  readonly buckets: TokenBuckets;
+  constructor(readonly sql: Sql, readonly env: Env, readonly now: () => number = () => Date.now()) {
+    this.buckets = new TokenBuckets(now);
+    for (const s of SCHEMA) this.sql.run(s);
+  }
+
+  // ------------------------------------------------------------------ docs
+  getDoc<T = Json>(coll: string, id: string): T | null {
+    const r = this.sql.all<{ json: string }>("SELECT json FROM docs WHERE coll = ? AND id = ?", coll, id);
+    return r.length ? (JSON.parse(r[0].json) as T) : null;
+  }
+  listDocs<T = Json>(coll: string): T[] {
+    return this.sql.all<{ json: string }>("SELECT json FROM docs WHERE coll = ? ORDER BY updated DESC", coll).map((r) => JSON.parse(r.json));
+  }
+  writeDoc(coll: string, id: string, v: unknown | null) {
+    if (v === null) this.sql.run("DELETE FROM docs WHERE coll = ? AND id = ?", coll, id);
+    else this.sql.run("INSERT INTO docs (coll, id, json, updated) VALUES (?, ?, ?, ?) ON CONFLICT(coll, id) DO UPDATE SET json = excluded.json, updated = excluded.updated", coll, id, JSON.stringify(v), this.now());
+  }
+  config(): typeof DEFAULT_CONFIG {
+    const c = this.getDoc<typeof DEFAULT_CONFIG>("config", "global");
+    return { ...DEFAULT_CONFIG, ...(c ?? {}), flags: { ...DEFAULT_CONFIG.flags, ...(c?.flags ?? {}) }, maintenance: { ...DEFAULT_CONFIG.maintenance, ...(c?.maintenance ?? {}) }, aiQuota: { ...DEFAULT_CONFIG.aiQuota, ...(c?.aiQuota ?? {}) } };
+  }
+
+  // ------------------------------------------------------------------ audit (append-only, hash-chained)
+  async appendAudit(e: { actor: string; action: string; coll?: string | null; docId?: string | null; reason: string; before?: unknown; after?: unknown; ref?: number | null }) {
+    const last = this.sql.all<{ seq: number; hash: string }>("SELECT seq, hash FROM audit ORDER BY seq DESC LIMIT 1")[0];
+    const seq = (last?.seq ?? 0) + 1;
+    const prev = last?.hash ?? "GENESIS";
+    const ts = this.now();
+    const before = e.before === undefined || e.before === null ? null : canonicalJson(e.before);
+    const after = e.after === undefined || e.after === null ? null : canonicalJson(e.after);
+    const body = { seq, ts, actor: e.actor, action: e.action, coll: e.coll ?? null, docId: e.docId ?? null, reason: e.reason, before, after, ref: e.ref ?? null };
+    const hash = await sha256hex(prev + "|" + canonicalJson(body));
+    this.sql.run("INSERT INTO audit (seq, ts, actor, action, coll, doc_id, reason, before, after, ref, prev, hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+      seq, ts, e.actor, e.action, body.coll, body.docId, e.reason, before, after, body.ref, prev, hash);
+    return { seq, hash };
+  }
+  async verifyChain(): Promise<{ ok: boolean; count: number; brokenAt?: number; head?: string }> {
+    const rows = this.sql.all<any>("SELECT * FROM audit ORDER BY seq ASC");
+    let prev = "GENESIS";
+    for (const r of rows) {
+      const body = { seq: r.seq, ts: r.ts, actor: r.actor, action: r.action, coll: r.coll ?? null, docId: r.doc_id ?? null, reason: r.reason, before: r.before ?? null, after: r.after ?? null, ref: r.ref ?? null };
+      const h = await sha256hex(prev + "|" + canonicalJson(body));
+      if (r.prev !== prev || r.hash !== h) return { ok: false, count: rows.length, brokenAt: r.seq };
+      prev = r.hash;
+    }
+    return { ok: true, count: rows.length, head: prev };
+  }
+  /** Change one document and record it in the audit log, atomically from the caller's point of view. */
+  async mutate(actor: string, action: string, coll: string, id: string, after: unknown | null, reason: string, ref: number | null = null) {
+    const before = this.getDoc(coll, id);
+    this.writeDoc(coll, id, after);
+    const a = await this.appendAudit({ actor, action, coll, docId: id, reason, before, after, ref });
+    return { before, after, seq: a.seq };
+  }
+
+  // ------------------------------------------------------------------ entry
+  async handle(req: Request): Promise<Response> {
+    const url = new URL(req.url);
+    const p = url.pathname.replace(/\/+$/, "") || "/";
+    try {
+      this.bump("_req");
+      const gate = await gateRequest(this, req, p);
+      if (gate) return gate;
+      if (p === "/health") return json({ ok: true, service: "sutoor", api: API_VERSION, ts: this.now() });
+      if (p.startsWith("/v1/")) return await this.publicRoute(req, url, p);
+      if (p.startsWith("/agent/v1/")) return await this.agentRoute(req, url, p);
+      if (p.startsWith("/admin/")) return await this.adminRoute(req, url, p);
+      return err(404, "not_found");
+    } catch (e: any) {
+      if (p.startsWith("/v1/")) return json({ ok: false, failOpen: true, error: "internal" }, 200);
+      return err(500, "internal", String(e?.message ?? e));
+    }
+  }
+
+  bump(key: string, n = 1, day = dayOf(this.now())) {
+    this.sql.run("INSERT INTO metrics (day, key, n) VALUES (?, ?, ?) ON CONFLICT(day, key) DO UPDATE SET n = n + excluded.n", day, key, n);
+  }
+  limited(key: string, perMin: number): boolean {
+    const t = Math.floor(this.now() / 60_000);
+    const r = this.rate.get(key);
+    if (!r || r.t !== t) { this.rate.set(key, { t, n: 1 }); return false; }
+    r.n++;
+    return r.n > perMin;
+  }
+
+  // ------------------------------------------------------------------ public (reader) — fail-open
+  private async publicRoute(req: Request, url: URL, p: string): Promise<Response> {
+    if (p === "/v1/config" && req.method === "GET") return json(await this.publicConfig(url.searchParams), 200, { "cache-control": "public, max-age=300" });
+    if (p === "/v1/metrics" && req.method === "POST") {
+      const ip = req.headers.get("cf-connecting-ip") ?? "local";
+      if (this.limited("m:" + ip, 30)) return json({ ok: false, error: "rate_limited" }, 429);
+      const body = (await req.json().catch(() => ({}))) as Json;
+      return json(this.ingestMetrics(body));
+    }
+    const extra = await publicExtra(this, req, url, p);
+    if (extra) return extra;
+    const m = p.match(/^\/v1\/broadcasts\/([\w-]{1,64})\/(seen|clicked|dismissed)$/);
+    if (m && req.method === "POST") {
+      const body = (await req.json().catch(() => ({}))) as Json;
+      if (typeof body.install === "string" && body.install.length >= 8) {
+        const h = (await sha256hex("i:" + body.install)).slice(0, 24);
+        this.sql.run("INSERT OR IGNORE INTO bstat (bid, h, kind) VALUES (?, ?, ?)", m[1], h, m[2]);
+      }
+      return json({ ok: true });
+    }
+    return err(404, "not_found");
+  }
+
+  async publicConfig(q: URLSearchParams) {
+    const cfg = this.config();
+    const now = this.now();
+    const vc = Number(q.get("vc") ?? 0) || 0;
+    const tier = (q.get("tier") ?? "free").toLowerCase();
+    const lang = (q.get("lang") ?? "ar").toLowerCase().slice(0, 2);
+    const country = (q.get("country") ?? "").toUpperCase().slice(0, 2);
+    const install = q.get("install") ?? "";
+    const flags: Record<string, boolean> = { ...cfg.flags };
+    for (const o of cfg.overrides ?? []) {
+      if (o.minVc != null && vc < o.minVc) continue;
+      if (o.maxVc != null && vc > o.maxVc) continue;
+      if (o.tier && o.tier !== tier) continue;
+      flags[o.flag] = o.value;
+    }
+    const maint = cfg.maintenance.on && (cfg.maintenance.until == null || cfg.maintenance.until > now);
+    if (maint) { flags.ai = false; flags.sync = false; }
+    // version rules: most severe matching rule wins
+    let update: Json | null = null;
+    if (vc > 0 && vc < cfg.minSupportedVc) update = { action: "force", messageAr: "هذا الإصدار لم يعد مدعومًا، حدّث سطور.", messageEn: "This version is no longer supported. Please update Sutoor.", url: null, ruleId: "min-supported" };
+    for (const r of this.listDocs<Json>("versions")) {
+      if (!r.enabled) continue;
+      if (r.minVc != null && vc < r.minVc) continue;
+      if (r.maxVc != null && vc > r.maxVc) continue;
+      if ((r.rolloutPct ?? 100) < 100 && (await bucket(install + ":" + r.id)) >= (r.rolloutPct ?? 100)) continue;
+      if (!update || (SEVERITY[r.action] ?? 0) > (SEVERITY[update.action] ?? 0))
+        update = { action: r.action, messageAr: r.messageAr ?? "", messageEn: r.messageEn ?? "", url: r.url ?? null, ruleId: r.id };
+    }
+    if (update?.action === "allow") update = null;
+    const h = install.length >= 8 ? (await sha256hex("i:" + install)).slice(0, 24) : null;
+    const broadcasts: Json[] = [];
+    if (flags.broadcasts) {
+      for (const b of this.listDocs<Json>("broadcasts")) {
+        if (b.status !== "live") continue;
+        if (b.startAt && now < b.startAt) continue;
+        if (b.endAt && now > b.endAt) continue;
+        const t = b.target ?? {};
+        if (t.minVc != null && vc < t.minVc) continue;
+        if (t.maxVc != null && vc > t.maxVc) continue;
+        if (t.tiers?.length && !t.tiers.includes(tier)) continue;
+        if (t.langs?.length && !t.langs.includes(lang)) continue;
+        if (t.countries?.length && !t.countries.includes(country)) continue;
+        const loc = localize(b, lang);
+        broadcasts.push({ id: b.id, style: b.style ?? "banner", title: loc.title, body: loc.body, lang: loc.lang, ctaLabel: b.ctaLabel ?? null, ctaUrl: b.ctaUrl ?? null, endAt: b.endAt ?? null });
+        if (h) this.sql.run("INSERT OR IGNORE INTO bstat (bid, h, kind) VALUES (?, ?, 'delivered')", b.id, h);
+      }
+    }
+    if (h && flags.metrics) this.sql.run("INSERT OR IGNORE INTO seen (day, h, vc) VALUES (?, ?, ?)", dayOf(now), h, vc);
+    return {
+      ok: true, failOpen: true, api: API_VERSION, ts: now, ttlSec: cfg.configTtlSec,
+      maintenance: maint ? { on: true, message: lang === "en" ? cfg.maintenance.messageEn || cfg.maintenance.messageAr : cfg.maintenance.messageAr || cfg.maintenance.messageEn, until: cfg.maintenance.until } : { on: false },
+      flags, update, broadcasts, latestVc: cfg.latestVc,
+      experiments: install.length >= 8 ? await assignExperiments(this, install) : {},
+      packsVersion: (this.getDoc<Json>("packs", "manifest")?.manifest?.version as number | undefined) ?? 0,
+    };
+  }
+
+  ingestMetrics(body: Json) {
+    if (!this.config().flags.metrics) return { ok: true, accepted: 0, disabled: true };
+    const counts = body?.counts && typeof body.counts === "object" ? body.counts : {};
+    let accepted = 0;
+    for (const [k, v] of Object.entries(counts).slice(0, 50)) {
+      if (!/^(open|fail|ai|sync_err|ocr|tts|export|crash|exp)_[a-z0-9_]{1,48}$/.test(k)) continue;
+      const n = Math.max(0, Math.min(1000, Math.floor(Number(v) || 0)));
+      if (!n) continue;
+      this.bump(k, n);
+      accepted++;
+    }
+    return { ok: true, accepted };
+  }
+
+  // ------------------------------------------------------------------ admin auth
+  private async adminAuth(req: Request, url: URL, body: string): Promise<{ deviceId: string } | Response> {
+    const deviceId = req.headers.get("x-sutoor-device") ?? "";
+    const ts = Number(req.headers.get("x-sutoor-ts") ?? 0);
+    const nonce = req.headers.get("x-sutoor-nonce") ?? "";
+    const sig = req.headers.get("x-sutoor-sig") ?? "";
+    const reauth = req.headers.get("x-sutoor-reauth") ?? "";
+    if (!deviceId || !ts || !/^[A-Za-z0-9_-]{16,64}$/.test(nonce) || !sig) return err(401, "unsigned");
+    if (this.limited("a:" + deviceId, 120)) return err(429, "rate_limited");
+    if (Math.abs(this.now() - ts) > SKEW_MS) return err(401, "clock_skew");
+    const dev = this.getDoc<Json>("devices", deviceId);
+    if (!dev || dev.revoked) return err(403, "device_not_paired");
+    const msg = canonicalRequest(req.method, url.pathname + url.search, ts, nonce, reauth, await sha256hex(body));
+    if (!(await verifyEd25519(dev.publicKey, msg, sig))) return err(401, "bad_signature");
+    this.sql.run("DELETE FROM nonces WHERE ts < ?", this.now() - 2 * SKEW_MS);
+    if (this.sql.all("SELECT 1 FROM nonces WHERE nonce = ?", nonce).length) return err(401, "replay");
+    this.sql.run("INSERT INTO nonces (nonce, ts) VALUES (?, ?)", nonce, this.now());
+    if (req.method !== "GET") {
+      const ra = Number(reauth || 0);
+      if (!ra || this.now() - ra > REAUTH_MS || ra - this.now() > SKEW_MS) return err(401, "reauth_required", "Biometric/PIN re-auth within 5 minutes is required for changes.");
+    }
+    return { deviceId };
+  }
+
+  private async pair(req: Request): Promise<Response> {
+    const b = (await req.json().catch(() => ({}))) as Json;
+    const st = this.getDoc<Json>("security", "pair") ?? { fails: 0, lockedUntil: 0, used: false };
+    if (st.lockedUntil > this.now()) return err(429, "pair_locked");
+    const code = this.env.OWNER_PAIR_CODE ?? "";
+    const okCode = code.length >= 8 && typeof b.code === "string" && safeEqual(b.code, code);
+    if (!okCode || st.used) {
+      st.fails = (st.fails ?? 0) + 1;
+      if (st.fails >= 5) { st.lockedUntil = this.now() + 3600_000; st.fails = 0; }
+      this.writeDoc("security", "pair", st);
+      return err(403, st.used ? "pair_code_used" : "bad_pair_code");
+    }
+    if (this.env.GOOGLE_CLIENT_ID) {
+      const email = await verifyGoogleIdToken(String(b.idToken ?? ""), this.env.GOOGLE_CLIENT_ID, this.now());
+      const allow = (this.env.OWNER_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+      if (!email || !allow.includes(email)) return err(403, "not_owner");
+    }
+    if (typeof b.deviceId !== "string" || !/^[A-Za-z0-9_-]{8,64}$/.test(b.deviceId) || typeof b.publicKey !== "string" || unb64(b.publicKey).length !== 32) return err(400, "bad_device");
+    const dev = { id: b.deviceId, publicKey: b.publicKey, label: String(b.label ?? "owner device").slice(0, 60), createdAt: this.now(), revoked: false };
+    this.writeDoc("security", "pair", { used: true, fails: 0, lockedUntil: 0 });
+    await this.mutate("pairing", "device.pair", "devices", dev.id, dev, "first owner device paired with one-time code");
+    return json({ ok: true, device: dev });
+  }
+
+  // ------------------------------------------------------------------ admin routes
+  private async adminRoute(req: Request, url: URL, p: string): Promise<Response> {
+    if (p === "/admin/pair" && req.method === "POST") return this.pair(req);
+    const raw = req.method === "GET" ? "" : await req.text();
+    const auth = await this.adminAuth(req, url, raw);
+    if (auth instanceof Response) return auth;
+    const body: Json = raw ? JSON.parse(raw) : {};
+    const actor = "owner:" + auth.deviceId.slice(0, 8);
+    const reason = decodeReason(req.headers.get("x-sutoor-reason")) || String(body.reason ?? "").trim();
+    const needReason = () => (reason.length < 3 ? err(400, "reason_required", "Every change needs a reason (audit log).") : null);
+    const M = req.method;
+    let m: RegExpMatchArray | null;
+
+    if (p === "/admin/dashboard" && M === "GET") return json({ ok: true, ...(await this.dashboard()) });
+    const extra = await adminExtra(this, req, url, p, { actor, reason, body, deviceId: auth.deviceId });
+    if (extra) return extra;
+    if (p === "/admin/config" && M === "GET") return json({ ok: true, config: this.config(), plus: this.getDoc("plus", "global") ?? defaultPlus() });
+    if (p === "/admin/config" && M === "PUT") {
+      const r = needReason(); if (r) return r;
+      const next = { ...this.config(), ...pick(body.config ?? {}, ["maintenance", "flags", "overrides", "minSupportedVc", "latestVc", "configTtlSec", "aiQuota"]) };
+      if (!Array.isArray(next.overrides)) return err(400, "bad_overrides");
+      next.overrides = next.overrides.slice(0, 100).map(sanitizeOverride).filter((o): o is NonNullable<ReturnType<typeof sanitizeOverride>> => o !== null);
+      const out = await this.mutate(actor, "config.update", "config", "global", next, reason);
+      return json({ ok: true, config: next, seq: out.seq });
+    }
+    if (p === "/admin/plus" && M === "PUT") {
+      const r = needReason(); if (r) return r;
+      const next = { ...defaultPlus(), ...(this.getDoc("plus", "global") ?? {}), ...pick(body.plus ?? {}, ["trialDays", "prices", "billingLive"]) };
+      next.billingLive = false; // payments stay off until Omar approves Play Billing
+      const out = await this.mutate(actor, "plus.update", "plus", "global", next, reason);
+      return json({ ok: true, plus: next, seq: out.seq });
+    }
+    // versions
+    if (p === "/admin/versions" && M === "GET") return json({ ok: true, rules: this.listDocs("versions") });
+    if ((m = p.match(/^\/admin\/versions\/([\w-]{1,48})$/))) {
+      const r = needReason(); if (r && M !== "GET") return r;
+      if (M === "PUT") {
+        const rule = sanitizeRule({ ...body.rule, id: m[1] });
+        if (!rule) return err(400, "bad_rule");
+        return json({ ok: true, rule, seq: (await this.mutate(actor, "version.upsert", "versions", m[1], rule, reason)).seq });
+      }
+      if (M === "DELETE") return json({ ok: true, seq: (await this.mutate(actor, "version.delete", "versions", m[1], null, reason)).seq });
+    }
+    // broadcasts
+    if (p === "/admin/broadcasts" && M === "GET") {
+      const list = this.listDocs<Json>("broadcasts").map((b) => ({ ...b, stats: this.bstats(b.id) }));
+      return json({ ok: true, broadcasts: list });
+    }
+    if ((m = p.match(/^\/admin\/broadcasts\/([\w-]{1,48})$/))) {
+      const r = needReason(); if (r) return r;
+      if (M === "PUT") {
+        const b = sanitizeBroadcast({ ...body.broadcast, id: m[1] });
+        if (!b) return err(400, "bad_broadcast");
+        return json({ ok: true, broadcast: b, seq: (await this.mutate(actor, "broadcast.upsert", "broadcasts", m[1], b, reason)).seq });
+      }
+      if (M === "DELETE") return json({ ok: true, seq: (await this.mutate(actor, "broadcast.delete", "broadcasts", m[1], null, reason)).seq });
+    }
+    // users
+    if (p === "/admin/users" && M === "GET") {
+      const q = (url.searchParams.get("q") ?? "").toLowerCase();
+      const users = this.listDocs<Json>("users").filter((u) => !q || u.id.toLowerCase().includes(q) || String(u.email ?? "").toLowerCase().includes(q)).slice(0, 100)
+        .map((u) => ({ ...u, membership: this.getDoc("memberships", u.id) }));
+      return json({ ok: true, users });
+    }
+    if ((m = p.match(/^\/admin\/users\/([\w@.+-]{1,96})(?:\/(suspend|signout-all|reset-sync))?$/))) {
+      const id = m[1]; const op = m[2];
+      const u = this.getDoc<Json>("users", id);
+      if (!u) return err(404, "user_not_found");
+      if (M === "GET" && !op) return json({ ok: true, user: u, membership: this.getDoc("memberships", id) });
+      const r = needReason(); if (r) return r;
+      if (op === "suspend" && M === "POST") return json({ ok: true, seq: (await this.mutate(actor, body.suspended === false ? "user.unsuspend" : "user.suspend", "users", id, { ...u, suspended: body.suspended !== false, suspendReason: body.suspended === false ? null : reason }, reason)).seq });
+      if (op === "signout-all" && M === "POST") return json({ ok: true, seq: (await this.mutate(actor, "user.signout_all", "users", id, { ...u, sessionsEpoch: (u.sessionsEpoch ?? 0) + 1 }, reason)).seq });
+      if (op === "reset-sync" && M === "POST") return json({ ok: true, seq: (await this.mutate(actor, "user.reset_sync", "users", id, { ...u, syncEpoch: (u.syncEpoch ?? 0) + 1, syncBytes: 0 }, reason)).seq });
+      if (!op && M === "DELETE") {
+        // erasure: the audit row keeps only a hash of the email, never personal data
+        this.writeDoc("users", id, null); this.writeDoc("memberships", id, null);
+        const a = await this.appendAudit({ actor, action: "user.delete", coll: "users", docId: id, reason, before: { emailHash: (await sha256hex(String(u.email ?? ""))).slice(0, 16) }, after: null });
+        return json({ ok: true, seq: a.seq });
+      }
+    }
+    // memberships
+    if ((m = p.match(/^\/admin\/memberships\/([\w@.+-]{1,96})$/)) && M === "POST") {
+      const r = needReason(); if (r) return r;
+      const id = m[1];
+      const cur = this.getDoc<Json>("memberships", id) ?? { userId: id, plan: "none", until: null };
+      const op = String(body.op ?? "grant");
+      let next: Json;
+      if (op === "revoke") next = { ...cur, plan: "none", until: null, source: "admin" };
+      else {
+        const plan = ["monthly", "yearly", "lifetime"].includes(body.plan) ? body.plan : "monthly";
+        const days = plan === "lifetime" ? null : Math.max(1, Math.min(3660, Number(body.days ?? (plan === "yearly" ? 365 : 30))));
+        const base = op === "extend" && cur.until && cur.until > this.now() ? cur.until : this.now();
+        next = { userId: id, plan, until: days == null ? null : base + days * DAY_MS, source: "admin", note: String(body.note ?? "").slice(0, 200) };
+      }
+      return json({ ok: true, membership: next, seq: (await this.mutate(actor, "membership." + op, "memberships", id, next, reason)).seq });
+    }
+    if (p === "/admin/promos" && M === "GET") return json({ ok: true, promos: this.listDocs("promos") });
+    if ((m = p.match(/^\/admin\/promos\/([A-Z0-9_-]{3,32})$/))) {
+      const r = needReason(); if (r) return r;
+      if (M === "PUT") {
+        const pr = { code: m[1], plan: ["monthly", "yearly", "lifetime"].includes(body.promo?.plan) ? body.promo.plan : "monthly", days: Math.max(1, Math.min(365, Number(body.promo?.days ?? 30))), maxUses: Math.max(1, Math.min(100000, Number(body.promo?.maxUses ?? 100))), used: 0, expiresAt: body.promo?.expiresAt ?? null, active: body.promo?.active !== false };
+        return json({ ok: true, promo: pr, seq: (await this.mutate(actor, "promo.upsert", "promos", m[1], pr, reason)).seq });
+      }
+      if (M === "DELETE") return json({ ok: true, seq: (await this.mutate(actor, "promo.delete", "promos", m[1], null, reason)).seq });
+    }
+    // devices
+    if (p === "/admin/devices" && M === "GET") return json({ ok: true, devices: this.listDocs("devices") });
+    if ((m = p.match(/^\/admin\/devices\/([A-Za-z0-9_-]{8,64})$/))) {
+      const r = needReason(); if (r) return r;
+      if (M === "PUT") { // add a second owner device, approved by an already-paired one
+        if (typeof body.publicKey !== "string" || unb64(body.publicKey).length !== 32) return err(400, "bad_device");
+        const dev = { id: m[1], publicKey: body.publicKey, label: String(body.label ?? "owner device").slice(0, 60), createdAt: this.now(), revoked: false };
+        return json({ ok: true, seq: (await this.mutate(actor, "device.add", "devices", m[1], dev, reason)).seq });
+      }
+      if (M === "DELETE") {
+        if (m[1] === auth.deviceId) return err(400, "cannot_revoke_self");
+        const d = this.getDoc<Json>("devices", m[1]); if (!d) return err(404, "not_found");
+        return json({ ok: true, seq: (await this.mutate(actor, "device.revoke", "devices", m[1], { ...d, revoked: true }, reason)).seq });
+      }
+    }
+    // audit
+    if (p === "/admin/audit" && M === "GET") {
+      const before = Number(url.searchParams.get("before") ?? 1e15);
+      const rows = this.sql.all<any>("SELECT * FROM audit WHERE seq < ? ORDER BY seq DESC LIMIT 100", before);
+      return json({ ok: true, entries: rows.map(auditOut), chain: await this.verifyChain() });
+    }
+    if ((m = p.match(/^\/admin\/audit\/(\d+)\/rollback$/)) && M === "POST") {
+      const r = needReason(); if (r) return r;
+      return this.rollback(Number(m[1]), actor, reason, body.force === true);
+    }
+    // agents: grants + drafts
+    if (p === "/admin/grants" && M === "GET") return json({ ok: true, grants: this.listDocs<Json>("grants").map(({ tokenHash, ...g }) => g) });
+    if (p === "/admin/grants" && M === "POST") {
+      const r = needReason(); if (r) return r;
+      return this.createGrant(body, auth.deviceId, actor, reason);
+    }
+    if ((m = p.match(/^\/admin\/grants\/([\w-]{8,64})$/)) && M === "DELETE") {
+      const g = this.getDoc<Json>("grants", m[1]); if (!g) return err(404, "not_found");
+      return json({ ok: true, seq: (await this.mutate(actor, "grant.revoke", "grants", m[1], { ...g, revoked: true, revokedAt: this.now() }, reason || "revoked")).seq });
+    }
+    if (p === "/admin/drafts" && M === "GET") return json({ ok: true, drafts: this.listDocs("drafts") });
+    if ((m = p.match(/^\/admin\/drafts\/([\w-]{8,64})\/(approve|reject)$/)) && M === "POST") {
+      const r = needReason(); if (r) return r;
+      return this.decideDraft(m[1], m[2] as "approve" | "reject", actor, reason);
+    }
+    if (p === "/admin/agents/l10n/run" && M === "POST") return runL10nAgent(this, body);
+    if ((m = p.match(/^\/admin\/agents\/(health|release|support|growth)\/run$/)) && M === "POST") return this.runBuiltinAgent(m[1], body);
+    return err(404, "not_found");
+  }
+
+  private bstats(bid: string) {
+    const rows = this.sql.all<{ kind: string; n: number }>("SELECT kind, COUNT(*) AS n FROM bstat WHERE bid = ? GROUP BY kind", bid);
+    return Object.fromEntries(rows.map((r) => [r.kind, Number(r.n)]));
+  }
+
+  async rollback(seq: number, actor: string, reason: string, force: boolean): Promise<Response> {
+    const e = this.sql.all<any>("SELECT * FROM audit WHERE seq = ?", seq)[0];
+    if (!e) return err(404, "entry_not_found");
+    if (!e.coll || !ROLLBACKABLE.has(e.coll) || e.action === "user.delete") return err(400, "not_rollbackable");
+    const cur = this.getDoc(e.coll, e.doc_id);
+    const curS = cur === null ? null : canonicalJson(cur);
+    if (!force && curS !== (e.after ?? null)) return err(409, "changed_since", "The document changed after this entry; roll back the newer entry first or pass force.");
+    const restored = e.before == null ? null : JSON.parse(e.before);
+    const out = await this.mutate(actor, "rollback", e.coll, e.doc_id, restored, reason, seq);
+    return json({ ok: true, restored, seq: out.seq });
+  }
+
+  // ------------------------------------------------------------------ grants & agents
+  private async createGrant(body: Json, deviceId: string, actor: string, reason: string): Promise<Response> {
+    const g = body.grant as Json; const ownerSig = String(body.ownerSig ?? "");
+    if (!g || typeof g !== "object") return err(400, "bad_grant");
+    if (!AGENTS.includes(g.agent)) return err(400, "unknown_agent");
+    if (!Array.isArray(g.scopes) || !g.scopes.length || g.scopes.some((s: string) => !(SCOPES as readonly string[]).includes(s))) return err(400, "bad_scopes");
+    if (typeof g.id !== "string" || !/^[\w-]{8,64}$/.test(g.id) || this.getDoc("grants", g.id)) return err(400, "bad_grant_id");
+    if (!(g.exp > this.now()) || g.exp - this.now() > MAX_GRANT_MS) return err(400, "bad_expiry", "Grants expire within 30 days.");
+    const dev = this.getDoc<Json>("devices", deviceId)!;
+    const grantPayload = { id: g.id, agent: g.agent, scopes: [...g.scopes].sort(), exp: g.exp, issuedAt: g.issuedAt, deviceId };
+    if (!(await verifyEd25519(dev.publicKey, "SUTOOR-GRANT-v1\n" + canonicalJson(grantPayload), ownerSig))) return err(401, "bad_grant_signature");
+    const token = "sgt_" + g.id + "." + randomToken(24);
+    // The token hash lives in its own collection so it never enters the audit log, agent context or backups.
+    const doc = { ...grantPayload, ownerSig, note: String(g.note ?? "").slice(0, 200), revoked: false, createdAt: this.now() };
+    this.writeDoc("grant_tokens", g.id, { tokenHash: await sha256hex(token) });
+    const out = await this.mutate(actor, "grant.create", "grants", g.id, doc, reason);
+    return json({ ok: true, grant: doc, token, seq: out.seq }); // token is shown once
+  }
+
+  /** Validates an agent bearer token: exists, not revoked, not expired, owner signature still verifies. */
+  private async agentAuth(req: Request): Promise<Json | Response> {
+    const t = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const mm = t.match(/^sgt_([\w-]{8,64})\.[\w-]+$/);
+    if (!mm) return err(401, "no_grant");
+    const g = this.getDoc<Json>("grants", mm[1]);
+    const th = this.getDoc<Json>("grant_tokens", mm[1])?.tokenHash ?? g?.tokenHash ?? "";
+    if (!g || !th || !safeEqual(th, await sha256hex(t))) return err(401, "bad_grant");
+    if (g.revoked) return err(403, "grant_revoked");
+    if (g.exp <= this.now()) return err(403, "grant_expired");
+    const dev = this.getDoc<Json>("devices", g.deviceId);
+    const payload = { id: g.id, agent: g.agent, scopes: g.scopes, exp: g.exp, issuedAt: g.issuedAt, deviceId: g.deviceId };
+    if (!dev || dev.revoked || !(await verifyEd25519(dev.publicKey, "SUTOOR-GRANT-v1\n" + canonicalJson(payload), g.ownerSig))) return err(403, "grant_signature_invalid");
+    if (this.limited("g:" + g.id, 30)) return err(429, "rate_limited");
+    return g;
+  }
+
+  private async agentRoute(req: Request, url: URL, p: string): Promise<Response> {
+    const g = await this.agentAuth(req);
+    if (g instanceof Response) return g;
+    const has = (s: string) => (g.scopes as string[]).includes(s);
+    if (p === "/agent/v1/context" && req.method === "GET") return json({ ok: true, agent: g.agent, scopes: g.scopes, ...(await this.agentContext(has)) });
+    if (p === "/agent/v1/drafts" && req.method === "POST") {
+      const b = (await req.json().catch(() => ({}))) as Json;
+      const scope = DRAFT_KIND_SCOPE[b.kind];
+      if (!scope || !has(scope)) return err(403, "scope_denied");
+      const d = await this.createDraft("agent:" + g.agent, g.id, b.kind, b.payload ?? {}, String(b.rationale ?? ""));
+      return json({ ok: true, draft: d });
+    }
+    return err(404, "not_found");
+  }
+
+  private async agentContext(has: (s: string) => boolean) {
+    const ctx: Json = {};
+    if (has("read:dashboard") || has("read:metrics")) ctx.dashboard = await this.dashboard();
+    if (has("read:versions")) ctx.versions = this.listDocs("versions");
+    if (has("read:broadcasts")) ctx.broadcasts = this.listDocs("broadcasts");
+    if (has("read:flags")) ctx.config = this.config();
+    if (has("read:audit")) ctx.audit = this.sql.all<any>("SELECT * FROM audit ORDER BY seq DESC LIMIT 50").map(auditOut);
+    if (has("read:feedback")) ctx.feedback = this.listDocs<Json>("feedback").slice(0, 50).map((f) => ({ id: f.id, ts: f.ts, vc: f.vc, sdk: f.sdk, format: f.format, category: f.category, message: f.message, status: f.status })); // no install ids
+    if (has("read:crashes")) ctx.crashes = this.sql.all<any>("SELECT format, vc, sdk, model, SUM(n) AS n FROM crash WHERE day >= ? GROUP BY format, vc, sdk, model ORDER BY n DESC LIMIT 50", dayOf(this.now() - 7 * DAY_MS));
+    if (has("read:users")) ctx.users = this.listDocs<Json>("users").map((u) => ({ id: u.id, tier: u.tier, lastSeen: u.lastSeen, suspended: !!u.suspended })); // no emails
+    return ctx;
+  }
+
+  async createDraft(actor: string, grantId: string | null, kind: string, payload: Json, rationale: string) {
+    const id = "d_" + randomToken(9).replace(/[^\w]/g, "x");
+    const d = { id, kind, payload, rationale: rationale.slice(0, 2000), agent: actor, grantId, status: "pending", createdAt: this.now() };
+    await this.mutate(actor, "draft.create", "drafts", id, d, "agent draft (" + kind + ")");
+    return d;
+  }
+
+  private async decideDraft(id: string, decision: "approve" | "reject", actor: string, reason: string): Promise<Response> {
+    const d = this.getDoc<Json>("drafts", id);
+    if (!d) return err(404, "not_found");
+    if (d.status !== "pending") return err(409, "already_decided");
+    let applied: Json | null = null;
+    if (decision === "approve") {
+      const by = actor + " (draft " + id + " by " + d.agent + ")";
+      if (d.kind === "broadcast") {
+        const b = sanitizeBroadcast({ ...d.payload, id: d.payload.id ?? "b_" + id.slice(2) });
+        if (!b) return err(400, "bad_draft_payload");
+        applied = { seq: (await this.mutate(by, "broadcast.upsert", "broadcasts", b.id, b, reason)).seq };
+      } else if (d.kind === "version-rule") {
+        const r = sanitizeRule({ ...d.payload, id: d.payload.id ?? "r_" + id.slice(2) });
+        if (!r) return err(400, "bad_draft_payload");
+        applied = { seq: (await this.mutate(by, "version.upsert", "versions", r.id, r, reason)).seq };
+      } else if (d.kind === "flag") {
+        const cfg = this.config();
+        if (!(d.payload.flag in cfg.flags) || typeof d.payload.value !== "boolean") return err(400, "bad_draft_payload");
+        const next = { ...cfg, flags: { ...cfg.flags, [d.payload.flag]: d.payload.value } };
+        applied = { seq: (await this.mutate(by, "config.update", "config", "global", next, reason)).seq };
+      } else if (d.kind === "promo") {
+        const code = String(d.payload.code ?? "").toUpperCase();
+        if (!/^[A-Z0-9_-]{3,32}$/.test(code)) return err(400, "bad_draft_payload");
+        const pr = { code, plan: d.payload.plan ?? "monthly", days: Number(d.payload.days ?? 30), maxUses: Number(d.payload.maxUses ?? 100), used: 0, expiresAt: d.payload.expiresAt ?? null, active: true };
+        applied = { seq: (await this.mutate(by, "promo.upsert", "promos", code, pr, reason)).seq };
+      } else if (d.kind === "translation") {
+        const coll = d.payload.coll === "releases" ? "releases" : "broadcasts";
+        const cur = this.getDoc<Json>(coll, String(d.payload.id ?? ""));
+        if (!cur || typeof d.payload.i18n !== "object") return err(400, "bad_draft_payload");
+        const merged = { ...cur, i18n: { ...(cur.i18n ?? {}), ...d.payload.i18n } };
+        applied = { seq: (await this.mutate(by, coll === "releases" ? "release.translate" : "broadcast.translate", coll, cur.id ?? String(d.payload.id), merged, reason)).seq };
+      } else if (d.kind === "support-reply") {
+        applied = { note: "approved text; the owner sends it from the admin app share sheet (backend never emails users)" };
+      }
+    }
+    const next = { ...d, status: decision === "approve" ? "approved" : "rejected", decidedAt: this.now(), applied };
+    await this.mutate(actor, "draft." + decision, "drafts", id, next, reason);
+    return json({ ok: true, draft: next });
+  }
+
+  /** Built-in agents: deterministic heuristics ($0); optional LLM rationale when AI_API_KEY is configured. They need an
+   *  active owner-signed grant for themselves and only ever create drafts. */
+  private async runBuiltinAgent(agent: string, body: Json): Promise<Response> {
+    const now = this.now();
+    const g = this.listDocs<Json>("grants").find((x) => x.agent === agent && !x.revoked && x.exp > now);
+    if (!g) return err(403, "no_active_grant", "Grant this agent first (owner-signed, scoped, expiring).");
+    const has = (s: string) => (g.scopes as string[]).includes(s);
+    const dash = await this.dashboard();
+    const drafts: Json[] = [];
+    if (agent === "health") {
+      for (const a of dash.alerts.filter((x: Json) => x.kind === "error_spike")) {
+        if (has("draft:flag") && a.key.startsWith("fail_") && a.key !== "fail_pdf" && a.key !== "fail_epub")
+          drafts.push(await this.createDraft("agent:health", g.id, "flag", { flag: "converters", value: false }, `Failures for ${a.key} are ${a.today} today vs ${a.avg7.toFixed(1)}/day over 7 days. Proposal: pause on-device converters until a fix ships (reading of EPUB/PDF is unaffected).`));
+        if (has("draft:broadcast"))
+          drafts.push(await this.createDraft("agent:health", g.id, "broadcast", { titleAr: "نعمل على إصلاح", bodyAr: "لاحظنا مشكلة في فتح بعض الملفات، والإصلاح في الطريق. القراءة تعمل كالمعتاد.", titleEn: "Fix on the way", bodyEn: "Some files fail to open; a fix is coming. Reading works as usual.", status: "draft", style: "banner" }, `Spike on ${a.key}.`));
+      }
+    } else if (agent === "release" && has("draft:version-rule")) {
+      const cfg = this.config();
+      if (cfg.latestVc > 2) drafts.push(await this.createDraft("agent:release", g.id, "version-rule", { action: "warn", minVc: 1, maxVc: cfg.latestVc - 2, messageAr: "يتوفر إصدار أحدث من سطور بمزايا وإصلاحات.", messageEn: "A newer Sutoor is available with fixes.", rolloutPct: 100, enabled: true }, `Installs two or more versions behind latest (${cfg.latestVc}) get a gentle update prompt.`));
+    } else if (agent === "growth" && has("draft:broadcast")) {
+      drafts.push(await this.createDraft("agent:growth", g.id, "broadcast", { titleAr: "جرّب مزايا سطور بلس", bodyAr: "مزامنة بين أجهزتك، إحصاءات قراءة، وثيمات أكثر.", titleEn: "Try Sutoor Plus", bodyEn: "Sync across devices, reading stats and more themes.", status: "draft", style: "card", target: { tiers: ["free"] } }, `Plus members: ${dash.plusCount}. Soft, dismissible card to free users only.`));
+    } else if (agent === "support" && has("draft:support-reply")) {
+      const q = String(body.question ?? "").slice(0, 1000);
+      drafts.push(await this.createDraft("agent:support", g.id, "support-reply", { question: q, replyAr: "أهلًا بك، شكرًا لتواصلك مع سطور. جرّب تحديث التطبيق لآخر إصدار، وإن استمرت المشكلة أرسل لنا نوع الملف وإصدار أندرويد.", replyEn: "Hi, thanks for contacting Sutoor. Please update to the latest version; if it persists, send us the file type and Android version." }, "Template reply; owner edits and sends it himself."));
+    }
+    if (this.env.AI_API_KEY && this.env.AI_BASE_URL && drafts.length) {
+      // Optional enrichment, never blocking: one short explanation appended to the first draft's rationale.
+      try {
+        const r = await fetch(this.env.AI_BASE_URL.replace(/\/$/, "") + "/chat/completions", {
+          method: "POST", headers: { authorization: "Bearer " + this.env.AI_API_KEY, "content-type": "application/json" },
+          body: JSON.stringify({ model: this.env.AI_MODEL ?? "openrouter/auto", max_tokens: 200, messages: [{ role: "system", content: "You are the " + agent + " agent of the Sutoor reader admin. Explain in 2 short sentences, Egyptian Arabic." }, { role: "user", content: JSON.stringify({ alerts: dash.alerts, draft: drafts[0] }) }] }),
+        });
+        const j = (await r.json()) as Json;
+        const text = j?.choices?.[0]?.message?.content;
+        if (text) { const d0 = this.getDoc<Json>("drafts", drafts[0].id)!; this.writeDoc("drafts", d0.id, { ...d0, aiNote: String(text).slice(0, 800) }); }
+      } catch { /* AI is optional */ }
+    }
+    return json({ ok: true, agent, drafts });
+  }
+
+  // ------------------------------------------------------------------ dashboard
+  async cron() { return cronRun(this); }
+
+  async dashboard() {
+    const now = this.now(); const today = dayOf(now);
+    const days7 = Array.from({ length: 7 }, (_, i) => dayOf(now - (i + 1) * DAY_MS));
+    const dau = Number(this.sql.all<{ n: number }>("SELECT COUNT(*) AS n FROM seen WHERE day = ?", today)[0]?.n ?? 0);
+    const wau = Number(this.sql.all<{ n: number }>("SELECT COUNT(DISTINCT h) AS n FROM seen WHERE day >= ?", dayOf(now - 6 * DAY_MS))[0]?.n ?? 0);
+    const byVersion = this.sql.all<{ vc: number; n: number }>("SELECT vc, COUNT(*) AS n FROM seen WHERE day = ? GROUP BY vc ORDER BY vc DESC", today).map((r) => ({ vc: Number(r.vc), n: Number(r.n) }));
+    const todayRows = this.sql.all<{ key: string; n: number }>("SELECT key, n FROM metrics WHERE day = ?", today);
+    const t: Record<string, number> = Object.fromEntries(todayRows.map((r) => [r.key, Number(r.n)]));
+    const past = this.sql.all<{ key: string; n: number }>(`SELECT key, SUM(n) AS n FROM metrics WHERE day IN (${days7.map(() => "?").join(",")}) GROUP BY key`, ...days7);
+    const avg: Record<string, number> = Object.fromEntries(past.map((r) => [r.key, Number(r.n) / 7]));
+    const pickPrefix = (pre: string) => Object.fromEntries(Object.entries(t).filter(([k]) => k.startsWith(pre)).map(([k, v]) => [k.slice(pre.length), v]));
+    const alerts: Json[] = [];
+    for (const [k, v] of Object.entries(t)) {
+      if ((k.startsWith("fail_") || k.startsWith("crash_") || k.startsWith("sync_err")) && v >= 20 && v > 2 * (avg[k] ?? 0)) alerts.push({ kind: "error_spike", key: k, today: v, avg7: avg[k] ?? 0 });
+    }
+    const req = t["_req"] ?? 0;
+    if (req > 80_000) alerts.push({ kind: "quota", key: "worker_requests", today: req, limit: 100_000 });
+    const plusCount = this.listDocs<Json>("memberships").filter((m) => m.plan && m.plan !== "none" && (m.until == null || m.until > now)).length;
+    const head = this.sql.all<any>("SELECT seq, hash FROM audit ORDER BY seq DESC LIMIT 1")[0];
+    const pendingDrafts = this.listDocs<Json>("drafts").filter((d) => d.status === "pending").length;
+    const crashesToday = Number(this.sql.all<{ n: number }>("SELECT COALESCE(SUM(n), 0) AS n FROM crash WHERE day = ?", today)[0]?.n ?? 0);
+    const newFeedback = this.listDocs<Json>("feedback").filter((f) => f.status === "new").length;
+    return {
+      crashesToday, newFeedback,
+      ts: now, dau, wau, byVersion, opens: pickPrefix("open_"), failures: pickPrefix("fail_"), ai: pickPrefix("ai_"),
+      syncErrors: Object.entries(t).filter(([k]) => k.startsWith("sync_err")).reduce((a, [, v]) => a + v, 0),
+      requestsToday: req, plusCount, users: this.listDocs("users").length, alerts, pendingDrafts,
+      maintenance: this.config().maintenance.on, auditHead: head ? { seq: head.seq, hash: head.hash } : null,
+    };
+  }
+}
+
+// ------------------------------------------------------------------ helpers
+export function canonicalRequest(method: string, pathAndQuery: string, ts: number, nonce: string, reauth: string, bodySha: string) {
+  return ["SUTOOR-ADMIN-v1", method.toUpperCase(), pathAndQuery, String(ts), nonce, reauth, bodySha].join("\n");
+}
+function decodeReason(h: string | null): string {
+  if (!h) return "";
+  try { return decodeURIComponent(h.replace(/\+/g, " ")).trim().slice(0, 500); } catch { return h.trim().slice(0, 500); }
+}
+export function sanitizeOverride(o: Json) {
+  if (!o || typeof o.flag !== "string" || !(o.flag in DEFAULT_CONFIG.flags) || typeof o.value !== "boolean") return null;
+  const tier = o.tier === "free" || o.tier === "plus" ? o.tier : undefined;
+  const minVc = optNum(o.minVc); const maxVc = optNum(o.maxVc);
+  if (minVc != null && maxVc != null && minVc > maxVc) return null;
+  return { flag: o.flag, value: o.value, ...(minVc != null ? { minVc } : {}), ...(maxVc != null ? { maxVc } : {}), ...(tier ? { tier } : {}), note: s(o.note, 120) };
+}
+export function pick(o: Json, keys: string[]) { const r: Json = {}; for (const k of keys) if (o[k] !== undefined) r[k] = o[k]; return r; }
+export function defaultPlus() { return { trialDays: 7, prices: { EG: { monthly: 49, yearly: 349, lifetime: 699, currency: "EGP" }, US: { monthly: 2.99, yearly: 19.99, lifetime: 39.99, currency: "USD" } }, billingLive: false }; }
+export function auditOut(r: any) { return { seq: r.seq, ts: r.ts, actor: r.actor, action: r.action, coll: r.coll, docId: r.doc_id, reason: r.reason, before: r.before ? JSON.parse(r.before) : null, after: r.after ? JSON.parse(r.after) : null, ref: r.ref, hash: r.hash, prev: r.prev }; }
+export const s = (v: unknown, n: number) => (v == null ? "" : String(v).slice(0, n));
+export const optNum = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number.isFinite(Number(v)) ? Math.floor(Number(v)) : null);
+export function sanitizeRule(r: Json) {
+  if (!r || !["allow", "warn", "force", "block"].includes(r.action)) return null;
+  return { id: s(r.id, 48), action: r.action, minVc: optNum(r.minVc), maxVc: optNum(r.maxVc), messageAr: s(r.messageAr, 400), messageEn: s(r.messageEn, 400), url: r.url ? s(r.url, 300) : null, rolloutPct: Math.max(0, Math.min(100, Number(r.rolloutPct ?? 100))), changelogAr: s(r.changelogAr, 2000), changelogEn: s(r.changelogEn, 2000), enabled: r.enabled !== false };
+}
+/** {lang: {title, body}} for broadcasts / {lang: {notes}} for releases — only the 17 UI locales, length-capped. */
+export function sanitizeI18n(v: unknown): Record<string, Json> {
+  const out: Record<string, Json> = {};
+  if (!v || typeof v !== "object") return out;
+  for (const [k, x] of Object.entries(v as Json)) {
+    if (!(L10N_LOCALES as readonly string[]).includes(k) || !x || typeof x !== "object") continue;
+    const e: Json = {};
+    for (const f of ["title", "body", "notes"]) if (typeof x[f] === "string" && x[f]) e[f] = String(x[f]).slice(0, f === "title" ? 120 : 2000);
+    if (typeof x.review === "boolean") e.review = x.review;
+    if (Object.keys(e).length) out[k] = e;
+  }
+  return out;
+}
+export function sanitizeBroadcast(b: Json) {
+  if (!b || !(b.titleAr || b.titleEn)) return null;
+  const t = b.target ?? {};
+  const arr = (v: unknown) => (Array.isArray(v) ? v.map((x) => String(x).slice(0, 12)).slice(0, 30) : []);
+  return {
+    id: s(b.id, 48), status: ["draft", "scheduled", "live", "ended"].includes(b.status) ? b.status : "draft", style: ["banner", "card", "dialog"].includes(b.style) ? b.style : "banner",
+    titleAr: s(b.titleAr, 120), titleEn: s(b.titleEn, 120), bodyAr: s(b.bodyAr, 1000), bodyEn: s(b.bodyEn, 1000), ctaLabel: b.ctaLabel ? s(b.ctaLabel, 40) : null, ctaUrl: b.ctaUrl ? s(b.ctaUrl, 300) : null,
+    startAt: optNum(b.startAt), endAt: optNum(b.endAt), i18n: sanitizeI18n(b.i18n),
+    target: { minVc: optNum(t.minVc), maxVc: optNum(t.maxVc), tiers: arr(t.tiers), langs: arr(t.langs), countries: arr(t.countries).map((c) => c.toUpperCase()) },
+  };
+}
+
+/** Optional owner identity check for pairing: RS256 Google ID token, aud = client id, verified email. Returns the email or null. */
+export async function verifyGoogleIdToken(token: string, clientId: string, nowMs: number): Promise<string | null> {
+  try {
+    const [h, p, sg] = token.split(".");
+    const header = JSON.parse(new TextDecoder().decode(unb64(h)));
+    const payload = JSON.parse(new TextDecoder().decode(unb64(p)));
+    if (payload.aud !== clientId || !["accounts.google.com", "https://accounts.google.com"].includes(payload.iss) || payload.exp * 1000 < nowMs || !payload.email_verified) return null;
+    const jwks = (await (await fetch("https://www.googleapis.com/oauth2/v3/certs")).json()) as { keys: any[] };
+    const jwk = jwks.keys.find((k) => k.kid === header.kid);
+    if (!jwk) return null;
+    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+    const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, unb64(sg), new TextEncoder().encode(h + "." + p));
+    return ok ? String(payload.email).toLowerCase() : null;
+  } catch { return null; }
+}
+export { b64, L10N_LOCALES };

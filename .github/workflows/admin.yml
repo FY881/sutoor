@@ -1,0 +1,59 @@
+# «لوحة سطور» (owner-only admin app, admin/) — CI: unit tests + debug APK (committed debug-only key) + Roborazzi screenshots.
+name: admin
+
+on:
+  push:
+    paths: ["admin/**", "signing/**", ".github/workflows/admin.yml"]
+  pull_request:
+    paths: ["admin/**", ".github/workflows/admin.yml"]
+  workflow_dispatch:
+
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: admin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Android SDK packages
+        run: |
+          SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | sort -V | tail -1)/sdkmanager
+          yes | $SM --licenses > /dev/null || true
+          $SM "platform-tools" "platforms;android-36" "platforms;android-37.2" "build-tools;36.0.0" || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.1"
+      - name: Unit tests + debug APK
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug
+      - name: Roborazzi screenshots (record)
+        run: gradle --no-daemon --stacktrace -Pscreenshots :app:testDebugUnitTest --tests 'app.sutoor.admin.screenshots.*'
+      - name: Collect artifacts
+        if: always()
+        run: |
+          mkdir -p out/screens
+          cp app/build/outputs/apk/debug/*.apk out/ 2>/dev/null || true
+          cp app/build/outputs/roborazzi/*.png out/screens/ 2>/dev/null || true
+          ls -la out out/screens || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sutoor-admin-debug-apk
+          path: admin/out/*.apk
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sutoor-admin-screenshots
+          path: admin/out/screens/*.png
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: admin-test-reports
+          path: admin/app/build/reports/tests/

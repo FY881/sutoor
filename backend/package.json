@@ -1,0 +1,21 @@
+{
+  "name": "sutoor-backend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Sutoor control backend: Cloudflare Worker + SQLite Durable Object (free tier). Public reader config (fail-open) + owner-signed admin API + hash-chained audit log.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.worker.json",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

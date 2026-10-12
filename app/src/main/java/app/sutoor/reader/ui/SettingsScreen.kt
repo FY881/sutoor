@@ -39,6 +39,7 @@ import app.sutoor.reader.i18n.LanguagePage // [track-c]
 import app.sutoor.reader.i18n.UiLanguages // [track-c]
 import app.sutoor.reader.i18n.localizedName // [track-c]
 import app.sutoor.reader.BuildConfig
+import app.sutoor.reader.remote.RemoteSettingsRows // [track-f]
 import app.sutoor.reader.R
 import app.sutoor.reader.app
 import app.sutoor.reader.data.AppSettings
@@ -107,6 +108,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                         NavRow(stringResource(R.string.a_privacy), null) { ctx.startActivity(TrackAActivity.intent(ctx, "privacy")) } // [track-a]
                         NavRow(stringResource(R.string.st_language), languageLabel(a.language)) { page = "language" }
                         NavRow(stringResource(R.string.st_about), "${BuildConfig.VERSION_NAME}") { page = "about" }
+                        RemoteSettingsRows() // [track-f] anonymous metrics opt-in + id reset
                     }
                 }
                 "scan" -> {
