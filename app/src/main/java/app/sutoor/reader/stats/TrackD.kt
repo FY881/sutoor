@@ -57,6 +57,13 @@ class PrefsD(context: Context) {
     // ---------------------------------------------------------------- TTS (#90–#98)
     var langSwitch: Boolean get() = sp.getBoolean("tts_lang_switch", true); set(v) = edit { putBoolean("tts_lang_switch", v) }
     var skipFootnotes: Boolean get() = sp.getBoolean("tts_skip_notes", true); set(v) = edit { putBoolean("tts_skip_notes", v) }
+    var skipHeadings: Boolean get() = sp.getBoolean("tts_skip_heads", false); set(v) = edit { putBoolean("tts_skip_heads", v) }
+    var sleepFade: Boolean get() = sp.getBoolean("tts_sleep_fade", true); set(v) = edit { putBoolean("tts_sleep_fade", v) }
+    var aiTargetLang: String get() = sp.getString("ai_target", "") ?: ""; set(v) = edit { putString("ai_target", v) }
+    var ramadanSuggestedYear: Int get() = sp.getInt("ramadan_year", 0); set(v) = edit { putInt("ramadan_year", v) }
+    var lastOpened: Long get() = sp.getLong("last_opened_ms", 0); set(v) { sp.edit().putLong("last_opened_ms", v).apply() }
+    fun lastOpenedBook(bookId: Long): Long = sp.getLong("opened_$bookId", 0)
+    fun setLastOpenedBook(bookId: Long, ms: Long) { sp.edit().putLong("opened_$bookId", ms).apply() }
     var sentenceHighlight: Boolean get() = sp.getBoolean("tts_sentence", true); set(v) = edit { putBoolean("tts_sentence", v) }
     /** Plus: keep reading when the app goes to the background / screen locks (#94). */
     var backgroundTts: Boolean get() = sp.getBoolean("tts_background", true); set(v) = edit { putBoolean("tts_background", v) }

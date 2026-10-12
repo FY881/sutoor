@@ -53,6 +53,10 @@ class ReaderTts(
     var endAt = 0L; private set
     /** [track-d] Read on every item, so settings changes apply immediately. */
     var config: () -> TtsConfig = { TtsConfig() }
+    /** [track-d] Volume 0..1 read before every chunk (sleep-timer fade-out). */
+    var volume: () -> Float = { 1f }
+    /** [track-d] Called with every spoken locator before it is read (end-of-chapter sleep timer, media session). */
+    var onSpoken: (Locator) -> Unit = {}
     /** Text of the item being spoken (for the media notification). */
     val currentText: String get() = segments.getOrNull(index)?.text.orEmpty()
 
@@ -109,7 +113,7 @@ class ReaderTts(
                 if (index >= segments.size && !fetchMore()) { stop(); break }
                 val item = segments[index]
                 val cfg = config()
-                onSegment(item.locator)
+                onSegment(item.locator); onSpoken(item.locator)
                 if (cfg.langSwitch) applyLanguage(LangSwitch.languageFor(item.text, bookLang))
                 tts?.setSpeechRate(rate); tts?.setPitch(pitch)
                 for (chunk in TtsText.split(cfg.lexicon.apply(item.text))) { if (!isActive || !playing) break; speak(chunk) }
@@ -135,6 +139,10 @@ class ReaderTts(
         endAt = if (minutes <= 0) 0 else System.currentTimeMillis() + minutes * 60_000L
         if (endAt > 0) timerJob = scope.launch { delay(minutes * 60_000L); stop() }
     }
+
+    /** [track-d] Available voices of the engine (for the voices manager #91). */
+    fun voices(): List<android.speech.tts.Voice> = runCatching { tts?.voices?.toList() }.getOrNull().orEmpty()
+    val engine: TextToSpeech? get() = tts
 
     fun shutdown() { stop(); runCatching { tts?.shutdown() }; tts = null }
 
@@ -172,7 +180,8 @@ class ReaderTts(
         val id = UUID.randomUUID().toString()
         waiting[id] = { if (cont.isActive) cont.resume(Unit) }
         cont.invokeOnCancellation { waiting.remove(id); runCatching { tts?.stop() } }
-        val r = tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, id) ?: TextToSpeech.ERROR
+        val params = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume().coerceIn(0f, 1f)) }
+        val r = tts?.speak(text, TextToSpeech.QUEUE_FLUSH, params, id) ?: TextToSpeech.ERROR
         if (r != TextToSpeech.SUCCESS) waiting.remove(id)?.invoke(Unit)
     }
 }
