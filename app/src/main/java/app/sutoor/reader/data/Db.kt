@@ -81,7 +81,7 @@ data class Collection(val id: Long, val name: String, val count: Int)
 /** A word looked up through the Dictionary button (Dictionary section). */
 data class DictWord(val id: Long, val word: String, val context: String?, val bookId: Long, val createdAt: Long)
 
-class Db(context: Context) : SQLiteOpenHelper(context, "sutoor.db", null, 2) {
+class Db(context: Context) : SQLiteOpenHelper(context, "sutoor.db", null, DbTrackA.VERSION) { // [track-a] v3
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -109,6 +109,7 @@ class Db(context: Context) : SQLiteOpenHelper(context, "sutoor.db", null, 2) {
                 "modified_at INTEGER NOT NULL DEFAULT 0", "meta2_done INTEGER NOT NULL DEFAULT 0").forEach { db.execSQL("ALTER TABLE books ADD COLUMN $it") }
             db.execSQL("CREATE TABLE IF NOT EXISTS dict_words(id INTEGER PRIMARY KEY AUTOINCREMENT, word TEXT NOT NULL, context TEXT, book_id INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)")
         }
+        if (oldVersion < 3) DbTrackA.migrate(db) // [track-a] v3
     }
 }
 
@@ -123,6 +124,11 @@ class Repo(context: Context) {
     val changes: StateFlow<Long> = _changes
 
     init { refresh() }
+
+    /** [track-a] shared handle for library/sync/privacy stores (same connection, no second helper). */
+    val sql: SQLiteDatabase get() = db
+    /** [track-a] bump [changes] after a write made through [sql]. */
+    fun touch() { _changes.value = System.nanoTime() }
 
     fun refresh() {
         _books.value = db.rawQuery("SELECT * FROM books ORDER BY title COLLATE NOCASE", null).use { c -> c.list { book() } }

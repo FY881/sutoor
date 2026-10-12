@@ -1,5 +1,7 @@
 package app.sutoor.reader.data
 
+import app.sutoor.reader.library.ArabicText as AR // [track-a]
+
 /**
  * Pure library logic (no Android): ReadEra's 15 drawer sections, 10 sort keys, 4 views, filters and groupings.
  * Kept free of Android types so it is unit-tested on the JVM (LibraryModelTest).
@@ -78,7 +80,8 @@ object LibraryModel {
     fun search(list: List<Book>, q: String): List<Book> {
         val t = q.trim()
         if (t.isEmpty()) return list
-        return list.filter { it.title.contains(t, true) || it.author?.contains(t, true) == true || it.fileName.contains(t, true) || it.series?.contains(t, true) == true }
+        // [track-a] #12 Arabic-aware matching (hamza/ya/ta-marbuta/tashkeel/«ال» insensitive)
+        return list.filter { app.sutoor.reader.library.ArabicText.matches(t, it.title, it.author, it.fileName, it.series) }
     }
 
     fun applyFilters(list: List<Book>, filters: Set<LibFilter>, collections: Map<Long, Set<Long>>): List<Book> = list.filter { b ->
@@ -94,10 +97,11 @@ object LibraryModel {
 
     fun sort(list: List<Book>, spec: SortSpec): List<Book> {
         val c: Comparator<Book> = when (spec.key) {
-            SortKey.FIRSTNAME -> compareBy<Book, String>(String.CASE_INSENSITIVE_ORDER) { firstLast(authorsOf(it).firstOrNull() ?: "\uFFFF").first }
-            SortKey.LASTNAME -> compareBy<Book, String>(String.CASE_INSENSITIVE_ORDER) { firstLast(authorsOf(it).firstOrNull() ?: "\uFFFF").second }
-            SortKey.NAME -> compareBy<Book, String>(String.CASE_INSENSITIVE_ORDER) { it.title }
-            SortKey.FILE_NAME -> compareBy<Book, String>(String.CASE_INSENSITIVE_ORDER) { it.fileName }
+            // [track-a] #12 Arabic collation, «ال» ignored
+            SortKey.FIRSTNAME -> AR.comparatorBy<Book> { firstLast(authorsOf(it).firstOrNull() ?: "\uFFFF").first }
+            SortKey.LASTNAME -> AR.comparatorBy<Book> { firstLast(authorsOf(it).firstOrNull() ?: "\uFFFF").second }
+            SortKey.NAME -> AR.comparatorBy<Book> { it.title }
+            SortKey.FILE_NAME -> AR.comparatorBy<Book> { it.fileName }
             SortKey.FORMAT -> compareBy { it.format.ordinal }
             SortKey.SIZE -> compareBy { it.size }
             SortKey.MODIFIED -> compareBy { it.modifiedAt }
@@ -105,7 +109,7 @@ object LibraryModel {
             SortKey.DATE_READ -> compareBy { it.lastReadAt }
             SortKey.DELETED -> compareBy { it.deletedAt }
         }
-        val tie = compareBy<Book, String>(String.CASE_INSENSITIVE_ORDER) { it.title }
+        val tie = AR.comparatorBy<Book> { it.title } // [track-a]
         return list.sortedWith((if (spec.ascending) c else c.reversed()).then(tie))
     }
 
@@ -139,8 +143,8 @@ object LibraryModel {
     }
 
     fun sortGroups(keys: Iterable<String>, s: Section, byLast: Boolean): List<String> =
-        if (s == Section.AUTHORS && byLast) keys.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { firstLast(it).second })
-        else keys.sortedWith(String.CASE_INSENSITIVE_ORDER)
+        if (s == Section.AUTHORS && byLast) keys.sortedWith(AR.comparatorBy { firstLast(it).second }) // [track-a] #12
+        else keys.sortedWith(AR.comparator)
 
     fun folderOf(b: Book): String {
         val p = b.path
