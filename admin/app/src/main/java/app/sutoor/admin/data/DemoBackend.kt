@@ -134,6 +134,8 @@ class DemoBackend(private val deviceId: String, private val publicKey: String) :
             coll("feedback")[id] = JSONObject().put("id", id).put("ts", t - i * 5 * 3_600_000L).put("vc", 6 - (i % 3)).put("sdk", 33 + i % 3).put("model", listOf("Pixel 8", "SM-A515F", "Redmi Note 12", "TECNO KI7")[i])
                 .put("format", fmt).put("lang", if (i == 1) "en" else "ar").put("category", cat).put("message", msg).put("status", if (i == 3) "answered" else "new")
         }
+        coll("grants")["grant_demo_support"] = JSONObject().put("id", "grant_demo_support").put("agent", "support").put("scopes", JSONArray(listOf("read:feedback", "draft:support-reply")))
+            .put("exp", t + 20 * day).put("issuedAt", t - day).put("deviceId", deviceId).put("revoked", false).put("note", "demo").put("createdAt", t - day)
         coll("alerts")["a1"] = JSONObject().put("id", "a1").put("ts", t - 40 * 60_000L).put("kind", "error_spike").put("key", "fail_mobi").put("today", 63).put("avg7", 6.1)
     }
 
