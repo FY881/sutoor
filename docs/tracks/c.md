@@ -62,7 +62,7 @@ No new Gradle dependency. Data: **Tanzil Quran text (Uthmani 1.1) + quran-data m
 - `reader/ReaderActivity.kt`: imports; verse-link interception in `onExternalLinkActivated`; `I18nReader.attach(...)` after the navigator is created; `EpubPreferences` `hyphens`/`language`/`readingProgression`/`verticalText`; TTS language; in-book search options.
 - `reader/ReaderSettingsCard.kt`: theme names via `localizedName(ctx)`.
 - `reader/ReaderOverlay.kt`: `localDigits(...)` on header section line, bottom page label, footer indicator; sleep-timer plural.
-- `ui/SettingsScreen.kt`: "language" page → `LanguagePage`; `languageLabel` → native name; sleep-timer plural.
+- `ui/SettingsScreen.kt`: "language" page → `LanguagePage`; `languageLabel` → native name; sleep-timer plural; colour-mode names via `localizedName`.
 - `ui/AboutDocScreen.kt`: `BookLanguageSection` item.
 - `ui/LibraryScreen.kt`: "n selected" plural; quotes/dictionary filters via `ArabicText.contains`.
 - `data/LibraryModel.kt`: `search` via `ArabicText.contains`.

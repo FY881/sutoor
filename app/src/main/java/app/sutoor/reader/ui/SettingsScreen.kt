@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import app.sutoor.reader.i18n.LanguagePage // [track-c]
 import app.sutoor.reader.i18n.UiLanguages // [track-c]
+import app.sutoor.reader.i18n.localizedName // [track-c]
 import app.sutoor.reader.BuildConfig
 import app.sutoor.reader.R
 import app.sutoor.reader.app
@@ -81,7 +82,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     GlassSectionTitle(stringResource(R.string.st_reading))
                     Group {
                         NavRow(stringResource(R.string.st_flipping), null) { page = "flip" }
-                        NavRow(stringResource(R.string.st_color_modes), ReaderThemes.byId(r.themeId).name(isArabic())) { page = "colors" }
+                        NavRow(stringResource(R.string.st_color_modes), ReaderThemes.byId(r.themeId).localizedName(LocalContext.current)) { page = "colors" } // [track-c]
                         NavRow(stringResource(R.string.st_tts), null) { page = "tts" }
                         NavRow(stringResource(R.string.st_apps), null) { page = "apps" }
                         GlassSwitchRow(stringResource(R.string.st_fullscreen_reading), a.fullscreen != "off", { v -> setA { it.copy(fullscreen = if (v) "reading" else "off") } })
@@ -282,7 +283,7 @@ fun ColorModesPreview(selected: String, readEraOnly: Boolean = false, onPick: (S
                             .border(if (on) 3.dp else 1.dp, if (on) c.accent else Color.White.copy(alpha = 0.15f), RoundedCornerShape(10.dp))
                             .clickable { onPick(t.id) }.padding(10.dp),
                     ) {
-                        Text(t.name(ar), color = Color(t.fg), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(t.localizedName(LocalContext.current) /* [track-c] */, color = Color(t.fg), fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         Text(if (ar) "كان يا ما كان في قديم الزمان…" else "Once upon a time…", color = Color(t.fg), fontSize = 11.sp, lineHeight = 15.sp, maxLines = 2)
                     }
                 }
