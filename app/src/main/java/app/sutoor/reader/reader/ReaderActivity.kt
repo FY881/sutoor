@@ -558,7 +558,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         ui.searching.value = true
         searchJob = lifecycleScope.launch {
             try {
-                val it = publication.search(query) ?: run { ui.searching.value = false; return@launch }
+                val it = publication.search(query, org.readium.r2.shared.publication.services.search.SearchService.Options(caseSensitive = false, diacriticSensitive = false)) /* [track-c] #57 */ ?: run { ui.searching.value = false; return@launch }
                 val acc = mutableListOf<Locator>()
                 while (acc.size < 500) {
                     val page = it.next().getOrNull() ?: break

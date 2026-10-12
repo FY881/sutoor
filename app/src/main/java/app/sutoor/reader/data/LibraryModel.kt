@@ -78,7 +78,8 @@ object LibraryModel {
     fun search(list: List<Book>, q: String): List<Book> {
         val t = q.trim()
         if (t.isEmpty()) return list
-        return list.filter { it.title.contains(t, true) || it.author?.contains(t, true) == true || it.fileName.contains(t, true) || it.series?.contains(t, true) == true }
+        val m = app.sutoor.reader.i18n.ArabicText // [track-c] diacritic/hamza-insensitive (#57)
+        return list.filter { m.contains(it.title, t) || m.contains(it.author, t) || m.contains(it.fileName, t) || m.contains(it.series, t) }
     }
 
     fun applyFilters(list: List<Book>, filters: Set<LibFilter>, collections: Map<Long, Set<Long>>): List<Book> = list.filter { b ->

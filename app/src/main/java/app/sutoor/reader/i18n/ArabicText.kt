@@ -63,6 +63,12 @@ object ArabicText {
         return out
     }
 
+    /** #57 — substring test that ignores diacritics, tatweel, hamza/alef/ya/ta-marbuta forms, digit system and case. */
+    fun contains(haystack: CharSequence?, needle: String): Boolean {
+        if (haystack == null) return false
+        val n = normalize(needle).trim(); return n.isEmpty() || normalize(haystack).contains(n)
+    }
+
     /** #58 — text with every diacritic removed (display only; the file is never modified). */
     fun stripDiacritics(s: String): String = buildString(s.length) { for (c in s) if (!isMark(c)) append(c) }
 
