@@ -454,7 +454,7 @@ private fun PasswordDialog(req: PasswordRequest) {
 @Composable
 fun PasswordBody(req: PasswordRequest, pw: String, onPw: (String) -> Unit, remember: Boolean, onRemember: (Boolean) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(req.fileName, style = Glass.type.footnote, color = Glass.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text("\u2068" + req.fileName + "\u2069", style = Glass.type.footnote, color = Glass.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         if (req.wrong) Text(stringResource(R.string.b_wrong_password), style = Glass.type.footnote, color = Color(0xFFFF8A80))
         OutlinedTextField(pw, onPw, Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), shape = RoundedCornerShape(14.dp))
