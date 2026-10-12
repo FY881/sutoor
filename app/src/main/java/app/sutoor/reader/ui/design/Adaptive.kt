@@ -33,10 +33,11 @@ object AdaptiveLayout {
 @Composable
 fun AdaptivePanes(list: @Composable () -> Unit, detail: (@Composable () -> Unit)?, tabletop: Boolean = false) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val kind = AdaptiveLayout.kind(maxWidth.value.toInt(), maxHeight.value.toInt(), tabletop)
+        val w = maxWidth.value.toInt()
+        val kind = AdaptiveLayout.kind(w, maxHeight.value.toInt(), tabletop)
         if (kind == LayoutKind.SINGLE || detail == null) { list(); return@BoxWithConstraints }
         Row(Modifier.fillMaxSize()) {
-            Box(Modifier.width(AdaptiveLayout.listPaneDp(maxWidth.value.toInt()).dp).fillMaxHeight()) { list() }
+            Box(Modifier.width(AdaptiveLayout.listPaneDp(w).dp).fillMaxHeight()) { list() }
             Box(Modifier.weight(1f).fillMaxHeight()) { detail() }
         }
     }
