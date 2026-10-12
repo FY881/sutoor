@@ -22,6 +22,9 @@ class ArabicTextTest {
 
     @Test fun arabicAlphabeticalOrderIgnoringAl() {
         val titles = listOf("ياسمين", "الأيام", "بداية", "Zebra", "الثلاثية", "أولاد حارتنا", "apple")
+        ArabicText.arabicFirst = false
+        assertEquals(listOf("apple", "Zebra", "أولاد حارتنا"), titles.sortedWith(ArabicText.comparator).take(3))
+        ArabicText.arabicFirst = true
         assertEquals(listOf("أولاد حارتنا", "الأيام", "بداية", "الثلاثية", "ياسمين", "apple", "Zebra"), titles.sortedWith(ArabicText.comparator))
     }
 

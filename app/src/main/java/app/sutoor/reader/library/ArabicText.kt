@@ -56,13 +56,16 @@ object ArabicText {
 
     private val collator: Collator = Collator.getInstance(Locale("ar")).apply { strength = Collator.SECONDARY }
 
-    /** Arabic first, then other scripts; inside a script, collation order with numbers by value. */
+    /** Arabic-script titles before Latin ones when the UI is in an RTL language (default: device locale). */
+    @Volatile var arabicFirst: Boolean = Locale.getDefault().language in setOf("ar", "fa", "ur")
+
+    /** Arabic first (or last, see [arabicFirst]), then other scripts; inside a script, collation order with numbers by value. */
     val comparator: Comparator<String> = Comparator { a, b ->
         val ka = sortKey(a); val kb = sortKey(b)
         val ea = ka.isEmpty() || ka[0] == '\uFFFF'; val eb = kb.isEmpty() || kb[0] == '\uFFFF'
         if (ea || eb) return@Comparator if (ea && eb) 0 else if (ea) 1 else -1
         val sa = isArabicStart(ka); val sb = isArabicStart(kb)
-        if (sa != sb) return@Comparator if (sa) -1 else 1
+        if (sa != sb) return@Comparator if (sa == arabicFirst) -1 else 1
         val da = ka.takeWhile { it.isDigit() }; val db = kb.takeWhile { it.isDigit() }
         if (da.isNotEmpty() && db.isNotEmpty() && da != db) {
             val c = da.trimStart('0').length.compareTo(db.trimStart('0').length).takeIf { it != 0 } ?: da.trimStart('0').compareTo(db.trimStart('0'))
