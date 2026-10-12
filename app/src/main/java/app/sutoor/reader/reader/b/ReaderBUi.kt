@@ -306,7 +306,7 @@ private fun ReflowScreen(rb: ReaderBActions, h: ReaderHost) {
         if (paras.isEmpty()) return
         val start: (android.speech.tts.TextToSpeech) -> Unit = { e ->
             val ar = paras.first().any { it in '\u0600'..'\u06FF' }
-            e.language = if (ar) java.util.Locale("ar") else java.util.Locale.ENGLISH
+            e.language = if (ar) java.util.Locale.forLanguageTag("ar") else java.util.Locale.ENGLISH
             e.setSpeechRate(rs.ttsRate)
             paras.forEachIndexed { i, p -> e.speak(p, android.speech.tts.TextToSpeech.QUEUE_ADD, null, "r$i") }
             speaking = true

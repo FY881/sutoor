@@ -187,7 +187,7 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
         }
         val n = spreadIndex + dir
         if (n !in spreads.indices) return false
-        if (animated && config.pageAnim != "none") animateTo(n) else { spreadIndex = n; scrollX0 = if (config.rtl && zoom > 1.01f) maxScrollX() else 0f; scrollY0 = 0f; notifyPage(); invalidate() }
+        if (animated && config.pageAnim != "none") animateTo(n) else { spreadIndex = n; scrollX0 = if (config.lockZoom) scrollX0 else if (config.rtl && zoom > 1.01f) maxScrollX() else 0f; scrollY0 = keptY(); notifyPage(); invalidate() }
         return true
     }
 
@@ -522,7 +522,7 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
         val n = spreadIndex + dir
         if (far && n in spreads.indices) {
             val end = if (movedRight) width.toFloat() else -width.toFloat()
-            animateSlide(slide, end) { spreadIndex = n; slide = 0f; scrollX0 = 0f; scrollY0 = 0f; notifyPage() }
+            animateSlide(slide, end) { spreadIndex = n; slide = 0f; scrollX0 = keptX(); scrollY0 = keptY(); notifyPage() }
         } else animateSlide(slide, 0f) {}
     }
 
@@ -531,7 +531,7 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
             flingAnim?.cancel()
             flingAnim = ValueAnimator.ofFloat(1f, 0f, 1f).apply {
                 duration = 260; var switched = false
-                addUpdateListener { a -> fade = a.animatedValue as Float; if (!switched && a.animatedFraction >= 0.5f) { switched = true; spreadIndex = n; scrollX0 = 0f; scrollY0 = 0f; notifyPage() }; invalidate() }
+                addUpdateListener { a -> fade = a.animatedValue as Float; if (!switched && a.animatedFraction >= 0.5f) { switched = true; spreadIndex = n; scrollX0 = keptX(); scrollY0 = keptY(); notifyPage() }; invalidate() }
                 start()
             }
             return
@@ -539,7 +539,7 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
         val forward = n > spreadIndex
         // forward in RTL: content slides right (the next page comes from the left)
         val end = if (forward == config.rtl) width.toFloat() else -width.toFloat()
-        animateSlide(0f, end) { spreadIndex = n; slide = 0f; scrollX0 = 0f; scrollY0 = 0f; notifyPage() }
+        animateSlide(0f, end) { spreadIndex = n; slide = 0f; scrollX0 = keptX(); scrollY0 = keptY(); notifyPage() }
     }
 
     private fun animateSlide(from: Float, to: Float, end: () -> Unit) {
@@ -618,6 +618,10 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
         }
         return true
     }
+
+    /** Zoom lock (#36) also locks the pan: the next page opens at the same spot. */
+    private fun keptX() = if (config.lockZoom) scrollX0.coerceIn(0f, maxScrollX()) else 0f
+    private fun keptY() = if (config.lockZoom && !config.vertical) scrollY0.coerceIn(0f, maxScrollY()) else 0f
 
     private var lastNotified = -1
     private fun notifyPage() { val p = currentPhysicalPage(); if (p != lastNotified) { lastNotified = p; listener?.onPageChanged(p) } }

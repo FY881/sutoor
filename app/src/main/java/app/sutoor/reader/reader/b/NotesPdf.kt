@@ -33,10 +33,11 @@ object NotesPdf {
         fun newPage() {
             page?.let { pdf.finishPage(it) }
             pageNo++
-            page = pdf.startPage(PdfDocument.PageInfo.Builder(W, H, pageNo).create())
+            val pg = pdf.startPage(PdfDocument.PageInfo.Builder(W, H, pageNo).create())
+            page = pg
             y = M.toFloat()
             val f = lay("${d.title} · $pageNo", ref, W - 2 * M)
-            page!!.canvas.save(); page!!.canvas.translate(M.toFloat(), (H - M / 2 - 10).toFloat()); f.draw(page!!.canvas); page!!.canvas.restore()
+            pg.canvas.save(); pg.canvas.translate(M.toFloat(), (H - M / 2 - 10).toFloat()); f.draw(pg.canvas); pg.canvas.restore()
         }
         fun block(l: StaticLayout, indent: Float = 0f, barColor: Int? = null, gapAfter: Float = 6f) {
             if (y + l.height > H - M - 16) newPage()

@@ -181,13 +181,13 @@ private fun PdfPage(rb: ReaderBActions, h: ReaderHost) {
                 ActionRow(Icons.Outlined.GridView, stringResource(R.string.b_thumbnails), stringResource(R.string.b_thumbnails_sub), plus = true, unlocked = rb.isPlus) {
                     if (rb.requirePlus(tThumbs)) { b.sheet.value = false; b.thumbnails.value = true }
                 }
-                ActionRow(Icons.Outlined.ChromeReaderMode, stringResource(R.string.b_mobile_view), stringResource(if (b.pdfHasText.value) R.string.b_mobile_view_sub else R.string.b_reflow_scanned), plus = !b.pdfHasText.value, unlocked = rb.isPlus) {
+                ActionRow(Icons.AutoMirrored.Outlined.ChromeReaderMode, stringResource(R.string.b_mobile_view), stringResource(if (b.pdfHasText.value) R.string.b_mobile_view_sub else R.string.b_reflow_scanned), plus = !b.pdfHasText.value, unlocked = rb.isPlus) {
                     b.sheet.value = false; rb.openReflow()
                 }
                 ActionRow(Icons.Outlined.DocumentScanner, stringResource(R.string.b_ocr_page), stringResource(R.string.b_ocr_sub, OcrQuota.FREE_PER_DAY), plus = false) {
                     b.sheet.value = false; rb.pdfOcr(b.pdfPage.intValue..b.pdfPage.intValue)
                 }
-                ActionRow(Icons.Outlined.LibraryBooks, stringResource(R.string.b_ocr_book), stringResource(R.string.b_ocr_book_sub), plus = true, unlocked = rb.isPlus) {
+                ActionRow(Icons.AutoMirrored.Outlined.LibraryBooks, stringResource(R.string.b_ocr_book), stringResource(R.string.b_ocr_book_sub), plus = true, unlocked = rb.isPlus) {
                     if (rb.requirePlus(tOcrBook)) { b.sheet.value = false; rb.pdfOcr(0 until b.pdfPages.intValue) }
                 }
                 ActionRow(Icons.Outlined.Draw, stringResource(R.string.b_ink), stringResource(R.string.b_ink_sub), plus = true, unlocked = rb.isPlus) { rb.setInkMode(true) }
