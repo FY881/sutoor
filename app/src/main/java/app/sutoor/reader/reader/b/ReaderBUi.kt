@@ -296,11 +296,35 @@ private fun ReflowScreen(rb: ReaderBActions, h: ReaderHost) {
     val t = ReaderThemes.byId(rs.themeId)
     val fg = Color(t.fg); val bg = Color(t.bg)
     var size by remember { mutableFloatStateOf((18 * rs.fontSize).toFloat()) }
+    // read aloud the reflowed text (system TTS; the full TTS player lives in the EPUB reader)
+    val ctx = LocalContext.current
+    var speaking by remember { mutableStateOf(false) }
+    val tts = remember { mutableStateOf<android.speech.tts.TextToSpeech?>(null) }
+    DisposableEffect(Unit) { onDispose { tts.value?.stop(); tts.value?.shutdown() } }
+    fun speak() {
+        val paras = b.reflowPages.value.flatMap { it.paragraphs }
+        if (paras.isEmpty()) return
+        val start: (android.speech.tts.TextToSpeech) -> Unit = { e ->
+            val ar = paras.first().any { it in '\u0600'..'\u06FF' }
+            e.language = if (ar) java.util.Locale("ar") else java.util.Locale.ENGLISH
+            e.setSpeechRate(rs.ttsRate)
+            paras.forEachIndexed { i, p -> e.speak(p, android.speech.tts.TextToSpeech.QUEUE_ADD, null, "r$i") }
+            speaking = true
+        }
+        tts.value?.let(start) ?: run {
+            var engine: android.speech.tts.TextToSpeech? = null
+            engine = android.speech.tts.TextToSpeech(ctx) { st -> if (st == android.speech.tts.TextToSpeech.SUCCESS) engine?.let(start) }
+            tts.value = engine
+        }
+    }
     Dialog(onDismissRequest = { b.reflow.value = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(Modifier.fillMaxSize().background(bg).statusBarsPadding()) {
             Row(Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 GlassBarIcon(onClick = { b.reflow.value = false }, contentDescription = stringResource(R.string.back)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = fg) }
                 Text(stringResource(R.string.b_mobile_view), style = Glass.type.headline, color = fg, modifier = Modifier.weight(1f))
+                GlassBarIcon(onClick = { if (speaking) { tts.value?.stop(); speaking = false } else speak() }, contentDescription = stringResource(R.string.read_aloud)) {
+                    Icon(if (speaking) Icons.Default.Stop else Icons.Default.RecordVoiceOver, null, tint = fg)
+                }
                 GlassBarIcon(onClick = { size = (size - 1f).coerceAtLeast(12f) }, contentDescription = "A−") { Text("A−", color = fg, fontWeight = FontWeight.Bold) }
                 GlassBarIcon(onClick = { size = (size + 1f).coerceAtMost(40f) }, contentDescription = "A+") { Text("A+", color = fg, fontWeight = FontWeight.Bold) }
             }

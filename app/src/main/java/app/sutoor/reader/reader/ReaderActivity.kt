@@ -144,6 +144,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
         applyWindow(prefs.reader.value)
         setControls(false)
         rb.refreshAnnotations = { refreshAnnotations() } // [track-b]
+        rb.resubmitPrefs = { submit(prefs.reader.value) } // [track-b]
         tts = ReaderTts(this, lifecycleScope, onSegment = ::onTtsSegment, onState = { a, p -> ui.ttsActive.value = a; ui.ttsPlaying.value = p; ui.ttsEndAt.longValue = tts?.endAt ?: 0L; if (!a) clearTtsDecoration() })
 
         lifecycleScope.launch {

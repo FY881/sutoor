@@ -115,8 +115,9 @@ class ReaderB(
 
     override fun requirePlus(feature: String): Boolean { if (isPlus) return true; b.plusPrompt.value = feature; return false }
 
-    /** Asks the activity to re-submit EPUB preferences (it collects shared reader settings). */
-    private fun resubmit() = shared.setReader(shared.reader.value.copy())
+    /** Set by the activity: re-submits the navigator preferences (EPUB extras changed). */
+    var resubmitPrefs: () -> Unit = {}
+    private fun resubmit() = resubmitPrefs()
 
     // ================================================================== lifecycle
     private var opened = false
