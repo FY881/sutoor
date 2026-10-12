@@ -1,6 +1,6 @@
 # Track D — TTS/audio, AI, stats/goals, Plus entitlements (round 2 report)
 
-Branch `track-d`, worktree `work/tracks/d`. Last green CI: **38256886078** (commit 4e94eb8; a final one-line polish commit after it — see git log) (build + unit tests + Roborazzi).
+Branch `track-d`, worktree `work/tracks/d`. Last green CI: **38257881085** (head b5d0ea0) (build + unit tests + Roborazzi).
 All code compiles on CI; device-only behaviour (TTS engine, MediaSession, MediaCodec export, widgets on a launcher) is
 compiled and wired but was not exercised on a real phone.
 
