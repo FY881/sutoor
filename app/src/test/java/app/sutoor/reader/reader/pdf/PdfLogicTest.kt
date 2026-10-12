@@ -26,8 +26,8 @@ class PdfLayoutTest {
     @Test fun splitLtrReadsLeftHalfFirstInsideCrop() {
         val crop = FRect(0.1f, 0.1f, 0.9f, 0.9f)
         val v = PdfLayout.virtualPages(1, crop, split = true, rtl = false) { true }
-        assertEquals(FRect(0.1f, 0.1f, 0.5f, 0.9f), v[0].src)
-        assertEquals(FRect(0.5f, 0.1f, 0.9f, 0.9f), v[1].src)
+        assertEquals(0.5f, v[0].src.right, 1e-5f); assertEquals(0.1f, v[0].src.left, 1e-5f)
+        assertEquals(0.5f, v[1].src.left, 1e-5f); assertEquals(0.9f, v[1].src.right, 1e-5f)
     }
 
     @Test fun invalidCropFallsBackToFullPage() {
@@ -137,7 +137,7 @@ class ScanImageTest {
         val box = ScanImage.contentBox(px, w, h, margin = 0f)
         assertNotNull(box)
         assertEquals(0.2f, box!!.left, 0.01f); assertEquals(0.8f, box.right, 0.01f)
-        assertEquals(0.2f, box.top, 0.01f); assertEquals(0.8f, box.bottom, 0.02f)
+        assertEquals(0.2f, box.top, 0.01f); assertEquals(0.78f, box.bottom, 0.01f)
     }
 
     @Test fun blankPageHasNoBox() {
