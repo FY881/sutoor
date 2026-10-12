@@ -1,0 +1,199 @@
+d_hub_title	الاستماع والذكاء والإحصاءات	Listening, AI & stats
+d_tab_stats	الإحصاءات	Stats
+d_tab_listen	الاستماع	Listening
+d_tab_ai	الذكاء الاصطناعي	AI
+d_tab_audiobooks	كتب صوتية	Audiobooks
+d_plus	سطور بلس	Sutoor Plus
+d_plus_badge	بلس	Plus
+d_plus_debug	تفعيل بلس للتجربة (نسخة التطوير فقط)	Enable Plus for testing (dev build only)
+d_plus_note	لا يوجد دفع داخل التطبيق بعد. ما كان مجانيًا يبقى مجانيًا دائمًا.	No in-app payment yet. What is free stays free forever.
+d_plus_only	هذه ميزة في سطور بلس	This is a Sutoor Plus feature
+d_today	اليوم	Today
+d_minutes_n	%d د	%d min
+d_pages_n	%d صفحة	%d pages
+d_goal	الهدف اليومي	Daily goal
+d_goal_minutes	%d دقيقة يوميًا	%d minutes a day
+d_goal_pages	%d صفحة يوميًا	%d pages a day
+d_goal_type_minutes	دقائق	Minutes
+d_goal_type_pages	صفحات	Pages
+d_goal_done	أتممت هدف اليوم ✓	Today\'s goal done ✓
+d_goal_left	باقي %d	%d to go
+d_streak	سلسلة الأيام	Streak
+d_streak_days	%d يوم متتالٍ	%d days in a row
+d_streak_best	أطول سلسلة: %d	Best: %d
+d_freeze_bank	أيام تجميد متاحة: %d	Freeze days available: %d
+d_freeze_note	كل 7 أيام تحقق فيها هدفك تكسب يوم تجميد (حتى يومين) يحفظ سلسلتك تلقائيًا إن فاتك يوم.	Every 7 goal days earn a freeze day (up to 2) that saves your streak automatically if you miss a day.
+d_week	آخر 7 أيام	Last 7 days
+d_sessions	جلسات القراءة	Reading sessions
+d_session_line	%1$s · %2$s · %3$d صفحة	%1$s · %2$s · %3$d pages
+d_wpm	%d كلمة/دقيقة	%d words/min
+d_no_sessions	لا جلسات بعد. افتح كتابًا وسنحسب الوقت على جهازك فقط.	No sessions yet. Open a book; time is counted on your phone only.
+d_heatmap	خريطة القراءة الحرارية	Reading heatmap
+d_year_card	سنتي في الكتب	My year in books
+d_year_hijri	السنة الهجرية	Hijri year
+d_year_greg	السنة الميلادية	Gregorian year
+d_year_minutes	دقيقة قراءة	minutes read
+d_year_pages	صفحة	pages
+d_year_books	كتاب أنهيته	books finished
+d_year_days	يوم قراءة	reading days
+d_year_streak	أطول سلسلة	best streak
+d_share	مشاركة	Share
+d_plans	الخطط والتحديات	Plans & challenges
+d_plan_yearly	تحدي %1$d كتابًا في %2$s	%1$d books in %2$s
+d_plan_ramadan	ختمة رمضان: %s	Ramadan khatma: %s
+d_plan_status	%1$d من %2$d · %3$d يوم متبقٍ	%1$d of %2$d · %3$d days left
+d_plan_daily	اليوم: %d	Today: %d
+d_plan_on_track	على المسار	On track
+d_plan_behind	متأخر قليلًا — لا بأس	A little behind — that\'s fine
+d_plan_add_yearly	تحدٍّ سنوي	Yearly challenge
+d_plan_add_ramadan	خطة رمضان	Ramadan plan
+d_plan_add_book	إنهاء كتاب بتاريخ	Finish a book by a date
+d_plan_book_by	%1$s قبل %2$s	%1$s by %2$s
+d_plan_delete	حذف الخطة	Delete plan
+d_ramadan_in	رمضان بعد %d يوم	Ramadan in %d days
+d_ramadan_now	رمضان كريم	Ramadan Kareem
+d_hijri_today	اليوم: %s	Today: %s
+d_books_count	عدد الكتب	Number of books
+d_save	حفظ	Save
+d_cancel	إلغاء	Cancel
+d_close	إغلاق	Close
+d_book_stats	إحصاءات القراءة	Reading stats
+d_book_total	الوقت الكلي	Total time
+d_book_sessions	الجلسات	Sessions
+d_book_speed	السرعة	Speed
+d_book_eta	الانتهاء المتوقع	Expected finish
+d_book_eta_days	بعد %d يوم تقريبًا	in about %d days
+d_book_first	بدأت	Started
+d_book_none	لم تُسجل جلسات لهذا الكتاب بعد	No sessions for this book yet
+d_left_chapter	%d د باقية في الفصل	%d min left in chapter
+d_left_book	%d د باقية في الكتاب	%d min left in book
+d_ai	الذكاء الاصطناعي	AI
+d_ai_explain	اشرح	Explain
+d_ai_simplify	بسّط	Simplify
+d_ai_translate	ترجم	Translate
+d_ai_summary	ملخص الفصل	Chapter summary
+d_ai_ask	اسأل الكتاب	Ask the book
+d_ai_who	من هذا؟	Who is this?
+d_ai_quiz	بطاقات مراجعة	Flashcards
+d_ai_previously	سابقًا في الكتاب…	Previously…
+d_ai_outline	مخطط مذاكرة	Study outline
+d_ai_ask_hint	اكتب سؤالك عن الكتاب…	Ask something about the book…
+d_ai_who_hint	اسم شخصية أو مصطلح	A character or term
+d_ai_send	إرسال	Send
+d_ai_quota_free	%1$d من %2$d مرات اليوم	%1$d of %2$d today
+d_ai_quota_unlimited	مفتاحك الخاص — بلا حد من سطور	Your own key — no Sutoor limit
+d_ai_working	جارٍ التفكير…	Thinking…
+d_ai_offline_label	ملخص على الجهاز (بدون إنترنت)	On-device result (no internet)
+d_ai_sent_note	يُرسل فقط النص المحدد أو المقتطفات المستشهد بها.	Only the selection or the cited excerpts are sent.
+d_ai_pages	صفحات: %s	Pages: %s
+d_ai_spoiler_free	بلا حرق أحداث (من الصفحات المقروءة فقط)	Spoiler-free (read pages only)
+d_ai_dialect	لغة الإجابة	Answer language
+d_ai_msa	الفصحى	Standard Arabic
+d_ai_egy	المصرية	Egyptian
+d_ai_master	تفعيل الذكاء الاصطناعي	AI features
+d_ai_master_off	مطفأ: كل عناصر الذكاء مخفية ولا يُرسل أي شيء.	Off: every AI element is hidden and nothing is sent.
+d_ai_provider	مزوّد الذكاء الاصطناعي	AI provider
+d_ai_provider_proxy	خادم سطور	Sutoor server
+d_ai_provider_key	مفتاحي الخاص	My own key
+d_ai_provider_offline	على الجهاز فقط	On-device only
+d_ai_proxy_url	عنوان خادم سطور	Sutoor server address
+d_ai_proxy_pending	خادم سطور للذكاء الاصطناعي لم يُفعّل بعد. استخدم مفتاحك الخاص أو النتائج على الجهاز.	The Sutoor AI server isn\'t live yet. Use your own key or on-device results.
+d_ai_key	مفتاح API	API key
+d_ai_key_saved	المفتاح محفوظ ومشفّر: %s	Key saved, encrypted: %s
+d_ai_key_remove	حذف المفتاح	Remove key
+d_ai_key_get	احصل على مفتاح	Get a key
+d_ai_model	النموذج	Model
+d_ai_preset	الخدمة	Service
+d_ai_refused_DISABLED	الذكاء الاصطناعي مطفأ (أو غير متاح في هذا الوضع).	AI is off (or not available in this mode).
+d_ai_refused_QURAN	لا نشرح نص القرآن الكريم بالذكاء الاصطناعي. جرّب تفسيرًا معتمدًا.	We don\'t explain Quranic text with AI. Try a trusted tafsir.
+d_ai_refused_NO_PROVIDER	أضف مفتاحك الخاص في الإعدادات أولًا.	Add your own key in settings first.
+d_ai_refused_PROXY_NOT_DEPLOYED	خادم سطور لم يُفعّل بعد — استخدم مفتاحك الخاص.	The Sutoor server isn\'t live yet — use your own key.
+d_ai_refused_QUOTA	انتهت مرات اليوم. تتجدد غدًا، أو استخدم مفتاحك الخاص.	Today\'s uses are spent. They renew tomorrow, or use your own key.
+d_ai_refused_PLUS_ONLY	هذه ميزة في سطور بلس.	This is a Sutoor Plus feature.
+d_ai_refused_OFFLINE	لا اتصال (أو وضع عدم الاتصال مفعّل).	No connection (or offline mode is on).
+d_ai_error	تعذّر الحصول على إجابة: %s	Couldn\'t get an answer: %s
+d_ai_no_hits	لم أجد في الكتاب ما يجيب عن هذا.	Nothing in the book answers this.
+d_ai_no_quotes	أضف اقتباسات أولًا لصنع بطاقات منها.	Add some quotes first to make cards.
+d_ai_copy	نسخ	Copy
+d_ai_open_translator	افتح تطبيق الترجمة	Open translator app
+d_ai_card_show	أظهر الإجابة	Show answer
+d_ai_card_n	بطاقة %1$d من %2$d	Card %1$d of %2$d
+d_ai_next	التالي	Next
+d_ai_target_lang	الترجمة إلى	Translate to
+d_ai_previously_days	اعرض «سابقًا في الكتاب» بعد انقطاع %d أيام	Show “Previously…” after %d days away
+d_ai_welcome_back	مرحبًا بعودتك! هذا ما توقفت عنده:	Welcome back! Here\'s where you left off:
+d_listen	الاستماع	Listening
+d_voices	الأصوات	Voices
+d_voices_installed	الأصوات المثبتة لـ%s	Installed voices for %s
+d_voice_default	صوت المحرك الافتراضي	Engine default voice
+d_voice_book	صوت هذا الكتاب	Voice for this book
+d_voice_quality	الجودة: %s	Quality: %s
+d_q0	منخفضة جدًا	Very low
+d_q1	منخفضة	Low
+d_q2	جيدة	Good
+d_q3	عالية	High
+d_voice_network	تحتاج إنترنت	Needs internet
+d_voice_test	تجربة	Test
+d_voice_sample	مرحبًا، هذا صوت سطور للقراءة.	Hello, this is Sutoor\'s reading voice.
+d_voice_install	تثبيت أصوات أفضل	Install better voices
+d_voice_install_hint	ثبّت «العربية» من إعدادات تحويل النص إلى كلام (Google أو Samsung) للحصول على صوت عالي الجودة دون إنترنت.	Install “Arabic” in text-to-speech settings (Google or Samsung) for a high-quality offline voice.
+d_no_voices	لم يُعثر على أصوات لهذه اللغة.	No voices found for this language.
+d_speed	السرعة	Speed
+d_book_speed_set	سرعة هذا الكتاب	Speed for this book
+d_lang_switch	تبديل الصوت حسب لغة الفقرة	Switch voice by paragraph language
+d_skip_notes	تخطي الحواشي	Skip footnotes
+d_skip_headings	تخطي العناوين	Skip headings
+d_sentence_hl	تمييز الجملة المقروءة	Highlight the spoken sentence
+d_background	القراءة في الخلفية وعلى شاشة القفل	Read in background & on lock screen
+d_background_free	في النسخة المجانية تستمر القراءة والشاشة مفتوحة.	In the free version reading continues with the screen on.
+d_lexicon	معجم النطق	Pronunciation dictionary
+d_lexicon_hint	كلمة يخطئ الصوت في نطقها ← كيف تُنطق (يمكنك إضافة التشكيل)	A word the voice gets wrong → how to say it (diacritics welcome)
+d_lexicon_word	الكلمة	Word
+d_lexicon_say	النطق	Say as
+d_lexicon_add	إضافة	Add
+d_lexicon_empty	لا تصحيحات بعد.	No corrections yet.
+d_lexicon_n	%d تصحيحًا	%d corrections
+d_sleep	مؤقت النوم	Sleep timer
+d_sleep_off	إيقاف	Off
+d_sleep_chapter	نهاية الفصل	End of chapter
+d_sleep_min	%d د	%d min
+d_sleep_fade	خفض الصوت تدريجيًا قبل التوقف	Fade out before stopping
+d_sleep_left	يتوقف بعد %s	Stops in %s
+d_export	تصدير الفصل صوتيًا	Export chapter as audio
+d_export_desc	يحوّل الفصل الحالي إلى ملف M4A في مجلد الموسيقى/سطور.	Turns the current chapter into an M4A file in Music/Sutoor.
+d_export_working	جارٍ التصدير… %d%%	Exporting… %d%%
+d_export_done	تم الحفظ: %s	Saved: %s
+d_export_failed	تعذّر التصدير	Export failed
+d_export_cancel	إيقاف التصدير	Stop export
+d_notif_channel	القراءة بصوت عالٍ	Read aloud
+d_notif_reading	يقرأ الآن	Reading aloud
+d_ab_title	الكتب الصوتية	Audiobooks
+d_ab_open_files	اختر ملفات صوتية	Pick audio files
+d_ab_open_folder	اختر مجلد كتاب صوتي	Pick an audiobook folder
+d_ab_empty	افتح كتابًا صوتيًا MP3 أو M4B. نحفظ موضعك في كل كتاب.	Open an MP3 or M4B audiobook. We remember your place in each.
+d_ab_chapters	الفصول	Chapters
+d_ab_recent	الأخيرة	Recent
+d_ab_back30	رجوع 30 ث	Back 30 s
+d_ab_fwd30	تقديم 30 ث	Forward 30 s
+d_ab_link	ربط بكتاب نصي	Link to an ebook
+d_ab_linked	مربوط بـ: %s	Linked to: %s
+d_ab_anchor	إضافة نقطة ربط هنا	Add sync point here
+d_ab_anchors_n	%d نقاط ربط	%d sync points
+d_ab_sync_note	تجريبي: نقاط ربط يدوية + استيفاء خطي للانتقال بين الاستماع والقراءة.	Experimental: manual sync points + linear interpolation to switch between listening and reading.
+d_ab_open_text	افتح في الكتاب	Open in the book
+d_ab_bg_plus	التشغيل في الخلفية للكتب الصوتية من مزايا بلس؛ يعمل التطبيق مفتوحًا مجانًا.	Background audiobook playback is Plus; free plays while the app is open.
+d_widget_continue	متابعة القراءة	Continue reading
+d_widget_streak	السلسلة	Streak
+d_widget_quote	اقتباس اليوم	Quote of the day
+d_widget_no_book	لا كتاب مفتوح بعد	No book yet
+d_widget_no_quote	أضف اقتباسات لتظهر هنا	Add quotes to see them here
+d_widget_streak_line	🔥 %1$d · اليوم %2$d د	🔥 %1$d · today %2$d min
+d_open_hub	الاستماع والذكاء والإحصاءات	Listening, AI & stats
+d_open_hub_desc	الأصوات، معجم النطق، الذكاء الاصطناعي، الأهداف والإحصاءات	Voices, pronunciation, AI, goals and stats
+d_menu_ai	أدوات الذكاء الاصطناعي	AI tools
+d_menu_listen	إعدادات الاستماع	Listening settings
+d_menu_stats	إحصاءات هذا الكتاب	This book\'s stats
+d_privacy_note	كل الإحصاءات على جهازك فقط ولا تُرسل لأي جهة.	All stats stay on your phone and are never sent anywhere.
+d_delete_stats	حذف كل الإحصاءات	Delete all stats
+d_streak_badge	🎉 %d يومًا متتالية!	🎉 %d days in a row!
+d_page_n	ص %d	p. %d

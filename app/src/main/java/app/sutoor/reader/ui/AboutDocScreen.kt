@@ -1,5 +1,8 @@
 package app.sutoor.reader.ui
 
+import app.sutoor.reader.stats.BookStatsCard // [track-d]
+import app.sutoor.reader.stats.TrackDStats // [track-d]
+import app.sutoor.reader.stats.TrackD // [track-d]
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -95,6 +98,7 @@ fun AboutDocScreen(bookId: Long, onBack: () -> Unit, onRead: (Book) -> Unit, act
             item { Field("${b.format.label}, ${LibraryModel.humanSize(b.size)}", stringResource(R.string.format_size)) }
             item { Field(b.key, stringResource(R.string.file_identifier)) }
             item { Field(b.path, stringResource(R.string.file_path), maxLines = 4) }
+            item { BookStatsCard(remember(changes, bookId) { TrackDStats.bookStats(ctx, bookId, b.progression, TrackD.prefs(ctx).totalPositions(bookId)) }) } // [track-d] #114
             if (b.modifiedAt > 0) item { Field(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(b.modifiedAt)), stringResource(R.string.modified_time)) }
             item {
                 GlassCard(Modifier.fillMaxWidth(), onClick = { review = true }, elevation = 2.dp, padding = PaddingValues(14.dp)) {

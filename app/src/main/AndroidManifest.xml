@@ -9,6 +9,10 @@
     <!-- [track-e] optional quote-of-the-day notification (#148), asked only when the user turns it on -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- [track-d] AI (own key / Sutoor proxy), background read-aloud + audiobooks (Plus), media notification -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <!-- Translator / dictionary / web-search apps the selection menu hands text to (package visibility, API 30+) -->
     <queries>
         <intent><action android:name="android.intent.action.PROCESS_TEXT"/><data android:mimeType="text/plain"/></intent>
@@ -144,6 +148,24 @@
         <activity android:name=".ui.AboutDocActivity" android:exported="false"/>
         <!-- [track-a] library tools, sync/backup and privacy screens -->
         <activity android:name=".library.ui.TrackAActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
+        <!-- [track-d] listening / AI / stats hub, read-aloud + audiobook services, home-screen widgets -->
+        <activity android:name=".stats.TrackDActivity" android:exported="false"/>
+        <service android:name=".tts.ReadAloudService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+        <service android:name=".tts.AudiobookService" android:exported="true" android:foregroundServiceType="mediaPlayback">
+            <intent-filter><action android:name="androidx.media3.session.MediaSessionService"/></intent-filter>
+        </service>
+        <receiver android:name=".tts.ContinueWidget" android:exported="false" android:label="@string/d_widget_continue">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/d_widget_continue_info"/>
+        </receiver>
+        <receiver android:name=".tts.StreakWidget" android:exported="false" android:label="@string/d_widget_streak">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/d_widget_streak_info"/>
+        </receiver>
+        <receiver android:name=".tts.QuoteWidget" android:exported="false" android:label="@string/d_widget_quote">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/d_widget_quote_info"/>
+        </receiver>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files"
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>

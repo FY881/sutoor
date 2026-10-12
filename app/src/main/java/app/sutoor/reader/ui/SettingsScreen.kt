@@ -3,6 +3,7 @@ package app.sutoor.reader.ui
 import app.sutoor.reader.library.ui.TrackAActivity
 import app.sutoor.reader.ui.design.DesignActivity // [track-e]
 import app.sutoor.reader.surprises.TappableLogo // [track-e]
+import app.sutoor.reader.stats.TrackDActivity // [track-d]
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -88,6 +89,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                         NavRow(stringResource(R.string.st_flipping), null) { page = "flip" }
                         NavRow(stringResource(R.string.st_color_modes), ReaderThemes.byId(r.themeId).localizedName(LocalContext.current)) { page = "colors" } // [track-c]
                         NavRow(stringResource(R.string.st_tts), null) { page = "tts" }
+                        androidx.compose.ui.platform.LocalContext.current.let { ctx -> NavRow(stringResource(R.string.d_open_hub), stringResource(R.string.d_open_hub_desc)) { ctx.startActivity(TrackDActivity.intent(ctx)) } } // [track-d]
                         NavRow(stringResource(R.string.st_apps), null) { page = "apps" }
                         GlassSwitchRow(stringResource(R.string.st_fullscreen_reading), a.fullscreen != "off", { v -> setA { it.copy(fullscreen = if (v) "reading" else "off") } })
                         GlassSwitchRow(stringResource(R.string.st_brightness_swipe), r.brightnessSwipe, { v -> setR { it.copy(brightnessSwipe = v) } }, subtitle = stringResource(R.string.st_brightness_swipe_sub))
