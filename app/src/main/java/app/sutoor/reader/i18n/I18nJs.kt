@@ -41,8 +41,10 @@ object I18nJs {
     }
 
     fun script(o: ReaderTextOptions, surahs: String = surahNamesJson()): String {
-        val opts = JSONObject().put("diac", o.diacritics.name).put("kashida", o.kashida).put("bidi", o.bidiAuto).put("poetry", o.poetry)
-            .put("quran", o.quranProtect).put("verses", o.verseLinks).put("lang", o.lang ?: JSONObject.NULL).put("fonts", o.scriptFonts)
+        // Built by hand (no org.json) so the script is testable on the plain JVM.
+        val lang = o.lang?.takeIf { Regex("[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*").matches(it) }?.let { "\"$it\"" } ?: "null"
+        val opts = "{\"diac\":\"${o.diacritics.name}\",\"kashida\":${o.kashida},\"bidi\":${o.bidiAuto},\"poetry\":${o.poetry}," +
+            "\"quran\":${o.quranProtect},\"verses\":${o.verseLinks},\"lang\":$lang,\"fonts\":${o.scriptFonts}}"
         return "(function(o,SUR){$JS})($opts,$surahs);"
     }
 
