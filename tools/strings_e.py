@@ -120,6 +120,8 @@ S = {
  "e_tile_focus": ("تركيز سطور", "Sutoor focus"),
  "e_tile_night": ("ليل سطور", "Sutoor night"),
  "e_qod_channel": ("اقتباس اليوم", "Quote of the day"),
+ "e_qod_empty": ("احفظ اقتباسات من كتبك لتظهر هنا كل يوم.", "Save quotes from your books and one will appear here each day."),
+ "e_qod_notify": ("إشعار صباحي في وقت تختاره", "A morning notification at a time you choose"),
 }
 MODES = {
  "focus": ("التركيز", "Focus", "يخفي الأشرطة، سطر تركيز، ومؤقت جلسة 25/45 دقيقة", "Hides bars, a focus line and a 25/45-minute session timer"),

@@ -117,6 +117,8 @@
     <string name="e_tile_focus">تركيز سطور</string>
     <string name="e_tile_night">ليل سطور</string>
     <string name="e_qod_channel">اقتباس اليوم</string>
+    <string name="e_qod_empty">احفظ اقتباسات من كتبك لتظهر هنا كل يوم.</string>
+    <string name="e_qod_notify">إشعار صباحي في وقت تختاره</string>
     <string name="e_theme_teal">بترولي</string>
     <string name="e_theme_classic">الكلاسيكي المسطّح</string>
     <string name="e_theme_light">حبر سطور الفاتح</string>

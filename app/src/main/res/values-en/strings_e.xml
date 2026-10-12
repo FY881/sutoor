@@ -117,6 +117,8 @@
     <string name="e_tile_focus">Sutoor focus</string>
     <string name="e_tile_night">Sutoor night</string>
     <string name="e_qod_channel">Quote of the day</string>
+    <string name="e_qod_empty">Save quotes from your books and one will appear here each day.</string>
+    <string name="e_qod_notify">A morning notification at a time you choose</string>
     <string name="e_theme_teal">Petrol Teal</string>
     <string name="e_theme_classic">Classic flat</string>
     <string name="e_theme_light">Sutoor Ink Light</string>

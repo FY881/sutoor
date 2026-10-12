@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage"/>
+    <!-- [track-e] optional quote-of-the-day notification (#148), asked only when the user turns it on -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Translator / dictionary / web-search apps the selection menu hands text to (package visibility, API 30+) -->
     <queries>
         <intent><action android:name="android.intent.action.PROCESS_TEXT"/><data android:mimeType="text/plain"/></intent>
@@ -99,6 +102,9 @@
         </activity-alias>
         <!-- [track-e] design, themes, icons, modes, surprises -->
         <activity android:name=".ui.design.DesignActivity" android:exported="false"/>
+        <receiver android:name=".surprises.QuoteOfDayReceiver" android:exported="false">
+            <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+        </receiver>
         <service android:name=".modes.FocusTileService" android:exported="true" android:label="@string/e_tile_focus"
             android:icon="@drawable/ic_e_mono_glyph" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>

@@ -52,6 +52,7 @@ fun SurprisesPage() {
         DesignGroup {
             GlassSwitchRow(stringResource(R.string.e_sp_master), sp.master(), { sp.setMaster(it) }, subtitle = stringResource(R.string.e_sp_master_sub))
         }
+        QuoteOfDayPanel()
         AmbiencePanel()
         GlassSectionTitle(stringResource(R.string.e_page_surprises))
         Surprise.entries.forEach { s ->
@@ -355,5 +356,27 @@ fun SearchEasterEgg(pad: PaddingValues) {
     if (!SurprisePrefs.get(ctx).isOn(Surprise.EASTER_EGGS)) return
     Box(Modifier.fillMaxSize().padding(pad).padding(24.dp), contentAlignment = Alignment.TopCenter) {
         GlassCard(Modifier.fillMaxWidth(), elevation = 10.dp) { KufiEasterEgg() }
+    }
+}
+
+/** #148 quote of the day: today's pick from the user's own quotes + the optional morning notification. */
+@Composable
+fun QuoteOfDayPanel() {
+    val ctx = LocalContext.current
+    val quote = remember { QuoteOfDayNotifier.todaysQuote(ctx) }
+    var on by remember { mutableStateOf(QuoteOfDayNotifier.enabled(ctx)) }
+    var hour by remember { mutableIntStateOf(QuoteOfDayNotifier.hour(ctx)) }
+    val perm = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        on = granted; QuoteOfDayNotifier.setEnabled(ctx, granted, hour)
+    }
+    DesignGroup(stringResource(R.string.e_sp_quote_day)) {
+        Text(quote?.let { "«$it»" } ?: stringResource(R.string.e_qod_empty), style = Glass.type.callout, color = if (quote != null) Glass.colors.text else Glass.colors.textSecondary)
+        GlassSwitchRow(stringResource(R.string.e_qod_notify), on, { v ->
+            if (v && android.os.Build.VERSION.SDK_INT >= 33) perm.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            else { on = v; QuoteOfDayNotifier.setEnabled(ctx, v, hour) }
+        })
+        if (on) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf(7, 8, 9, 21).forEach { h -> GlassChip(hour == h, { hour = h; QuoteOfDayNotifier.setEnabled(ctx, true, h) }, "%02d:00".format(h)) }
+        }
     }
 }
