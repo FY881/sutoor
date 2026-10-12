@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage"/>
+    <!-- [track-a] OPDS, Open Library (opt-in), WebDAV sync, Wi-Fi transfer server; all blocked by offline mode -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
     <!-- Translator / dictionary / web-search apps the selection menu hands text to (package visibility, API 30+) -->
     <queries>
         <intent><action android:name="android.intent.action.PROCESS_TEXT"/><data android:mimeType="text/plain"/></intent>
@@ -11,6 +15,7 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE"/></intent>
         <intent><action android:name="android.intent.action.VIEW"/><data android:scheme="https"/></intent>
         <intent><action android:name="android.intent.action.SENDTO"/><data android:scheme="mailto"/></intent>
+        <package android:name="app.sutoor.djvu"/> <!-- [track-a] optional DjVu plug-in (#55) -->
     </queries>
     <application
         android:name=".SutoorApp"
@@ -47,6 +52,18 @@
                 <data android:mimeType="application/x-mobipocket-ebook"/>
                 <data android:mimeType="image/vnd.djvu"/>
                 <data android:mimeType="application/octet-stream"/>
+                <!-- [track-a] #47-#53 -->
+                <data android:mimeType="application/vnd.amazon.ebook"/>
+                <data android:mimeType="application/rtf"/>
+                <data android:mimeType="text/rtf"/>
+                <data android:mimeType="application/msword"/>
+                <data android:mimeType="application/vnd.ms-htmlhelp"/>
+                <data android:mimeType="application/x-chm"/>
+                <data android:mimeType="application/vnd.comicbook-rar"/>
+                <data android:mimeType="application/x-cbr"/>
+                <data android:mimeType="application/x-cb7"/>
+                <data android:mimeType="application/zip"/>
+                <data android:mimeType="application/x-7z-compressed"/>
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND"/>
@@ -54,12 +71,21 @@
                 <data android:mimeType="application/*"/>
                 <data android:mimeType="text/plain"/>
             </intent-filter>
+            <!-- [track-a] #122 share several books at once -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="application/*"/>
+                <data android:mimeType="text/*"/>
+            </intent-filter>
         </activity>
         <activity android:name=".reader.ReaderActivity" android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:theme="@style/Theme.Sutoor"/>
         <activity android:name=".ui.SettingsActivity" android:exported="false"/>
         <activity android:name=".ui.AboutDocActivity" android:exported="false"/>
+        <!-- [track-a] library tools, sync/backup and privacy screens -->
+        <activity android:name=".library.ui.TrackAActivity" android:exported="false" android:windowSoftInputMode="adjustResize"/>
         <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.files"
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths"/>

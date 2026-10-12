@@ -88,6 +88,9 @@ dependencies {
     // [track-a] formats/sync/privacy (see docs/tracks/a.md for licences)
     implementation("org.apache.commons:commons-compress:1.27.1") // Apache-2.0: 7z (CB7, archive browsing)
     implementation("org.tukaani:xz:1.10")                        // public domain (0BSD): LZMA/LZMA2 for 7z
+    implementation("androidx.work:work-runtime-ktx:2.10.1")      // Apache-2.0: scheduled auto backup (#116)
+    implementation("androidx.biometric:biometric:1.1.0")          // Apache-2.0: app lock / private shelf (#128)
+    implementation("com.google.zxing:core:3.5.3")                 // Apache-2.0: reading-list QR codes (#13)
     testImplementation("junit:junit:4.13.2")
     if (screenshots) {
         testImplementation("org.robolectric:robolectric:4.17")

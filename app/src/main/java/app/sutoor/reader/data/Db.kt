@@ -132,6 +132,7 @@ class Repo(context: Context) {
 
     fun refresh() {
         _books.value = db.rawQuery("SELECT * FROM books ORDER BY title COLLATE NOCASE", null).use { c -> c.list { book() } }
+            .let { l -> RepoHooks.overlay?.invoke(l) ?: l } // [track-a] #15 profiles
         _collections.value = db.rawQuery(
             "SELECT c.id, c.name, (SELECT COUNT(*) FROM book_collections bc WHERE bc.collection_id=c.id) FROM collections c ORDER BY c.name", null,
         ).use { c -> c.list { Collection(getLong(0), getString(1), getInt(2)) } }
@@ -174,11 +175,13 @@ class Repo(context: Context) {
     fun metaDone(id: Long): Boolean = db.rawQuery("SELECT meta_done FROM books WHERE id=?", arrayOf(id.toString())).use { it.moveToFirst() && it.getInt(0) == 1 }
 
     fun saveProgress(id: Long, locator: String, progression: Double) {
+        if (RepoHooks.saveProgress?.invoke(id, locator, progression) == true) return // [track-a] #15
         db.update("books", ContentValues().apply { put("locator", locator); put("progression", progression); put("last_read_at", System.currentTimeMillis()) }, "id=?", arrayOf(id.toString()))
     }
 
     fun setFlag(id: Long, column: String, value: Boolean) {
         require(column in setOf("favorite", "to_read", "have_read"))
+        if (RepoHooks.setFlag?.invoke(id, column, value) == true) { refresh(); return } // [track-a] #15
         db.update("books", ContentValues().apply { put(column, if (value) 1 else 0) }, "id=?", arrayOf(id.toString())); refresh()
     }
 
@@ -259,14 +262,15 @@ class Repo(context: Context) {
 
     // Annotations
     fun annotations(bookId: Long): List<Annotation> =
-        db.rawQuery("SELECT * FROM annotations WHERE book_id=? ORDER BY progression, created_at", arrayOf(bookId.toString())).use { c -> c.list { ann() } }
+        db.rawQuery("SELECT * FROM annotations WHERE book_id=? AND profile_id=? ORDER BY progression, created_at", arrayOf(bookId.toString(), RepoHooks.annotationProfile().toString())).use { c -> c.list { ann() } } // [track-a] #15
 
-    fun allAnnotations(): List<Annotation> = db.rawQuery("SELECT * FROM annotations ORDER BY created_at DESC", null).use { c -> c.list { ann() } }
+    fun allAnnotations(): List<Annotation> = db.rawQuery("SELECT * FROM annotations WHERE profile_id=? ORDER BY created_at DESC", arrayOf(RepoHooks.annotationProfile().toString())).use { c -> c.list { ann() } } // [track-a] #15
 
     fun addAnnotation(bookId: Long, kind: AnnKind, locator: String, text: String?, note: String?, color: Int, chapter: String?, progression: Double): Long {
         val id = db.insert("annotations", null, ContentValues().apply {
             put("book_id", bookId); put("kind", kind.name); put("locator", locator); put("text", text); put("note", note)
             put("color", color); put("created_at", System.currentTimeMillis()); put("chapter", chapter); put("progression", progression)
+            put("profile_id", RepoHooks.annotationProfile()) // [track-a] #15
         })
         _changes.value = System.nanoTime(); return id
     }

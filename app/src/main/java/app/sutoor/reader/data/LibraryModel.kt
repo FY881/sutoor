@@ -60,6 +60,7 @@ object LibraryModel {
     }
 
     fun inSection(b: Book, s: Section): Boolean {
+        if (!RepoHooks.visible(b)) return false // [track-a] #128 private shelf / #130 kids mode
         if (s == Section.TRASH) return b.inTrash
         if (b.inTrash) return false
         return when (s) {

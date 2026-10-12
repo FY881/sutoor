@@ -112,6 +112,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+        app.sutoor.reader.privacy.ui.TrackAGate.onCreate(this) // [track-a]
         handleIntent(intent)
         if (savedInstanceState == null && app.prefs.onboarded && app.prefs.app.value.readOnStart && intent?.action == Intent.ACTION_MAIN) {
             app.repo.book(app.prefs.lastBookId)?.takeIf { !it.inTrash && !it.missing }?.let { openBook(it) }
@@ -122,6 +123,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        app.sutoor.reader.privacy.ui.TrackAGate.onResume(this) // [track-a] #128 app lock
         hasAccess.value = app.library.hasAllFilesAccess()
         if (app.prefs.onboarded && app.prefs.app.value.autoScan) rescan()
     }
@@ -133,7 +135,10 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
     }
 
+    override fun onStop() { super.onStop(); app.sutoor.reader.privacy.ui.TrackAGate.onStop() } // [track-a] #128
+
     private fun handleIntent(i: Intent?) {
+        if (app.sutoor.reader.privacy.ui.TrackAGate.handleIntent(this, i)) return // [track-a] #122 share, #130 kids
         val uri = when (i?.action) {
             Intent.ACTION_VIEW -> i.data
             Intent.ACTION_SEND -> if (Build.VERSION.SDK_INT >= 33) i.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java) else @Suppress("DEPRECATION") i.getParcelableExtra(Intent.EXTRA_STREAM)
@@ -152,6 +157,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openBook(b: Book, locator: String? = null) {
+        if (app.sutoor.reader.privacy.ui.TrackAGate.openSpecial(this, b)) return // [track-a] #55 DjVu plug-in
         if (b.format !in BookFormat.readable) {
             Toast.makeText(this, getString(R.string.format_soon, b.format.label), Toast.LENGTH_LONG).show(); return
         }

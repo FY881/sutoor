@@ -40,9 +40,11 @@ class SutoorApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        app.sutoor.reader.sync.Backup.applyPending(this) // [track-a] #115 staged restore, before anything opens the DB
         prefs = Prefs(this)
         repo = Repo(this)
         library = Library(this, repo, prefs)
+        app.sutoor.reader.library.TrackA.init(this, repo) // [track-a] library/sync/privacy hooks
     }
 }
 

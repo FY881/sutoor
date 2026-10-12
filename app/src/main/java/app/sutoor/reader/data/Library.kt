@@ -131,6 +131,12 @@ class Library(private val context: Context, private val repo: Repo, private val 
         "text/markdown" -> BookFormat.MD; "text/html" -> BookFormat.HTML; "application/x-fictionbook+xml" -> BookFormat.FB2
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document" -> BookFormat.DOCX
         "application/vnd.oasis.opendocument.text" -> BookFormat.ODT; "application/vnd.comicbook+zip", "application/x-cbz" -> BookFormat.CBZ
+        // [track-a] #47-#52
+        "application/x-mobipocket-ebook" -> BookFormat.MOBI; "application/vnd.amazon.ebook" -> BookFormat.AZW3
+        "application/rtf", "text/rtf" -> BookFormat.RTF; "application/msword" -> BookFormat.DOC
+        "application/vnd.ms-htmlhelp", "application/x-chm" -> BookFormat.CHM
+        "application/vnd.comicbook-rar", "application/x-cbr" -> BookFormat.CBR; "application/x-cb7" -> BookFormat.CB7
+        "image/vnd.djvu" -> BookFormat.DJVU
         else -> null
     }
 
@@ -153,7 +159,9 @@ class Library(private val context: Context, private val repo: Repo, private val 
         BookFormat.DOCX -> "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
         BookFormat.ODT -> "application/vnd.oasis.opendocument.text"; BookFormat.CBZ -> "application/vnd.comicbook+zip"
         BookFormat.MOBI, BookFormat.AZW3 -> "application/x-mobipocket-ebook"; BookFormat.DJVU -> "image/vnd.djvu"
-        BookFormat.RTF -> "application/rtf"; BookFormat.DOC -> "application/msword"; else -> "application/octet-stream"
+        BookFormat.RTF -> "application/rtf"; BookFormat.DOC -> "application/msword"
+        BookFormat.CHM -> "application/vnd.ms-htmlhelp"; BookFormat.CBR -> "application/vnd.comicbook-rar"; BookFormat.CB7 -> "application/x-cb7" // [track-a]
+        else -> "application/octet-stream"
     }
 
     suspend fun rename(b: Book, newName: String): Boolean = withContext(Dispatchers.IO) {

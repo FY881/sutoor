@@ -69,13 +69,11 @@ fun Cover(b: Book, modifier: Modifier = Modifier, showBadges: Boolean = true) {
     Box(modifier.shadow(6.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.5f)).clip(shape)) {
         val i = img
         if (i != null) Image(i, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else {
-            val c = Color(b.format.color)
-            Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(c, c.copy(red = c.red * 0.6f, green = c.green * 0.6f, blue = c.blue * 0.6f)))).padding(8.dp)) {
-                Text(b.title, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 5, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.Center))
-                b.author?.let { Text(it, color = Color.White.copy(alpha = 0.8f), fontSize = 9.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.TopCenter)) }
-                Text(b.format.label, color = Color.White.copy(alpha = 0.85f), fontSize = 9.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomCenter))
+        else Box(Modifier.fillMaxSize()) { // [track-a] #14 typographic generated cover instead of a flat placeholder
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                app.sutoor.reader.library.ui.GeneratedCover(b.title, b.author, b.language, Modifier.fillMaxSize(), compact = maxWidth < 72.dp)
             }
+            Text(b.format.label, color = Color.White.copy(alpha = 0.8f), fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp))
         }
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.28f), 0.035f to Color.White.copy(alpha = 0.14f), 0.07f to Color.Transparent)))
         if (!Glass.colors.flat) Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.14f), Color.Transparent, Color.Transparent, Color.Black.copy(alpha = 0.12f)), start = Offset.Zero, end = Offset.Infinite)))

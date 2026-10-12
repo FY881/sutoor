@@ -43,3 +43,18 @@ object DbTrackA {
         db.execSQL("CREATE INDEX IF NOT EXISTS books_sha1 ON books(sha1)")
     }
 }
+
+/**
+ * [track-a] Hooks Track A installs into the shared Repo/LibraryModel (all default to "do nothing"):
+ *  - [overlay]: per-profile reading state on top of the owner's columns (#15);
+ *  - [saveProgress]/[setFlag]: route writes to the active profile; return true when handled;
+ *  - [annotationProfile]: profile id stamped on new annotations, and the only one listed;
+ *  - [visible]: private shelf / kids shelf gate (#128, #130).
+ */
+object RepoHooks {
+    @Volatile var overlay: ((List<Book>) -> List<Book>)? = null
+    @Volatile var saveProgress: ((Long, String, Double) -> Boolean)? = null
+    @Volatile var setFlag: ((Long, String, Boolean) -> Boolean)? = null
+    @Volatile var annotationProfile: () -> Long = { 0L }
+    @Volatile var visible: (Book) -> Boolean = { true }
+}
