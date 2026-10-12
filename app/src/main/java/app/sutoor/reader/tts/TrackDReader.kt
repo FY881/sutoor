@@ -1,5 +1,6 @@
 package app.sutoor.reader.tts
 
+import app.sutoor.reader.stats.TrackDReaderExtras
 import android.content.Intent
 import android.speech.tts.TextToSpeech
 import android.view.ViewGroup
@@ -100,7 +101,7 @@ class TrackDReader(
         root.addView(ComposeView(activity).apply { setContent { Theme { Overlay() } } }, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         activity.lifecycleScope.launch { snapshotFlow { ui.ttsActive.value to ui.ttsPlaying.value }.collectLatest { (a, p) -> onTtsState(a, p) } }
         recorder.begin()
-        val jump = activity.intent.getDoubleExtra(app.sutoor.reader.stats.TrackDReaderExtras.PROGRESSION, -1.0)
+        val jump = activity.intent.getDoubleExtra(TrackDReaderExtras.PROGRESSION, -1.0)
         if (jump >= 0) activity.lifecycleScope.launch { snapshotFlow { ui.totalPositions.intValue }.first { it > 0 }; host.goToProgression(jump) }
         else maybePreviously()
         prefs.setLastOpenedBook(book.id, System.currentTimeMillis())

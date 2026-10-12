@@ -1,5 +1,6 @@
 package app.sutoor.reader.tts
 
+import app.sutoor.reader.stats.TrackD
 import android.Manifest
 import android.app.Activity
 import android.app.PendingIntent
@@ -72,7 +73,7 @@ object TrackDWidgets {
             v.setTextViewText(R.id.d_w_title, c.getString(R.string.d_widget_no_quote)); v.setTextViewText(R.id.d_w_sub, "")
             v.setOnClickPendingIntent(R.id.d_w_root, openApp(c, null))
         } else {
-            val q = quotes[QuoteOfDay.index(quotes.size, app.sutoor.reader.stats.TrackD.today())]
+            val q = quotes[QuoteOfDay.index(quotes.size, TrackD.today())]
             v.setTextViewText(R.id.d_w_title, "«${q.text!!.trim().take(280)}»")
             v.setTextViewText(R.id.d_w_sub, runCatching { app?.repo?.book(q.bookId)?.title }.getOrNull().orEmpty())
             v.setOnClickPendingIntent(R.id.d_w_root, openApp(c, q.bookId))

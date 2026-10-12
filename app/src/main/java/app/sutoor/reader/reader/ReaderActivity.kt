@@ -1,5 +1,7 @@
 package app.sutoor.reader.reader
 
+import app.sutoor.reader.tts.TrackDReader // [track-d]
+import app.sutoor.reader.stats.TrackD // [track-d]
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
@@ -103,7 +105,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
     private var flipAdapter: DirectionalNavigationAdapter? = null
     private var flipKey: String? = null
     private var tts: ReaderTts? = null
-    private var trackDr: app.sutoor.reader.tts.TrackDReader? = null // [track-d]
+    private var trackDr: TrackDReader? = null // [track-d]
     private var dragStartBrightness = 0.5f
 
     override val ui = ReaderUiState()
@@ -223,7 +225,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         ui.toc.value = flatten(pub.tableOfContents.ifEmpty { pub.readingOrder })
         ui.ready.value = true
         ui.ttsAvailable.value = kind == Kind.EPUB
-        trackDr = app.sutoor.reader.tts.TrackDReader(this, this, book, pub, kind != Kind.EPUB, tts, ui).also { it.attach(container.parent as ViewGroup) } // [track-d]
+        trackDr = TrackDReader(this, this, book, pub, kind != Kind.EPUB, tts, ui).also { it.attach(container.parent as ViewGroup) } // [track-d]
         if (!prefs.hintsShown) ui.hintStep.intValue = 0
         lifecycleScope.launch {
             positions = runCatching { pub.positions() }.getOrDefault(emptyList())
@@ -522,7 +524,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
             add(1006, 5, R.string.web_search, false)
             add(1007, 6, R.string.share, false)
             add(1008, 7, R.string.read_aloud_selected, false)
-            if (app.sutoor.reader.stats.TrackD.prefs(this@ReaderActivity).aiEnabled) add(1009, 8, R.string.d_ai, false) // [track-d]
+            if (TrackD.prefs(this@ReaderActivity).aiEnabled) add(1009, 8, R.string.d_ai, false) // [track-d]
             return true
         }
         override fun onPrepareActionMode(mode: ActionMode, menu: Menu) = false

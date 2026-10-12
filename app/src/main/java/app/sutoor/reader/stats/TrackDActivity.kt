@@ -1,5 +1,9 @@
 package app.sutoor.reader.stats
 
+import app.sutoor.reader.BuildConfig
+import app.sutoor.reader.ai.AiSettingsModel
+import app.sutoor.reader.ai.AiSettingsContent
+import app.sutoor.reader.ai.AiSettingsActions
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -186,7 +190,7 @@ class TrackDActivity : AppCompatActivity() {
         val m = AiSettingsModel(
             enabled = prefs.aiEnabled, provider = prefs.aiProvider, proxyUrl = prefs.aiProxyUrl, preset = prefs.aiPreset, model = client.model(),
             keyPreview = KeyVault.preview(ctx), dialect = prefs.aiDialect, previouslyDays = prefs.previouslyDays, used = client.usedToday(), limit = client.limit(),
-            plus = plus, debugBuild = app.sutoor.reader.BuildConfig.DEBUG,
+            plus = plus, debugBuild = BuildConfig.DEBUG,
         )
         AiSettingsContent(m, object : AiSettingsActions {
             override fun setEnabled(v: Boolean) { prefs.aiEnabled = v }
