@@ -3,7 +3,7 @@
   "qualifier": "fr",
   "native": "Français",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -921,14 +921,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "es": {
   "qualifier": "es",
   "native": "Español",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -1846,14 +1851,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "de": {
   "qualifier": "de",
   "native": "Deutsch",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -2771,14 +2781,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "pt-BR": {
   "qualifier": "pt-rBR",
   "native": "Português (Brasil)",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -3696,14 +3711,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "tr": {
   "qualifier": "tr",
   "native": "Türkçe",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -4621,14 +4641,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "ru": {
   "qualifier": "ru",
   "native": "Русский",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -5546,14 +5571,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "id": {
   "qualifier": "in",
   "native": "Bahasa Indonesia",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -6471,14 +6501,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "ms": {
   "qualifier": "ms",
   "native": "Bahasa Melayu",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -7396,14 +7431,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "hi": {
   "qualifier": "hi",
   "native": "हिन्दी",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -8321,14 +8361,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "zh-CN": {
   "qualifier": "zh-rCN",
   "native": "简体中文",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -9246,14 +9291,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "ja": {
   "qualifier": "ja",
   "native": "日本語",
   "rtl": false,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -10171,14 +10221,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "fa": {
   "qualifier": "fa",
   "native": "فارسی",
   "rtl": true,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -11096,14 +11151,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "ur": {
   "qualifier": "ur",
   "native": "اردو",
   "rtl": true,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -12021,14 +12081,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "he": {
   "qualifier": "iw",
   "native": "עברית",
   "rtl": true,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -12946,14 +13011,19 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  },
  "ckb": {
   "qualifier": "b+ckb",
   "native": "کوردیی ناوەندی",
   "rtl": true,
-  "total": 1373,
+  "total": 1378,
   "translated": 457,
   "missing": [
    "a_hub_title",
@@ -13871,7 +13941,12 @@
    "f_reset_id",
    "f_reset_id_done",
    "f_whats_new",
-   "f_offline_state"
+   "f_offline_state",
+   "g_feature_paused",
+   "g_link_not_found",
+   "g_not_in_kids",
+   "g_tags",
+   "g_new_tag"
   ]
  }
 }

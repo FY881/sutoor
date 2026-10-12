@@ -143,6 +143,14 @@ class MainActivity : AppCompatActivity() {
     override fun onStop() { super.onStop(); TrackAGate.onStop() } // [track-a] #128
 
     private fun handleIntent(i: Intent?) {
+        // [integrator] Track B #89 deep links from exported notes: sutoor://open?book=…&ann=…
+        app.sutoor.reader.integration.DeepLinks.parse(i?.data)?.let { t ->
+            i?.data = null
+            val b = app.repo.book(t.bookId)
+            if (b == null) Toast.makeText(this, R.string.g_link_not_found, Toast.LENGTH_LONG).show()
+            else openBook(b, t.annId?.let { a -> app.repo.annotations(b.id).firstOrNull { it.id == a }?.locator })
+            return
+        }
         if (TrackAGate.handleIntent(this, i)) return // [track-a] #122 share, #130 kids
         val uri = when (i?.action) {
             Intent.ACTION_VIEW -> i.data
@@ -188,7 +196,7 @@ class MainActivity : AppCompatActivity() {
         when (op) {
             FileOp.MOVE, FileOp.COPY -> { pendingOp = b to op; pickTarget.launch(null) }
             FileOp.RENAME -> renameBook.value = b
-            FileOp.DELETE -> deleteBook.value = b
+            FileOp.DELETE -> if (app.sutoor.reader.modes.ModeController.flags.value.deleteAllowed) deleteBook.value = b else Toast.makeText(this, R.string.g_not_in_kids, Toast.LENGTH_SHORT).show() // [integrator] Track E kids flags
         }
     }
 

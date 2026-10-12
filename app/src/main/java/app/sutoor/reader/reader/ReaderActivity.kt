@@ -89,7 +89,7 @@ import org.readium.r2.shared.publication.services.search.search
 import org.readium.r2.shared.util.AbsoluteUrl
 
 @OptIn(ExperimentalReadiumApi::class, FlowPreview::class)
-class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
+class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, app.sutoor.reader.integration.ReaderGHost {
 
     companion object {
         private const val EXTRA_ID = "book_id"
@@ -120,6 +120,8 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
     // [track-b] EPUB extras, Sutoor PDF engine, notes & accessibility live in ReaderB; the activity only forwards hooks.
     private val rb = ReaderB(this, this, { navigator }, { if (::publication.isInitialized) publication else null }, { book })
     override val readerB: ReaderBActions get() = rb
+    // [integrator] letter from the past, finish celebration, page-turn/bookmark haptics (integration/ReaderG.kt)
+    override val readerG = app.sutoor.reader.integration.ReaderG(this) { if (::book.isInitialized) ui.book.value ?: book else null }
     private val repo get() = app.repo
     private val prefs get() = app.prefs
     override val settings: StateFlow<ReaderSettings> get() = prefs.reader
@@ -134,6 +136,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
         book = b
         prefs.lastBookId = b.id
         ui.title.value = b.title; ui.author.value = b.author.orEmpty(); ui.book.value = b
+        readerG.onOpened(b) // [integrator] #150 (b still carries the previous last-read time)
 
         val root = FrameLayout(this)
         container = FragmentContainerView(this).apply { this.id = R.id.reader_container }
@@ -258,6 +261,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
             nav.currentLocator.collect { loc ->
                 ui.locator.value = loc
                 trackDr?.onLocator(loc) // [track-d]
+                readerG.onLocator(loc.locations.position ?: 0, loc.locations.totalProgression ?: 0.0, container) // [integrator] #141 #145
                 ui.progression.value = loc.locations.totalProgression ?: 0.0
                 ui.position.intValue = loc.locations.position ?: 0
                 ui.chapter.value = loc.title ?: ui.toc.value.firstOrNull { it.second.url().toString().substringBefore('#') == loc.href.toString().substringBefore('#') }?.second?.title.orEmpty()
@@ -282,6 +286,8 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
             if (rb.onTap(event)) return true // [track-b] auto-scroll pause, image/table viewer
             if (ui.controls.value) { setControls(false); return true }
             val v = navigator?.publicationView ?: container
+            // [integrator] Track E modes (kids / one-handed): only the bottom half of the page reacts to taps
+            if (app.sutoor.reader.modes.ModeController.flags.value.bottomHalfTapOnly && event.point.y < v.height / 2f) return true
             val vertical = if (kind == Kind.EPUB) s.scroll else s.pdfScroll
             return when (TapZones.classify(event.point.x, event.point.y, v.width.toFloat(), v.height.toFloat(), vertical)) {
                 TapZone.TOP_LEFT -> if (s.dayNightByTouch) { toggleDayNight(); true } else { setControls(true); true }
@@ -422,7 +428,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
     override fun close() = finish()
 
     // ------------------------------------------------------------------ navigation (+ ReadEra page history)
-    private fun jumpFrom() { ui.locator.value?.let { history.jump(it) }; syncHistory() }
+    private fun jumpFrom() { readerG.onJump(); ui.locator.value?.let { history.jump(it) }; syncHistory() } // [integrator] jumps are not page turns
     private fun syncHistory() {
         ui.canBack.value = history.canBack; ui.canForward.value = history.canForward
         ui.backPage.intValue = history.backTop?.locations?.position ?: 0
@@ -436,8 +442,8 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
         lifecycleScope.launch { publication.locateProgression(p.coerceIn(0.0, 1.0))?.let { navigator?.go(it) } }
     }
     override fun goToPosition(n: Int) { positions.getOrNull(n - 1)?.let { go(it) } ?: run { if (rb.pdfEngineActive) { jumpFrom(); rb.pdfGoTo(n - 1) } } } // [track-b]
-    override fun historyBack() { val cur = ui.locator.value ?: return; history.goBack(cur)?.let { navigator?.go(it) }; syncHistory() }
-    override fun historyForward() { val cur = ui.locator.value ?: return; history.goForward(cur)?.let { navigator?.go(it) }; syncHistory() }
+    override fun historyBack() { readerG.onJump(); val cur = ui.locator.value ?: return; history.goBack(cur)?.let { navigator?.go(it) }; syncHistory() }
+    override fun historyForward() { readerG.onJump(); val cur = ui.locator.value ?: return; history.goForward(cur)?.let { navigator?.go(it) }; syncHistory() }
     override fun pinHistory() { ui.locator.value?.let { history.pin(it) }; syncHistory(); Toast.makeText(this, R.string.added_to_history, Toast.LENGTH_SHORT).show() }
     private fun next() { rb.flip(1) } // [track-b] page animations #30
     private fun prev() { rb.flip(-1) }
@@ -484,6 +490,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
     override fun addBookmark() {
         val loc = ui.locator.value ?: return
         repo.addAnnotation(book.id, AnnKind.BOOKMARK, loc.toJSON().toString(), loc.text.highlight?.take(200), null, 0, ui.chapter.value, loc.locations.totalProgression ?: 0.0)
+        readerG.onBookmark(container) // [integrator] #141
         Toast.makeText(this, R.string.bookmark_added, Toast.LENGTH_SHORT).show()
     }
 
@@ -508,6 +515,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
             val color = Highlights.at(prefs.reader.value.quoteColor)
             val id = repo.addAnnotation(book.id, AnnKind.HIGHLIGHT, loc.toJSON().toString(), loc.text.highlight, null, color, ui.chapter.value, loc.locations.totalProgression ?: ui.progression.value)
             rb.onAnnotationCreated(id) // [track-b]
+            readerG.onQuote(container) // [integrator] #141
             sel.clearSelection()
             if (withNote) ui.editing.value = repo.annotations(book.id).firstOrNull { it.id == id }
         }
@@ -596,6 +604,9 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
                     ui.searchResults.value = acc.toList()
                 }
                 it.close()
+                // [integrator] Track C #56: one Arabic word also finds its root family (الكتاب، يكتبون، مكتوب…)
+                if (kind == Kind.EPUB && app.sutoor.reader.integration.RootSearch.eligible(query))
+                    ui.searchResults.value = app.sutoor.reader.integration.RootSearch.merge(acc, app.sutoor.reader.integration.RootSearch.search(publication, query))
                 decorateSearch()
             } finally { ui.searching.value = false }
         }
@@ -606,7 +617,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost {
         if (r.isEmpty()) return
         val i = ((ui.searchIndex.intValue + delta) % r.size + r.size) % r.size
         ui.searchIndex.intValue = i
-        navigator?.go(r[i], animated = false)
+        readerG.onJump(); navigator?.go(r[i], animated = false) // [integrator]
         decorateSearch()
     }
 

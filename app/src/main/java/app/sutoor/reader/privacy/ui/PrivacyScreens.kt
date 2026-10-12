@@ -59,7 +59,12 @@ fun PrivacyRoute(go: (String) -> Unit, back: () -> Unit) {
         TrackA.store.setFlag("hidden", listOf(id), on)
     }
     if (confirmDelete) DeleteAllDialog({ confirmDelete = false }) {
-        (ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).clearApplicationUserData()
+        // [integrator] #133 server side first (Track F: install counters + Plus account when signed in), then the local wipe.
+        // Fail-open: offline mode or no backend never blocks deleting local data.
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch {
+            kotlinx.coroutines.withTimeoutOrNull(8_000) { runCatching { app.sutoor.reader.remote.Remote.forgetMe(ctx) } }
+            (ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).clearApplicationUserData()
+        }
     }
 }
 

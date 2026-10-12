@@ -25,7 +25,7 @@ object Ocr {
         return root.absolutePath
     }
 
-    fun available(c: Context): Boolean = runCatching { c.assets.list("tessdata")?.contains("ara.traineddata") == true }.getOrDefault(false)
+    fun available(c: Context): Boolean = app.sutoor.reader.integration.Gates.on(app.sutoor.reader.remote.Flags.OCR) /* [integrator] Track F kill switch */ && runCatching { c.assets.list("tessdata")?.contains("ara.traineddata") == true }.getOrDefault(false)
 
     /** Recognises [bitmap] and returns a text layer for page [page] (boxes in fractions of the bitmap). */
     fun recognise(c: Context, bitmap: Bitmap, page: Int): PageText? {

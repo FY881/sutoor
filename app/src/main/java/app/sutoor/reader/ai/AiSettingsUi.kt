@@ -84,7 +84,9 @@ fun AiSettingsContent(m: AiSettingsModel, a: AiSettingsActions) {
                     GlassTextAction(stringResource(R.string.d_ai_key_remove), { a.removeKey() })
                 } else {
                     var key by remember { mutableStateOf("") }
-                    GlassSearchField(key, { key = it }, stringResource(R.string.d_ai_key), Modifier.fillMaxWidth(), onSearch = { if (key.isNotBlank()) { a.saveKey(key); key = "" } })
+                    // [integrator] the key is masked while typing (Track A's form field), never shown back in full
+                    app.sutoor.reader.library.ui.AField(key, { key = it.trim() }, stringResource(R.string.d_ai_key), Modifier.fillMaxWidth(), password = true, ltr = true)
+                    if (key.isNotBlank()) GlassTextAction(stringResource(R.string.d_save), { a.saveKey(key); key = "" })
                     GlassTextAction(stringResource(R.string.d_ai_key_get), { a.getKey() })
                 }
             }

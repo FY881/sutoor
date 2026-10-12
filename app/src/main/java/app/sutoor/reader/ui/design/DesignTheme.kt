@@ -94,7 +94,8 @@ fun rememberDesignOverride(appTheme: String, forceDark: Boolean?): DesignOverrid
     val s by prefs.state.collectAsState()
     val today = remember { LocalDate.now() }
     val modeTheme by DesignModeBridge.themeOverride.collectAsState()
-    return remember(appTheme, forceDark, s, today, modeTheme) {
+    val flagTick by prefs.flagTick.collectAsState() // [integrator]
+    return remember(appTheme, forceDark, s, today, modeTheme, flagTick) {
         val spec = DesignResolver.resolve(appTheme, s, today, { prefs.flag("season_ok_$it") }, forceDark, modeTheme)
         if (spec != null) DesignOverride(ThemeFactory.build(spec, s.accent, s.reduceTransparency), null, false)
         else DesignOverride(null, if (appTheme == "teal" || appTheme == "classic" || appTheme in DesignResolver.legacy) Accents.byIdOrNull(s.accent)?.let { Color(it.color) } else null, s.reduceTransparency)

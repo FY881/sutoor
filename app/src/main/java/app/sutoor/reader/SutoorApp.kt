@@ -52,6 +52,7 @@ class SutoorApp : Application() {
         library = Library(this, repo, prefs)
         TrackA.init(this, repo) // [track-a] library/sync/privacy hooks
         ModeController.init(this) // [track-e] restores active modes + their theme
+        app.sutoor.reader.integration.Integration.wire(this) // [integrator] cross-track seams (integration/Integration.kt)
     }
 }
 
@@ -69,6 +70,15 @@ class BookOpener(private val context: Context) {
 
     suspend fun open(book: Book): Publication = withContext(Dispatchers.IO) {
         if (book.format !in BookFormat.readable) throw OpenError("unsupported")
+        val fmt = book.format.name.lowercase()
+        app.sutoor.reader.remote.Remote.count(context, "open_$fmt") // [integrator] Track F anonymous counters (opt-in, inert without backend)
+        try { openInner(book) } catch (e: Exception) {
+            if (e !is kotlinx.coroutines.CancellationException) app.sutoor.reader.remote.Remote.reportCrash(context, fmt) // [integrator] #180 (opt-in)
+            throw e
+        }
+    }
+
+    private suspend fun openInner(book: Book): Publication {
         val url: AbsoluteUrl = when (book.format) {
             BookFormat.EPUB, BookFormat.PDF, BookFormat.CBZ -> if (book.uri.startsWith("sutoor-")) extracted(book).toUrl(isDirectory = false) else Uri.parse(book.uri).let { u ->
                 if (u.scheme == "file") File(u.path!!).toUrl(isDirectory = false) else u.toAbsoluteUrl() ?: throw OpenError("bad uri")
@@ -77,7 +87,7 @@ class BookOpener(private val context: Context) {
         }
         val asset = assets.retrieve(url).getOrElse { throw OpenError(it.message) }
         val pub = opener.open(asset, allowUserInteraction = false).getOrElse { throw OpenError(it.message) }
-        pub
+        return pub
     }
 
     /** Converted EPUB cache: filesDir/converted/<content key>.epub, rebuilt when converter version changes. */
@@ -87,6 +97,9 @@ class BookOpener(private val context: Context) {
         val comic = FormatRouter.kind(book.format) == FormatRouter.Kind.COMIC || book.format == BookFormat.CB7
         val out = File(context.filesDir, "converted/${book.key}-v$CONVERTER_VERSION." + if (comic) "cbz" else "epub")
         if (out.exists() && out.length() > 0) return out
+        // [integrator] Track F kill switch for the 1.0 converters (MOBI/AZW3/RTF/DOC/CHM/FB3/CB7); the classic formats always open
+        if (book.format in NEW_CONVERTERS && !app.sutoor.reader.integration.Gates.on(app.sutoor.reader.remote.Flags.CONVERTERS))
+            throw OpenError(context.getString(R.string.g_feature_paused))
         val bytes = readBytes(book)
         out.parentFile?.mkdirs()
         try {
@@ -126,5 +139,8 @@ class BookOpener(private val context: Context) {
         }.getOrNull()
     }
 
-    companion object { const val CONVERTER_VERSION = 2 } // [track-a] v2: FormatRouter
+    companion object {
+        const val CONVERTER_VERSION = 3
+        val NEW_CONVERTERS = setOf(BookFormat.MOBI, BookFormat.AZW3, BookFormat.RTF, BookFormat.DOC, BookFormat.CHM, BookFormat.FB3, BookFormat.CB7)
+    } // [track-a] v2: FormatRouter; [integrator] v3: FB2/DOCX noterefs (#25)
 }

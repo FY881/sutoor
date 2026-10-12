@@ -50,7 +50,9 @@ fun LearningSection() {
     GlassSectionTitle(stringResource(R.string.c_vocab_bank))
     GlassCard(Modifier.fillMaxWidth().padding(vertical = 4.dp), elevation = 2.dp, shape = RoundedCornerShape(16.dp), padding = PaddingValues(14.dp)) {
         Text(pluralStringResource(R.plurals.c_words_due, due.size, due.size), style = Glass.type.footnote, color = c.textSecondary)
-        if (card != null) {
+        val srsPlus = remember { app.sutoor.reader.plus.Plus.of(ctx).has(app.sutoor.reader.plus.PlusFeature.VOCAB_SRS) } // [integrator] #72 Plus
+        if (card != null && !srsPlus) Text(stringResource(R.string.d_plus_only), style = Glass.type.subhead, color = c.textSecondary, modifier = Modifier.padding(top = 8.dp))
+        else if (card != null) {
             Text(card.word, style = Glass.type.title2, color = c.text, modifier = Modifier.padding(top = 8.dp))
             if (showAnswer) {
                 (definition ?: card.context)?.let { Text(it, style = Glass.type.body, color = c.textSecondary, maxLines = 4) }

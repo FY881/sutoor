@@ -141,7 +141,7 @@ fun SyncRoute(back: () -> Unit) {
             busy = false
             r.onSuccess { m -> TrackA.prefs.set { it.copy(syncLastAt = System.currentTimeMillis()) }; status = ctx.getString(R.string.a_sync_ok, m.books.size, m.notes.count { !it.value.deleted }) }
             r.onFailure { e -> status = ctx.getString(when ((e as? SyncException)?.reason) {
-                "auth" -> R.string.a_sync_auth; "bad_passphrase" -> R.string.a_bad_pass; "weak_passphrase" -> R.string.a_weak_pass
+                "auth" -> R.string.a_sync_auth; "bad_passphrase" -> R.string.a_bad_pass; "weak_passphrase" -> R.string.a_weak_pass; "paused" -> R.string.g_feature_paused // [integrator]
                 else -> if (e is NetGuard.OfflineException) R.string.a_offline_blocked else R.string.a_sync_failed
             }) }
         }

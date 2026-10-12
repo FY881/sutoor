@@ -156,9 +156,12 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
         }
     }
 
-    ModalNavigationDrawer(
+    // [integrator] #144 tablets / landscape ≥ 600dp: sections stay visible beside the books (two panes)
+    val cfg = androidx.compose.ui.platform.LocalConfiguration.current
+    val wide = app.sutoor.reader.ui.design.AdaptiveLayout.kind(cfg.screenWidthDp, cfg.screenHeightDp, false) == app.sutoor.reader.ui.design.LayoutKind.TWO_PANE
+    app.sutoor.reader.integration.LibraryFrame(
+        wide = wide,
         drawerState = drawer,
-        scrimColor = Color.Black.copy(alpha = 0.45f),
         drawerContent = {
             LibraryDrawer(section, onSelect = ::goSection,
                 onSettings = { scope.launch { drawer.close() }; actions.openSettings() },
@@ -180,6 +183,8 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
                     books.none { !it.inTrash } && section != Section.TRASH -> EmptyLibrary(actions, app.library.hasAllFilesAccess(), pad)
                     visible.isEmpty() -> EmptyState(section, pad, filters.isNotEmpty() || query.isNotBlank())
                     else -> BookList(visible, view, section, pad, cardActions, selection, selecting, bookCols,
+                        header = if (!searching && !selecting && group == null && (section == Section.READING_NOW || section == Section.BOOKS))
+                            ({ app.sutoor.reader.integration.LibraryHighlightsHeader(books) { actions.open(it) } }) else null, // [integrator] §7 surprises
                         swipe = when (section) {
                             Section.READING_NOW -> { b -> app.repo.clearRecent(listOf(b.id)) }
                             Section.FAVORITES -> { b -> app.repo.setFlag(b.id, "favorite", false) }
@@ -198,7 +203,7 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
                     navigation = {
                         if (group != null || searching) GlassBarIcon(onClick = { if (searching) { searching = false; query = "" } else group = null }, contentDescription = stringResource(R.string.back)) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = c.text)
-                        } else GlassBarIcon(onClick = { scope.launch { drawer.open() } }, contentDescription = stringResource(R.string.menu)) { Icon(Icons.Default.Menu, null, tint = c.text) }
+                        } else if (!wide) GlassBarIcon(onClick = { scope.launch { drawer.open() } }, contentDescription = stringResource(R.string.menu)) { Icon(Icons.Default.Menu, null, tint = c.text) }
                     },
                     title = {
                         if (searching) GlassSearchField(query, { query = it }, stringResource(R.string.search_library), Modifier.fillMaxWidth(), autoFocus = true)
@@ -342,15 +347,17 @@ private fun SelectionBar(selection: Set<Long>, visible: List<Book>, section: Sec
 
 // ---------------------------------------------------------------------------------- lists
 @Composable
-private fun BookList(list: List<Book>, view: ViewMode, section: Section, pad: PaddingValues, a: CardActions, selection: Set<Long>, selecting: Boolean, cols: Map<Long, Set<Long>>, swipe: ((Book) -> Unit)?) {
+private fun BookList(list: List<Book>, view: ViewMode, section: Section, pad: PaddingValues, a: CardActions, selection: Set<Long>, selecting: Boolean, cols: Map<Long, Set<Long>>, header: (@Composable () -> Unit)? = null, swipe: ((Book) -> Unit)?) {
     if (view == ViewMode.GRID) {
         LazyVerticalGrid(GridCells.Adaptive(104.dp), contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (header != null) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { header() } // [integrator]
             items(list, key = { it.id }) { b -> BookCardGrid(b, a, b.id in selection, selecting) }
         }
         return
     }
     LazyColumn(contentPadding = pad, verticalArrangement = Arrangement.spacedBy(if (view == ViewMode.FULL) 8.dp else 5.dp)) {
         if (section == Section.DOWNLOADS) item { DownloadsWarning() }
+        if (header != null) item { header() } // [integrator]
         items(list, key = { it.id }) { b ->
             SwipeAside(enabled = swipe != null && !selecting, onSwiped = { swipe?.invoke(b) }) {
                 when (view) {

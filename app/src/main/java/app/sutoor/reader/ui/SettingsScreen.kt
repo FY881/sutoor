@@ -227,7 +227,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     Text(stringResource(R.string.about_privacy), style = Glass.type.subhead, color = c.text)
                     Spacer(Modifier.height(8.dp))
                     Text(stringResource(R.string.open_source_licenses), style = Glass.type.headline, color = c.text)
-                    Text(stringResource(R.string.licenses_text), style = Glass.type.footnote, color = c.textSecondary)
+                    app.sutoor.reader.integration.LicencesList() // [integrator] full list incl. 1.0 deps + Tanzil (CC BY 3.0)
                 }
             }
         }

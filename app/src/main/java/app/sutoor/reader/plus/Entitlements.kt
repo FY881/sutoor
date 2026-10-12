@@ -24,6 +24,8 @@ enum class PlusFeature {
     AI_OUTLINE,            // #105 (AI chapter lines; the plain Markdown outline stays free)
     AI_PLUS_QUOTA,         // fair-use quota instead of 3/day
     STATS_HEATMAP,         // #111 heatmap + year card
+    LIGHT_DIACRITICS,      // [integrator] #59 Track C light diacritics (FINAL_PLAN: Plus)
+    VOCAB_SRS,             // [integrator] #72 Track C vocabulary review with spaced repetition (FINAL_PLAN: Plus)
 }
 
 interface Entitlements {

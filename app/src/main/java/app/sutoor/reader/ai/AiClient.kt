@@ -60,10 +60,12 @@ class AiClient(private val context: Context) {
     /** Whether a networked provider is configured at all. */
     fun configured(): Boolean = when (prefs.aiProvider) {
         "key" -> KeyVault.has(context) && endpoint().isNotBlank() && model().isNotBlank()
-        "proxy" -> prefs.aiProxyUrl.isNotBlank()
+        "proxy" -> proxyUrl().isNotBlank()
         else -> false
     }
 
+    /** [integrator] own proxy URL, else the Sutoor backend from Track F once it is deployed (empty until then). */
+    fun proxyUrl(): String = prefs.aiProxyUrl.ifBlank { app.sutoor.reader.remote.Remote.aiProxyUrl(context) }
     fun endpoint(): String = prefs.aiBaseUrl.ifBlank { AiPresets.byId(prefs.aiPreset).baseUrl }
     fun model(): String = prefs.aiModel.ifBlank { AiPresets.byId(prefs.aiPreset).model }
 
@@ -77,13 +79,13 @@ class AiClient(private val context: Context) {
 
     /** Sends one request; checks provider, quota and network, consumes one quota unit on success. */
     suspend fun complete(task: AiTask, system: String, prompt: String, maxTokens: Int = 600): AiResult {
-        if (!prefs.aiEnabled) return AiResult.Refused(AiResult.Reason.DISABLED)
+        if (!prefs.aiEnabled || !app.sutoor.reader.plus.TrackDModes.aiAllowed()) return AiResult.Refused(AiResult.Reason.DISABLED) // [integrator] modes + kill switch
         when (prefs.aiProvider) {
             "offline" -> return AiResult.Refused(AiResult.Reason.OFFLINE)
-            "proxy" -> if (prefs.aiProxyUrl.isBlank()) return AiResult.Refused(AiResult.Reason.PROXY_NOT_DEPLOYED)
+            "proxy" -> if (proxyUrl().isBlank()) return AiResult.Refused(AiResult.Reason.PROXY_NOT_DEPLOYED)
             "key" -> if (!configured()) return AiResult.Refused(AiResult.Reason.NO_PROVIDER)
         }
-        val target = if (prefs.aiProvider == "key") endpoint() else prefs.aiProxyUrl
+        val target = if (prefs.aiProvider == "key") endpoint() else proxyUrl()
         if (!app.sutoor.reader.plus.TrackDNet.allowed("ai", target)) return AiResult.Refused(AiResult.Reason.OFFLINE)
         val today = TrackD.today()
         if (!AiQuota.canUse(state(), today, limit())) return AiResult.Refused(AiResult.Reason.QUOTA)
@@ -112,7 +114,7 @@ class AiClient(private val context: Context) {
 
     private fun proxy(task: AiTask, system: String, prompt: String): AiResult {
         val body = JSONObject().put("install", prefs.installId).put("task", task.name.lowercase()).put("system", system).put("prompt", prompt)
-        val (code, text) = post(prefs.aiProxyUrl.trimEnd('/') + "/v1/ai", body.toString(), emptyMap())
+        val (code, text) = post(proxyUrl().trimEnd('/') + "/v1/ai", body.toString(), emptyMap())
         if (code == 429) return AiResult.Refused(AiResult.Reason.QUOTA)
         if (code !in 200..299) return AiResult.Failed("HTTP $code")
         val t = JSONObject(text).optString("text")

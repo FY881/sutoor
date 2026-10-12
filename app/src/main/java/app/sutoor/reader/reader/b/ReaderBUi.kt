@@ -80,9 +80,10 @@ fun ReaderBLayer(h: ReaderHost) {
 
     // ---------------------------------------------------------------- comfort filters (never intercept touches)
     var warm by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(s.warm, s.warmFrom, s.warmTo, s.warmSun, s.warmStrength) { while (true) { warm = rb.warmLevel(); delay(60_000) } }
+    val modeFlags by app.sutoor.reader.modes.ModeController.flags.collectAsState() // [integrator] Track E modes: bedtime warm light, focus line
+    LaunchedEffect(s.warm, s.warmFrom, s.warmTo, s.warmSun, s.warmStrength, modeFlags.warmLight) { while (true) { warm = maxOf(rb.warmLevel(), modeFlags.warmLight); delay(60_000) } }
     if (warm > 0f) Box(Modifier.fillMaxSize().background(Color(0xFFFF8F00).copy(alpha = (warm * 0.55f).coerceIn(0f, 0.6f))))
-    if (s.ruler && !h.ui.controls.value) ReadingRuler(rb, s, rs.fontSize, rs.lineHeight)
+    if ((s.ruler || modeFlags.focusLine) && !h.ui.controls.value) ReadingRuler(rb, s, rs.fontSize, rs.lineHeight)
 
     if (b.autoScroll.value) AutoScrollBar(rb, s)
     if (b.inkMode.value) InkBar(rb)
@@ -413,6 +414,7 @@ fun QuoteExtras(h: ReaderHost, q: Annotation) {
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { h.ui.quote.value = null; rb.b.quoteCard.value = q }.padding(vertical = 9.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Image, null, tint = c.text.copy(alpha = 0.8f)); Spacer(Modifier.width(14.dp)); Text(stringResource(R.string.b_quote_card), style = Glass.type.body, color = c.text)
         }
+        app.sutoor.reader.integration.QuoteTagsRow(q.id) // [integrator] Track A #10 tags on quotes
     }
 }
 

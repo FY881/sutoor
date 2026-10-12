@@ -68,6 +68,10 @@ class DesignPrefs private constructor(context: Context) {
     /** Small one-shot flags ("seasonal theme suggested once", etc.). */
     fun flag(key: String): Boolean = sp.getBoolean("f_$key", false)
     fun setFlag(key: String, v: Boolean = true) { sp.edit().putBoolean("f_$key", v).apply() }
+    // [integrator] flags are read inside the theme resolver; bump() makes the theme recompose after an accepted seasonal theme
+    private val _flagTick = MutableStateFlow(0)
+    val flagTick: StateFlow<Int> = _flagTick
+    fun bump() { _flagTick.value++ }
 
     companion object {
         @Volatile private var instance: DesignPrefs? = null

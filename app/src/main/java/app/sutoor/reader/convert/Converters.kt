@@ -184,29 +184,29 @@ object Converters {
             val isNotes = body.getAttribute("name").lowercase().let { it == "notes" || it == "comments" }
             val sections = body.children("section")
             if (sections.isEmpty()) {
-                chapters += Chapter(if (isNotes) "الحواشي" else title, Fb2Html(imageMap).render(body))
+                chapters += Chapter(if (isNotes) "الحواشي" else title, Fb2Html(imageMap, isNotes).render(body))
             } else {
                 val pre = StringBuilder()
                 body.childNodesList().filterIsInstance<Element>().filter { it.localNameX() != "section" }.forEach { pre.append(Fb2Html(imageMap).renderNode(it)) }
                 sections.forEachIndexed { idx, s ->
                     val st = s.child("title")?.textContent?.replace(Regex("\\s+"), " ")?.trim().orEmpty()
                         .ifBlank { if (isNotes) "الحواشي" else "${idx + 1}" }
-                    val html = (if (idx == 0) pre.toString() else "") + Fb2Html(imageMap).render(s)
+                    val html = (if (idx == 0) pre.toString() else "") + (if (isNotes) Fb2Html(imageMap, true).renderNode(s) else Fb2Html(imageMap).render(s))
                     chapters += Chapter(st, html)
                 }
             }
         }
         val sample = chapters.joinToString(" ") { it.bodyHtml.take(3000) }
-        return BookContent(title, author, lang ?: Text.guessLanguage(sample.replace(Regex("<[^>]+>"), " ")), chapters, resources)
+        return BookContent(title, author, lang ?: Text.guessLanguage(sample.replace(Regex("<[^>]+>"), " ")), NoteLinks.resolve(chapters), resources)
     }
 
-    private class Fb2Html(val images: Map<String, String>) {
+    private class Fb2Html(val images: Map<String, String>, val notes: Boolean = false) {
         fun render(e: Element): String = buildString { e.childNodesList().forEach { append(renderNode(it)) } }
         fun renderNode(n: Node): String = when (n) {
             is Element -> {
                 val inner = { render(n) }
                 when (n.localNameX()) {
-                    "section" -> "<section${idAttr(n)}>${inner()}</section>"
+                    "section" -> if (notes) "<aside epub:type=\"footnote\"${idAttr(n)}>${inner()}</aside>" else "<section${idAttr(n)}>${inner()}</section>"
                     "title" -> "<h2>${inner()}</h2>"
                     "subtitle" -> "<p class=\"subtitle\">${inner()}</p>"
                     "p" -> "<p${idAttr(n)}>${inner()}</p>"
@@ -225,7 +225,8 @@ object Converters {
                         val href = n.attributes?.let { a -> (0 until a.length).map { a.item(it) }.firstOrNull { it.nodeName.endsWith("href") }?.nodeValue }.orEmpty()
                         val type = n.getAttribute("type")
                         val target = if (href.startsWith("#")) "" else href
-                        if (type == "note") "<sup>${inner()}</sup>" else if (target.isNotEmpty()) "<a href=\"${Text.esc(target)}\">${inner()}</a>" else inner()
+                        // [integrator] #25: FB2 note links become EPUB3 noterefs (resolved to the notes chapter file below)
+                        if (type == "note") (if (href.startsWith("#") && href.length > 1) "<a epub:type=\"noteref\" href=\"#${NoteLinks.MARK}${Text.esc(href.removePrefix("#"))}\"><sup>${inner()}</sup></a>" else "<sup>${inner()}</sup>") else if (target.isNotEmpty()) "<a href=\"${Text.esc(target)}\">${inner()}</a>" else inner()
                     }
                     "image" -> {
                         val href = n.attributes?.let { a -> (0 until a.length).map { a.item(it) }.firstOrNull { it.nodeName.endsWith("href") }?.nodeValue }.orEmpty().removePrefix("#")
@@ -277,11 +278,13 @@ object Converters {
         var plain = StringBuilder()
         val splitLevel = if (body.descendants("pStyle").any { headingStyles[it.attr("val")] == 1 }) 1 else 2
 
+        val noteNums = mutableMapOf<String, Int>() // [integrator] #25 "fn2" → display number
+        fun noteRef(key: String): String = (noteNums.getOrPut(key) { noteNums.size + 1 }).toString()
         fun runsHtml(p: Element): String = buildString {
             p.childNodesList().filterIsInstance<Element>().forEach { r ->
                 when (r.localNameX()) {
-                    "r" -> append(run(r, ::image))
-                    "hyperlink", "ins", "smartTag", "sdt", "sdtContent", "fldSimple" -> r.descendantsSelf("r").forEach { append(run(it, ::image)) }
+                    "r" -> append(run(r, ::image, ::noteRef))
+                    "hyperlink", "ins", "smartTag", "sdt", "sdtContent", "fldSimple" -> r.descendantsSelf("r").forEach { append(run(it, ::image, ::noteRef)) }
                 }
             }
         }
@@ -317,10 +320,24 @@ object Converters {
             }
         }
         if (cur.isNotBlank()) chapters += Chapter(curTitle, cur.toString())
-        return BookContent(title, author, Text.guessLanguage(plain.toString()), chapters, resources)
+        // [integrator] #25: Word footnotes/endnotes → an EPUB3 notes chapter; references become noterefs (see run()).
+        val lang = Text.guessLanguage(plain.toString())
+        val notesHtml = StringBuilder()
+        for ((file, tag, prefix) in listOf(Triple("word/footnotes.xml", "footnote", "fn"), Triple("word/endnotes.xml", "endnote", "en"))) {
+            val x = files[file]?.let { runCatching { parseXml(it) }.getOrNull() } ?: continue
+            x.documentElement.children(tag).forEach { n ->
+                val t = n.attr("type")
+                if (t == "separator" || t == "continuationSeparator" || t == "continuationNotice") return@forEach
+                val id = n.attr("id"); val num = noteNums["$prefix$id"] ?: return@forEach
+                val body = n.descendants("p").joinToString("") { p -> runsHtml(p).let { h -> if (h.isBlank()) "" else "<p>$h</p>" } }
+                notesHtml.append("<aside epub:type=\"footnote\" id=\"$prefix$id\"><p><sup>$num</sup></p>$body</aside>\n")
+            }
+        }
+        if (notesHtml.isNotEmpty()) chapters += Chapter(if (Text.isRtlLanguage(lang)) "الحواشي" else "Notes", notesHtml.toString())
+        return BookContent(title, author, lang, NoteLinks.resolve(chapters), resources)
     }
 
-    private fun run(r: Element, image: (String) -> String?): String {
+    private fun run(r: Element, image: (String) -> String?, noteRef: ((String) -> String)? = null): String {
         val rPr = r.child("rPr")
         val b = rPr?.child("b")?.let { it.attr("val") != "0" && it.attr("val") != "false" } == true
         val i = rPr?.child("i")?.let { it.attr("val") != "0" && it.attr("val") != "false" } == true
@@ -332,6 +349,10 @@ object Converters {
                 "t" -> sb.append(Text.esc(c.textContent))
                 "tab" -> sb.append("&#160;&#160;&#160;&#160;")
                 "br", "cr" -> sb.append("<br/>")
+                "footnoteReference", "endnoteReference" -> if (noteRef != null) { // [integrator] #25
+                    val key = (if (c.localNameX() == "footnoteReference") "fn" else "en") + c.attr("id")
+                    sb.append("<a epub:type=\"noteref\" href=\"#${NoteLinks.MARK}$key\"><sup>${noteRef(key)}</sup></a>")
+                }
                 "drawing", "pict" -> c.descendants("blip").forEach { blip ->
                     val rid = blip.attr("embed"); image(rid)?.let { sb.append("<img src=\"$it\" alt=\"\"/>") }
                 }
@@ -394,7 +415,21 @@ object Converters {
         }
         text.childNodesList().filterIsInstance<Element>().forEach { block(it) }
         if (cur.isNotBlank()) chapters += Chapter(curTitle, cur.toString())
-        return BookContent(title, author, Text.guessLanguage(plain.toString()), chapters, resources)
+        // [integrator] #25: Word footnotes/endnotes → an EPUB3 notes chapter; references become noterefs (see run()).
+        val lang = Text.guessLanguage(plain.toString())
+        val notesHtml = StringBuilder()
+        for ((file, tag, prefix) in listOf(Triple("word/footnotes.xml", "footnote", "fn"), Triple("word/endnotes.xml", "endnote", "en"))) {
+            val x = files[file]?.let { runCatching { parseXml(it) }.getOrNull() } ?: continue
+            x.documentElement.children(tag).forEach { n ->
+                val t = n.attr("type")
+                if (t == "separator" || t == "continuationSeparator" || t == "continuationNotice") return@forEach
+                val id = n.attr("id"); val num = noteNums["$prefix$id"] ?: return@forEach
+                val body = n.descendants("p").joinToString("") { p -> runsHtml(p).let { h -> if (h.isBlank()) "" else "<p>$h</p>" } }
+                notesHtml.append("<aside epub:type=\"footnote\" id=\"$prefix$id\"><p><sup>$num</sup></p>$body</aside>\n")
+            }
+        }
+        if (notesHtml.isNotEmpty()) chapters += Chapter(if (Text.isRtlLanguage(lang)) "الحواشي" else "Notes", notesHtml.toString())
+        return BookContent(title, author, lang, NoteLinks.resolve(chapters), resources)
     }
 
     // ---------------------------------------------------------------- helpers
@@ -440,4 +475,25 @@ internal fun Element.attr(local: String): String {
     val a = attributes ?: return ""
     for (i in 0 until a.length) { val n = a.item(i); if ((n.localName ?: n.nodeName).substringAfter(':') == local) return n.nodeValue ?: "" }
     return ""
+}
+
+
+/** [integrator] #25 resolves note links across chapter files: `#@note:ID` → `chK.xhtml#ID` (EpubWriter names chapters ch0…chN). */
+object NoteLinks {
+    const val MARK = "@note:"
+    fun resolve(chapters: List<Chapter>): List<Chapter> {
+        if (chapters.none { it.bodyHtml.contains(MARK) }) return chapters
+        val where = HashMap<String, Int>()
+        val idRe = Regex("\\bid=\"([^\"]+)\"")
+        chapters.forEachIndexed { i, ch -> idRe.findAll(ch.bodyHtml).forEach { where.putIfAbsent(it.groupValues[1], i) } }
+        val ref = Regex("href=\"#" + Regex.escape(MARK) + "([^\"]*)\"")
+        return chapters.map { ch ->
+            if (!ch.bodyHtml.contains(MARK)) ch
+            else ch.copy(bodyHtml = ref.replace(ch.bodyHtml) { m ->
+                val id = m.groupValues[1]
+                val k = where[id]
+                if (k == null) "href=\"#$id\"" else "href=\"ch$k.xhtml#$id\""
+            })
+        }
+    }
 }
