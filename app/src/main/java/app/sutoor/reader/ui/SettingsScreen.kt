@@ -181,7 +181,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     }
                     Group {
                         Text(stringResource(R.string.tts_timer), style = Glass.type.headline, color = c.text)
-                        SleepTimer.options.forEach { m -> RadioRow(if (m == 0) stringResource(R.string.timer_off) else stringResource(R.string.timer_min, m), r.ttsTimerMin == m) { setR { it.copy(ttsTimerMin = m) } } }
+                        SleepTimer.options.forEach { m -> RadioRow(if (m == 0) stringResource(R.string.timer_off) else androidx.compose.ui.res.pluralStringResource(R.plurals.c_minutes, m, m) /* [track-c] plural */, r.ttsTimerMin == m) { setR { it.copy(ttsTimerMin = m) } } }
                     }
                     GlassButton(onClick = { TextActions.start(ctx, Intent("com.android.settings.TTS_SETTINGS")) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.tts_system_settings)) }
                     Text(stringResource(R.string.tts_note), style = Glass.type.footnote, color = c.textSecondary, modifier = Modifier.padding(top = 8.dp))

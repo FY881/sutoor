@@ -311,7 +311,7 @@ private fun SelectionBar(selection: Set<Long>, visible: List<Book>, section: Sec
     val ids = selection.toList()
     GlassToolbarRow(
         navigation = { GlassBarIcon(onClick = onClear, contentDescription = stringResource(R.string.cancel)) { Icon(Icons.Default.Close, null, tint = c.text) } },
-        title = { Text(stringResource(R.string.n_selected, selection.size), color = c.text) },
+        title = { Text(androidx.compose.ui.res.pluralStringResource(R.plurals.c_selected, selection.size, selection.size) /* [track-c] plural */, color = c.text) },
         actions = {
             if (section == Section.TRASH) {
                 GlassBarIcon(onClick = { app.repo.restore(ids); onClear() }, contentDescription = stringResource(R.string.restore)) { Icon(Icons.Default.RestoreFromTrash, null, tint = c.text) }

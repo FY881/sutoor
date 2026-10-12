@@ -43,7 +43,8 @@ fun LanguagePage(current: String, onPick: (String) -> Unit, prefs: I18nPrefs = I
         Card {
             LangRow(stringResource(R.string.c_lang_auto), stringResource(R.string.c_lang_auto_sub, UiLanguages.forLocale(system).native), current == UiLanguages.AUTO, false) { onPick(UiLanguages.AUTO) }
             UiLanguages.all.forEach { l ->
-                val sub = Locale.forLanguageTag(l.tag).getDisplayName(uiLocale).takeIf { it.isNotBlank() && !it.equals(l.tag, true) && it != l.native } ?: l.english.takeIf { it != l.native }
+                val shown = Locale.forLanguageTag(l.tag).getDisplayName(uiLocale)
+                val sub = when { shown.equals(l.native, true) -> null; shown.isBlank() || shown.equals(l.tag, true) -> l.english; else -> shown }
                 LangRow(l.native, sub, UiLanguages.normalize(current) == l.tag, l.rtl) { onPick(l.tag) }
             }
         }
@@ -51,7 +52,7 @@ fun LanguagePage(current: String, onPick: (String) -> Unit, prefs: I18nPrefs = I
             GlassSectionTitle(stringResource(R.string.c_pseudo_title))
             Card {
                 LangRow("[Ṕšéûðö Éñĝļîšħ]", "en-XA", current == "en-XA", false) { onPick("en-XA") }
-                LangRow("ar-XB ‮Bidi‬", "ar-XB", current == "ar-XB", true) { onPick("ar-XB") }
+                LangRow("ar-XB", "Bidi / mirrored", current == "ar-XB", false) { onPick("ar-XB") }
             }
         }
         GlassSectionTitle(stringResource(R.string.c_numerals))
