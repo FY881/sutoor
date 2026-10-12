@@ -26,6 +26,7 @@ class ArabicTextTest {
         assertEquals(listOf("apple", "Zebra", "أولاد حارتنا"), titles.sortedWith(ArabicText.comparator).take(3))
         ArabicText.arabicFirst = true
         assertEquals(listOf("أولاد حارتنا", "الأيام", "بداية", "الثلاثية", "ياسمين", "apple", "Zebra"), titles.sortedWith(ArabicText.comparator))
+        ArabicText.arabicFirst = false // JVM default locale is not Arabic: restore for the other tests
     }
 
     @Test fun numbersByValueAndBlanksLast() {
