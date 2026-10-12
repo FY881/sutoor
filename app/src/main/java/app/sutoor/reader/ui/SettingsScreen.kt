@@ -1,6 +1,8 @@
 package app.sutoor.reader.ui
 
 import app.sutoor.reader.library.ui.TrackAActivity
+import app.sutoor.reader.ui.design.DesignActivity // [track-e]
+import app.sutoor.reader.surprises.TappableLogo // [track-e]
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -76,6 +78,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     Group {
                         NavRow(stringResource(R.string.st_file_scan), scopeLabel(a.scanScope)) { page = "scan" }
                         NavRow(stringResource(R.string.app_theme), themeLabel(a.appTheme)) { page = "theme" }
+                        NavRow(stringResource(R.string.e_settings_row), stringResource(R.string.e_settings_row_sub)) { ctx.startActivity(DesignActivity.intent(ctx)) } // [track-e]
                         GlassSwitchRow(stringResource(R.string.st_read_on_start), a.readOnStart, { v -> setA { it.copy(readOnStart = v) } }, subtitle = stringResource(R.string.st_read_on_start_sub))
                         NavRow(stringResource(R.string.st_fullscreen), fullscreenLabel(a.fullscreen)) { page = "fullscreen" }
                         GlassSwitchRow(stringResource(R.string.st_double_back), a.doubleBackExit, { v -> setA { it.copy(doubleBackExit = v) } }, subtitle = stringResource(if (a.doubleBackExit) R.string.st_double_back_on else R.string.st_double_back_off))
@@ -210,7 +213,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                 "language" -> LanguagePage(a.language, { k -> setA { it.copy(language = k) }; UiLanguages.apply(k) })
                 "about" -> Group {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Emoji3D(E3.Books, 48.dp); Spacer(Modifier.width(12.dp))
+                        TappableLogo { Emoji3D(E3.Books, 48.dp) }; Spacer(Modifier.width(12.dp)) // [track-e] 7 taps → open-source thanks (#151)
                         Column {
                             Text(stringResource(R.string.app_name) + " · Sutoor", style = Glass.type.title3, color = c.text)
                             Text(stringResource(R.string.version_x, BuildConfig.VERSION_NAME), style = Glass.type.footnote, color = c.textSecondary)

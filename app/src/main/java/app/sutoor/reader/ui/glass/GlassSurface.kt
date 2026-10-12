@@ -218,8 +218,9 @@ fun DrawScope.drawGlassRim(shape: Shape, c: GlassColors, width: Dp = GlassTokens
     val w = width.toPx()
     val o = shape.createOutline(size, layoutDirection, this)
     val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
-    val start = if (rtl) Offset(size.width, 0f) else Offset.Zero
-    val end = if (rtl) Offset(0f, size.height) else Offset(size.width, size.height)
+    val tx = GlassLight.tilt * size.width * 0.35f // [track-e] rim light follows device tilt (§3.1), 0 when off
+    val start = if (rtl) Offset(size.width + tx, 0f) else Offset(tx, 0f)
+    val end = if (rtl) Offset(tx, size.height) else Offset(size.width + tx, size.height)
     drawOutline(o, Brush.linearGradient(0f to c.rimLight, 0.45f to c.rimDark, 0.8f to c.rimDark, 1f to c.rimLight.copy(alpha = c.rimLight.alpha * 0.45f), start = start, end = end), style = Stroke(w * 2f))
 }
 

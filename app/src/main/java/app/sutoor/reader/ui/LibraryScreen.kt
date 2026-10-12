@@ -41,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import app.sutoor.reader.R
 import app.sutoor.reader.i18n.ArabicText // [track-c]
 import app.sutoor.reader.app
+import app.sutoor.reader.surprises.EasterEggs // [track-e]
+import app.sutoor.reader.surprises.SearchEasterEgg // [track-e]
 import app.sutoor.reader.data.*
 import app.sutoor.reader.data.Annotation
 import app.sutoor.reader.data.Collection
@@ -171,6 +173,7 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
         GlassBackdrop {
             Box(Modifier.fillMaxSize().glassSource()) {
                 when {
+                    searching && EasterEggs.isSearchTrigger(query) -> SearchEasterEgg(pad) // [track-e] #151
                     section == Section.QUOTES -> QuotesSection(query, pad, actions.openAnnotation)
                     section == Section.DICTIONARY -> DictionarySection(query, pad)
                     section.grouped && group == null && !searching -> GroupsSection(section, inSection, bookCols, colNames, collections, unknown, pad, sort) { group = it }

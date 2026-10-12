@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [track-e] Mesh of colours behind the glass-disc icon. Original vector. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:pathData="M0,0 H108 V108 H0 Z" android:fillColor="#0B2A33"/>
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="22" android:centerY="18" android:gradientRadius="70" android:startColor="#CC1A8FA8" android:endColor="#001A8FA8"/>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="96" android:centerY="40" android:gradientRadius="60" android:startColor="#CCF2B54E" android:endColor="#00F2B54E"/>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M0,0 H108 V108 H0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="30" android:centerY="100" android:gradientRadius="64" android:startColor="#B3E07A8A" android:endColor="#00E07A8A"/>
+        </aapt:attr>
+    </path>
+</vector>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [track-e] «سطور» in square Kufic, drawn on a grid for Sutoor (read right to left: س ط و ر). Original vector. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <!-- baseline -->
+    <path android:fillColor="#E8C26A" android:pathData="M24,60 H84 V65 H24 Z"/>
+    <!-- س : three teeth -->
+    <path android:fillColor="#E8C26A" android:pathData="M79,48 H84 V60 H79 Z M71,50 H76 V60 H71 Z M63,48 H68 V60 H63 Z"/>
+    <!-- ط : loop + tall stem -->
+    <path android:fillColor="#E8C26A" android:fillType="evenOdd" android:pathData="M46,46 H60 V60 H46 Z M50,50 H56 V60 H50 Z"/>
+    <path android:fillColor="#E8C26A" android:pathData="M55,30 H60 V46 H55 Z"/>
+    <!-- و : square head with descending tail -->
+    <path android:fillColor="#E8C26A" android:fillType="evenOdd" android:pathData="M34,48 H43 V60 H34 Z M37.5,51.5 H39.5 V56.5 H37.5 Z"/>
+    <path android:fillColor="#E8C26A" android:pathData="M34,65 H39 V74 H34 Z"/>
+    <!-- ر : stepped tail below the baseline -->
+    <path android:fillColor="#E8C26A" android:pathData="M24,65 H29 V72 H24 Z M24,72 H20 V77 H29 V72 Z"/>
+</vector>

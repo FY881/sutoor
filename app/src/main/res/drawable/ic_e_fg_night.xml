@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [track-e] «س» from سطور, gold on black. Original vector drawn for Sutoor. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateY="-4">
+        <path android:strokeColor="#E8C26A" android:strokeWidth="5.5" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="#00000000"
+            android:pathData="M80,40 V52 Q80,58 74,58 Q68,58 68,52 V45 M68,52 Q68,58 62,58 Q56,58 56,52 V45 M56,52 V54 C56,72 44,76 36,74 C28,72 26,64 28,56"/>
+    </group>
+</vector>

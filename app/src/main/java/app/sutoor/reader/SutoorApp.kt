@@ -5,6 +5,7 @@ import app.sutoor.reader.formats.BookSource
 import app.sutoor.reader.formats.FormatRouter
 import app.sutoor.reader.library.TrackA
 import app.sutoor.reader.sync.Backup
+import app.sutoor.reader.modes.ModeController // [track-e]
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
@@ -50,6 +51,7 @@ class SutoorApp : Application() {
         repo = Repo(this)
         library = Library(this, repo, prefs)
         TrackA.init(this, repo) // [track-a] library/sync/privacy hooks
+        ModeController.init(this) // [track-e] restores active modes + their theme
     }
 }
 

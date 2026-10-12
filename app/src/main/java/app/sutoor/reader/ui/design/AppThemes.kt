@@ -1,0 +1,120 @@
+package app.sutoor.reader.ui.design
+
+/**
+ * FINAL_PLAN §5.1 — the 24 app themes (12 Free + 12 Plus), the 3 automatic seasonal themes (outside the count),
+ * the one-day celebration themes (§7 #17) and §5.3's 8 accents. Pure data (ARGB ints) so it is unit-tested on the JVM;
+ * [ThemeFactory] turns a spec into Glass + Material colours.
+ *
+ * Legacy ids from v0.3 stay valid and map onto the plan's numbering: teal = #1, classic = #2, light = #3, dark = #4,
+ * system = #5 — so nobody's saved preference changes look after updating.
+ */
+enum class Tier { FREE, PLUS }
+
+enum class ThemeKind { NORMAL, FLAT, DYNAMIC, SEASONAL, CELEBRATION, CUSTOM, KIDS }
+
+data class AppThemeSpec(
+    val id: String,
+    val number: Int,              // §5.1 row number; 0 for seasonal/celebration/custom
+    val nameAr: String,
+    val nameEn: String,
+    val bg: Int,
+    val card: Int,
+    val bar: Int,
+    val accent: Int,
+    val tier: Tier = Tier.FREE,
+    val kind: ThemeKind = ThemeKind.NORMAL,
+    /** 3 extra mesh colours; derived from bar/accent when null. */
+    val mesh: List<Int>? = null,
+) {
+    val dark: Boolean get() = ColorMath.isDark(bg)
+    val isPlus: Boolean get() = tier == Tier.PLUS
+    fun name(ar: Boolean) = if (ar) nameAr else nameEn
+}
+
+private fun c(hex: Long) = hex.toInt()
+
+object AppThemes {
+    val all: List<AppThemeSpec> = listOf(
+        AppThemeSpec("teal", 1, "بترولي", "Petrol Teal", c(0xFF051E25), c(0xFF002E36), c(0xFF005C75), c(0xFFFFC107)),
+        AppThemeSpec("classic", 2, "الكلاسيكي المسطّح", "Classic flat", c(0xFF022B31), c(0xFF002E36), c(0xFF005C75), c(0xFFFFC107), kind = ThemeKind.FLAT),
+        AppThemeSpec("light", 3, "حبر سطور الفاتح", "Sutoor Ink Light", c(0xFFF6F3EC), c(0xFFFFFFFF), c(0xFF0F4C5C), c(0xFFE09F3E)),
+        AppThemeSpec("dark", 4, "حبر سطور الداكن", "Sutoor Ink Dark", c(0xFF0B1416), c(0xFF14232A), c(0xFF0F4C5C), c(0xFFE09F3E)),
+        AppThemeSpec("system", 5, "النظام (Material You)", "System (Material You)", c(0xFFF6F3EC), c(0xFFFFFFFF), c(0xFF0F4C5C), c(0xFFE09F3E), kind = ThemeKind.DYNAMIC),
+        AppThemeSpec("amoled", 6, "أسود تام", "Pure Black (AMOLED)", c(0xFF000000), c(0xFF0A0A0A), c(0xFF0A0A0A), c(0xFFFFC107), mesh = listOf(c(0xFF101010), c(0xFF1A1405), c(0xFF0A0A0A))),
+        AppThemeSpec("paper", 7, "ورق", "Paper", c(0xFFFAF6EE), c(0xFFFFFFFF), c(0xFFEDE4D3), c(0xFF8C5A2B)),
+        AppThemeSpec("desert", 8, "رمل الصحراء", "Desert Sand", c(0xFFEFE3C8), c(0xFFF7EEDB), c(0xFFE2D2AE), c(0xFFB5651D)),
+        AppThemeSpec("nile", 9, "أزرق النيل", "Nile Blue", c(0xFF0A1F33), c(0xFF12304D), c(0xFF0E2A44), c(0xFF4FC3F7)),
+        AppThemeSpec("olive", 10, "بستان الزيتون", "Olive Grove", c(0xFF1E2416), c(0xFF2A3220), c(0xFF232A1A), c(0xFFA3B86C)),
+        AppThemeSpec("rose", 11, "وردي هادئ", "Quiet Rose", c(0xFFFBEFF1), c(0xFFFFFFFF), c(0xFFF3DCE1), c(0xFFC2185B)),
+        AppThemeSpec("lilac", 12, "ليلكي", "Lilac", c(0xFFF3F0FA), c(0xFFFFFFFF), c(0xFFE4DDF5), c(0xFF6A4FB6)),
+        AppThemeSpec("andalus", 13, "زمرد أندلسي", "Andalusian Emerald", c(0xFF062A22), c(0xFF0B3B30), c(0xFF08332A), c(0xFFD4AF37), Tier.PLUS),
+        AppThemeSpec("lapis", 14, "لازورد", "Lapis", c(0xFF0B1B3F), c(0xFF142A5C), c(0xFF10234D), c(0xFFF2C14E), Tier.PLUS),
+        AppThemeSpec("sinai", 15, "فيروز سيناء", "Sinai Turquoise", c(0xFFE8F6F5), c(0xFFFFFFFF), c(0xFFCFEDEA), c(0xFF00897B), Tier.PLUS),
+        AppThemeSpec("luxor", 16, "غروب الأقصر", "Luxor Sunset", c(0xFF2A1410), c(0xFF3B1D16), c(0xFF331912), c(0xFFFF8A50), Tier.PLUS),
+        AppThemeSpec("amber_library", 17, "مكتبة الكهرمان", "Amber Library", c(0xFF1C140A), c(0xFF2A1E10), c(0xFF23190D), c(0xFFFFB300), Tier.PLUS),
+        AppThemeSpec("velvet", 18, "مخمل عنابي", "Burgundy Velvet", c(0xFF2A0E14), c(0xFF3D1520), c(0xFF33111A), c(0xFFE8A0B0), Tier.PLUS),
+        AppThemeSpec("milk_tea", 19, "شاي بالحليب", "Milk Tea", c(0xFFF1E6D8), c(0xFFFBF4EA), c(0xFFE6D6C2), c(0xFF8D6E63), Tier.PLUS),
+        AppThemeSpec("mint", 20, "حديقة النعناع", "Mint Garden", c(0xFFE6F2EA), c(0xFFFFFFFF), c(0xFFD2E8DA), c(0xFF2E7D5B), Tier.PLUS),
+        AppThemeSpec("graphite", 21, "جرافيت", "Graphite", c(0xFF1A1C1E), c(0xFF26292C), c(0xFF202326), c(0xFF9AA5B1), Tier.PLUS),
+        AppThemeSpec("polar", 22, "قطبي", "Polar", c(0xFFEEF3F8), c(0xFFFFFFFF), c(0xFFDCE6F1), c(0xFF2F6FED), Tier.PLUS),
+        AppThemeSpec("dawn", 23, "سماء الفجر", "Dawn Sky", c(0xFF1B1F3B), c(0xFF2A2F55), c(0xFF222748), c(0xFFFFB4A2), Tier.PLUS),
+        AppThemeSpec("pottery", 24, "فخار", "Pottery", c(0xFFF4E4D8), c(0xFFFFF6EE), c(0xFFEBD3C2), c(0xFFC0582F), Tier.PLUS),
+    )
+
+    /** §5.1 seasonal themes — free, automatic, can be turned off (see [SeasonalCalendar]). */
+    val seasonal: List<AppThemeSpec> = listOf(
+        AppThemeSpec("season_ramadan", 0, "رمضان", "Ramadan", c(0xFF0E1A2B), c(0xFF1A2A40), c(0xFF14233A), c(0xFFE8C26A), kind = ThemeKind.SEASONAL,
+            mesh = listOf(c(0xFF1F3A5F), c(0xFF5A4520), c(0xFF0F2438))),
+        AppThemeSpec("season_eid", 0, "العيد", "Eid", c(0xFFFFF8EC), c(0xFFFFFFFF), c(0xFFF3E7CF), c(0xFF2E9E6B), kind = ThemeKind.SEASONAL,
+            mesh = listOf(c(0xFFBFE6D0), c(0xFFF6D58E), c(0xFFF2C4B0))),
+        AppThemeSpec("season_winter", 0, "الشتاء", "Winter", c(0xFFEAF1F6), c(0xFFFFFFFF), c(0xFFD9E5EE), c(0xFF5B8DB8), kind = ThemeKind.SEASONAL,
+            mesh = listOf(c(0xFFBCD3E6), c(0xFFDDE8F2), c(0xFFC9D6E8))),
+        // §7 #14 — the last ten nights: a gentle shift of the Ramadan palette (deeper night, warmer gold). No pressure, no numbers.
+        AppThemeSpec("season_lastten", 0, "العشر الأواخر", "The Last Ten Nights", c(0xFF0A1322), c(0xFF152238), c(0xFF101C30), c(0xFFF0CF7E), kind = ThemeKind.SEASONAL,
+            mesh = listOf(c(0xFF2A2350), c(0xFF6A5222), c(0xFF0D1E33))),
+    )
+
+    /** §7 #17 — one-day themes. */
+    val celebration: List<AppThemeSpec> = listOf(
+        AppThemeSpec("day_book", 0, "يوم الكتاب العالمي", "World Book Day", c(0xFFF7F1E6), c(0xFFFFFFFF), c(0xFFEADFCB), c(0xFF9C4A1A), kind = ThemeKind.CELEBRATION,
+            mesh = listOf(c(0xFFF0C987), c(0xFFC9DCC4), c(0xFFE8B8A0))),
+        AppThemeSpec("day_arabic", 0, "اليوم العالمي للغة العربية", "Arabic Language Day", c(0xFF0B2B26), c(0xFF123A33), c(0xFF0E332D), c(0xFFE5C07B), kind = ThemeKind.CELEBRATION,
+            mesh = listOf(c(0xFF1E5A4E), c(0xFF5E4A1E), c(0xFF0F3A40))),
+    )
+
+    /** Track A #130 / §4 kids mode — a friendly, bright, high-contrast theme outside the 24 (free, only while kids mode is on). */
+    val kids: AppThemeSpec = AppThemeSpec("kids", 0, "ثيم الأطفال", "Kids", c(0xFFFFF7E0), c(0xFFFFFFFF), c(0xFFFFE08A), c(0xFF1E6FD9), kind = ThemeKind.KIDS,
+        mesh = listOf(c(0xFFFFC9A8), c(0xFFB8E6C9), c(0xFFB9D8FF)))
+
+    val free get() = all.filter { it.tier == Tier.FREE }
+    val plus get() = all.filter { it.tier == Tier.PLUS }
+
+    private val index: Map<String, AppThemeSpec> by lazy { (all + seasonal + celebration + kids).associateBy { it.id } }
+
+    fun byIdOrNull(id: String): AppThemeSpec? = index[id]
+    fun byId(id: String): AppThemeSpec = index[id] ?: all.first()
+}
+
+/** §5.3 — 8 accents. "auto" = the theme's own accent (default for the new themes). */
+data class AccentSpec(val id: String, val nameAr: String, val nameEn: String, val color: Int) {
+    fun name(ar: Boolean) = if (ar) nameAr else nameEn
+}
+
+object Accents {
+    const val AUTO = "auto"
+    val all = listOf(
+        AccentSpec("amber", "كهرماني كلاسيكي", "Classic amber", c(0xFFFFC107)),
+        AccentSpec("brand", "كهرماني سطور", "Sutoor amber", c(0xFFE09F3E)),
+        AccentSpec("teal", "فيروزي", "Teal", c(0xFF26A69A)),
+        AccentSpec("coral", "مرجاني", "Coral", c(0xFFFF7043)),
+        AccentSpec("blue", "أزرق", "Blue", c(0xFF42A5F5)),
+        AccentSpec("violet", "بنفسجي", "Violet", c(0xFF7E57C2)),
+        AccentSpec("pink", "وردي", "Pink", c(0xFFEC407A)),
+        AccentSpec("green", "أخضر", "Green", c(0xFF66BB6A)),
+    )
+    fun byIdOrNull(id: String?): AccentSpec? = all.firstOrNull { it.id == id }
+
+    /** Free quote/highlight colours (§5.3) and the 7 Plus extras. */
+    val quoteFree = listOf(c(0xFFB0BEC5), c(0xFFFF8A80), c(0xFFFFD54F), c(0xFFA5D6A7), c(0xFF81D4FA))
+    val quotePlus = listOf(c(0xFFCE93D8), c(0xFFFFAB91), c(0xFF80CBC4), c(0xFFC5E1A5), c(0xFFF48FB1), c(0xFF9FA8DA), c(0xFFBCAAA4))
+}

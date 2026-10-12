@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [track-e] App icon variant backgrounds (FINAL_PLAN §3.5). Original artwork, drawn for Sutoor. -->
+<resources>
+    <color name="e_icon_petrol">#005C75</color>
+    <color name="e_icon_black">#000000</color>
+    <color name="e_icon_sepia">#F7DFC6</color>
+    <color name="e_icon_emerald">#062A22</color>
+    <color name="e_icon_lapis">#0B1B3F</color>
+    <color name="e_icon_kufi">#0F4C5C</color>
+    <color name="e_icon_mono">#1F2326</color>
+    <color name="e_icon_ramadan">#0E1A2B</color>
+</resources>
