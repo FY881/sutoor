@@ -347,3 +347,13 @@ fun TappableLogo(content: @Composable () -> Unit) {
 
 @Suppress("unused") private fun polar(r: Float, a: Float) = Offset(r * cos(a), r * sin(a))
 @Suppress("unused") private fun plusOk() = PlusAccess.isPlus()
+
+/** #15 shown in the library when the search box holds «سطور» / "Sutoor" (only if easter eggs are on). */
+@Composable
+fun SearchEasterEgg(pad: PaddingValues) {
+    val ctx = LocalContext.current
+    if (!SurprisePrefs.get(ctx).isOn(Surprise.EASTER_EGGS)) return
+    Box(Modifier.fillMaxSize().padding(pad).padding(24.dp), contentAlignment = Alignment.TopCenter) {
+        GlassCard(Modifier.fillMaxWidth(), elevation = 10.dp) { KufiEasterEgg() }
+    }
+}
