@@ -111,13 +111,15 @@ fun FoldersScreen(
 ) {
     val c = Glass.colors
     var menuFor by remember { mutableStateOf<Book?>(null) }
-    AScreen(node.name.ifEmpty { "/" }, onBack, actions = {
+    val rootLabel = stringResource(R.string.a_internal_storage)
+    fun label(n: FolderNode) = if (n.path.endsWith("/emulated/0") || n.path == "/sdcard") rootLabel else n.name.ifEmpty { "/" }
+    AScreen(label(node), onBack, actions = {
         GlassBarIcon(onNewFolder, contentDescription = stringResource(R.string.a_new_folder)) { Icon(Icons.Filled.CreateNewFolder, null) }
     }, bottom = {
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             FolderTree.crumbs(root, node.path).forEachIndexed { i, n ->
                 if (i > 0) Text(" ‹ ", color = c.textSecondary, style = Glass.type.footnote)
-                GlassChip(n.path == node.path, { onCrumb(n.path) }, n.name.ifEmpty { "/" })
+                GlassChip(n.path == node.path, { onCrumb(n.path) }, label(n))
             }
         }
     }) {
@@ -262,7 +264,10 @@ fun SmartScreen(list: List<SmartCollection>, counts: Map<Long, Int>, back: () ->
 
 @Composable
 fun ruleSummary(r: SmartRules): String {
-    val parts = r.rules.map { "${fieldLabel(it.field)} ${opLabel(it.op)} ${it.value}".trim() }
+    val parts = r.rules.map {
+        if (!needsValue(it.field)) (if (it.op == RuleOp.IS_NOT) opLabel(RuleOp.IS_NOT) + " " else "") + fieldLabel(it.field)
+        else "${fieldLabel(it.field)} ${opLabel(it.op)} ${it.value}".trim()
+    }
     return parts.joinToString(if (r.all) " ${stringResource(R.string.a_and)} " else " ${stringResource(R.string.a_or)} ")
 }
 
@@ -295,7 +300,7 @@ fun SmartEditor(sc: SmartCollection, onDismiss: () -> Unit, onDelete: () -> Unit
             if (sc.id <= 0) Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 SmartRules.presets.forEach { (k, r) -> val label = stringResource(presetNames.getValue(k)); GlassChip(false, { name = label; all = r.all; rules = r.rules }, label) }
             }
-            GlassSearchField(name, { name = it }, stringResource(R.string.a_name))
+            AField(name, { name = it }, stringResource(R.string.a_name))
             GlassSegmented(listOf(stringResource(R.string.a_match_all), stringResource(R.string.a_match_any)), if (all) 0 else 1, { all = it == 0 })
             rules.forEachIndexed { i, r ->
                 GlassBox(null) {
@@ -304,7 +309,7 @@ fun SmartEditor(sc: SmartCollection, onDismiss: () -> Unit, onDelete: () -> Unit
                         Box(Modifier.weight(1f)) { GlassDropdown(stringResource(R.string.a_op), r.op, opsFor(r.field), { opLabel(it) }, { o -> rules = rules.toMutableList().also { l -> l[i] = r.copy(op = o) } }) }
                         GlassTextAction("✕", { rules = rules.filterIndexed { j, _ -> j != i } })
                     }
-                    if (needsValue(r.field)) GlassSearchField(r.value, { v -> rules = rules.toMutableList().also { l -> l[i] = r.copy(value = v) } }, valueHint(r.field))
+                    if (needsValue(r.field)) AField(r.value, { v -> rules = rules.toMutableList().also { l -> l[i] = r.copy(value = v) } }, valueHint(r.field))
                 }
             }
             GlassTextAction(stringResource(R.string.a_add_rule), { rules = rules + Rule(RuleField.AUTHOR, RuleOp.CONTAINS, "") })

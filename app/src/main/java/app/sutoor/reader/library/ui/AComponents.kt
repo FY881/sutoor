@@ -114,3 +114,23 @@ fun ABadge(text: String) {
 @Composable
 fun APrimary(text: String, onClick: () -> Unit, enabled: Boolean = true, prominent: Boolean = true) =
     GlassButton(onClick = onClick, modifier = Modifier.fillMaxWidth(), prominent = prominent, enabled = enabled) { Text(text) }
+
+/** Labelled glass text field for forms (no search icon); [password] masks the text, [ltr] keeps URLs/user names left-to-right. */
+@Composable
+fun AField(value: String, onValueChange: (String) -> Unit, label: String, modifier: Modifier = Modifier, password: Boolean = false, ltr: Boolean = false,
+           keyboard: androidx.compose.ui.text.input.KeyboardType = androidx.compose.ui.text.input.KeyboardType.Text) {
+    val c = Glass.colors
+    Column(modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+        Text(label, style = Glass.type.caption, color = c.textSecondary, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+        Box(Modifier.fillMaxWidth().height(44.dp).glass(RoundedCornerShape(14.dp), tint = c.text.copy(alpha = if (c.dark) 0.12f else 0.06f), rim = false).padding(horizontal = 12.dp),
+            contentAlignment = Alignment.CenterStart) {
+            val style = Glass.type.callout.copy(color = c.text, textDirection = if (ltr) androidx.compose.ui.text.style.TextDirection.Ltr else androidx.compose.ui.text.style.TextDirection.Content)
+            androidx.compose.foundation.text.BasicTextField(
+                value, onValueChange, Modifier.fillMaxWidth(), singleLine = true, textStyle = style,
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(c.accent),
+                visualTransformation = if (password) androidx.compose.ui.text.input.PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = if (password) androidx.compose.ui.text.input.KeyboardType.Password else keyboard, autoCorrectEnabled = !password && !ltr),
+            )
+        }
+    }
+}

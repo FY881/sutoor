@@ -309,6 +309,9 @@
     <string name="a_ol_applied">Cover applied</string>
     <string name="a_ol_meta_only">No cover for that result; details updated only</string>
     <string name="a_tags_for_book">Tags &amp; colour</string>
+    <string name="a_server_url">Server address</string>
+    <string name="a_get">Get</string>
+    <string name="a_internal_storage">Internal storage</string>
     <string name="a_shared_added">%d books added to the library</string>
     <string name="a_djvu_plugin">To open DjVu, install the free, separate “Sutoor DjVu” plug-in</string>
 </resources>

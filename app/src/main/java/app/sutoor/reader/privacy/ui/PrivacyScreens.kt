@@ -98,7 +98,7 @@ fun DeleteAllDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.a_delete_all_body), style = Glass.type.body)
             Text(stringResource(R.string.a_delete_type, word), style = Glass.type.footnote)
-            GlassSearchField(typed, { typed = it }, word)
+            AField(typed, { typed = it }, word)
         }
     }
 }

@@ -113,7 +113,7 @@ fun PassphraseDialog(optional: Boolean, onDismiss: () -> Unit, onDone: (String?)
         dismiss = { GlassTextAction(stringResource(if (optional) R.string.a_no_encryption else R.string.a_cancel), { if (optional) onDone(null) else onDismiss() }) }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(if (optional) R.string.a_passphrase_sub else R.string.a_passphrase_enter), style = Glass.type.footnote)
-            GlassSearchField(p, { p = it }, stringResource(R.string.a_passphrase))
+            AField(p, { p = it }, stringResource(R.string.a_passphrase), password = true)
         }
     }
 }
@@ -154,10 +154,10 @@ fun SyncScreen(url: String, onUrl: (String) -> Unit, user: String, onUser: (Stri
     AScreen(stringResource(R.string.a_sync), back) {
         AEmpty(E3.Cloud, stringResource(R.string.a_sync_hero), stringResource(R.string.a_sync_hero_sub))
         AGroup(stringResource(R.string.a_webdav)) {
-            GlassSearchField(url, onUrl, "https://cloud.example.com/remote.php/dav/files/me")
-            GlassSearchField(user, onUser, stringResource(R.string.a_username))
-            GlassSearchField(pass, onPass, stringResource(R.string.a_password))
-            GlassSearchField(phrase, onPhrase, stringResource(R.string.a_sync_phrase))
+            AField(url, onUrl, stringResource(R.string.a_server_url), ltr = true, keyboard = androidx.compose.ui.text.input.KeyboardType.Uri)
+            AField(user, onUser, stringResource(R.string.a_username), ltr = true)
+            AField(pass, onPass, stringResource(R.string.a_password), password = true)
+            AField(phrase, onPhrase, stringResource(R.string.a_sync_phrase), password = true)
             ANote(stringResource(R.string.a_sync_phrase_note))
         }
         if (offline) ANote(stringResource(R.string.a_offline_blocked))
@@ -291,7 +291,7 @@ fun OpdsScreen(catalogs: List<Pair<String, String>>, feed: Opds.Feed?, loading: 
             AGroup {
                 feed.entries.forEach { e ->
                     ARow(e.title, listOfNotNull(e.author, e.bestDownload?.let { Opds.extension(it).uppercase() }, e.summary?.take(90)).joinToString(" · "),
-                        if (e.isBook) E3.ClosedBook else E3.OpenFolder, value = if (e.isBook) "⬇" else null) { onEntry(e) }
+                        if (e.isBook) E3.ClosedBook else E3.OpenFolder, value = if (e.isBook) stringResource(R.string.a_get) else null) { onEntry(e) }
                 }
             }
             if (feed.next != null) APrimary(stringResource(R.string.a_more), onNext, prominent = false)
@@ -304,7 +304,7 @@ fun OpdsAddDialog(onDismiss: () -> Unit, onAdd: (String, String) -> Unit) {
     var n by remember { mutableStateOf("") }; var u by remember { mutableStateOf("https://") }
     GlassDialog(onDismiss, stringResource(R.string.a_add_catalog), confirm = { GlassTextAction(stringResource(R.string.a_save), { if (u.startsWith("http")) onAdd(n.ifBlank { Uri.parse(u).host ?: u }, u.trim()) }) },
         dismiss = { GlassTextAction(stringResource(R.string.a_cancel), onDismiss) }) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { GlassSearchField(n, { n = it }, stringResource(R.string.a_name)); GlassSearchField(u, { u = it }, "URL") }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { AField(n, { n = it }, stringResource(R.string.a_name)); AField(u, { u = it }, stringResource(R.string.a_server_url), ltr = true, keyboard = androidx.compose.ui.text.input.KeyboardType.Uri) }
     }
 }
 

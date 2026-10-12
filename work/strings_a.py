@@ -324,6 +324,9 @@ S = {
 "a_ol_applied": ("طُبّق الغلاف", "Cover applied"),
 "a_ol_meta_only": ("لا يوجد غلاف لهذه النتيجة؛ حُدّثت البيانات فقط", "No cover for that result; details updated only"),
 "a_tags_for_book": ("الوسوم واللون", "Tags & colour"),
+"a_server_url": ("عنوان الخادم", "Server address"),
+"a_get": ("تنزيل", "Get"),
+"a_internal_storage": ("الذاكرة الداخلية", "Internal storage"),
 # misc / formats
 "a_shared_added": ("أُضيف %d كتاب إلى المكتبة", "%d books added to the library"),
 "a_djvu_plugin": ("لفتح DjVu ثبّت إضافة «سطور DjVu» المجانية المنفصلة", "To open DjVu, install the free, separate “Sutoor DjVu” plug-in"),

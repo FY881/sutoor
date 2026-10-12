@@ -309,6 +309,9 @@
     <string name="a_ol_applied">طُبّق الغلاف</string>
     <string name="a_ol_meta_only">لا يوجد غلاف لهذه النتيجة؛ حُدّثت البيانات فقط</string>
     <string name="a_tags_for_book">الوسوم واللون</string>
+    <string name="a_server_url">عنوان الخادم</string>
+    <string name="a_get">تنزيل</string>
+    <string name="a_internal_storage">الذاكرة الداخلية</string>
     <string name="a_shared_added">أُضيف %d كتاب إلى المكتبة</string>
     <string name="a_djvu_plugin">لفتح DjVu ثبّت إضافة «سطور DjVu» المجانية المنفصلة</string>
 </resources>

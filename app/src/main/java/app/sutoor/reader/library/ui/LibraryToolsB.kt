@@ -97,7 +97,7 @@ fun TagEditor(t: Tag, onDismiss: () -> Unit, onDelete: () -> Unit, onSave: (Stri
         confirm = { GlassTextAction(stringResource(R.string.a_save), { if (name.isNotBlank()) onSave(name, color) }) },
         dismiss = { if (t.id > 0) GlassTextAction(stringResource(R.string.a_delete), onDelete, Color(0xFFE5484D)) else GlassTextAction(stringResource(R.string.a_cancel), onDismiss) }) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            GlassSearchField(name, { name = it }, stringResource(R.string.a_name))
+            AField(name, { name = it }, stringResource(R.string.a_name))
             TagColors.palette.chunked(6).forEachIndexed { row, cols ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { cols.forEachIndexed { i, c -> val idx = row * 6 + i + 1; ColorDot(Color(c), color == idx, { color = idx }, 30.dp) } }
             }
@@ -231,7 +231,7 @@ fun ProfileEditor(onDismiss: () -> Unit, onSave: (String, String, Boolean) -> Un
     GlassDialog(onDismiss, stringResource(R.string.a_add_profile), confirm = { GlassTextAction(stringResource(R.string.a_save), { if (name.isNotBlank()) onSave(name, emoji, kids) }) },
         dismiss = { GlassTextAction(stringResource(R.string.a_cancel), onDismiss) }) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            GlassSearchField(name, { name = it }, stringResource(R.string.a_name))
+            AField(name, { name = it }, stringResource(R.string.a_name))
             androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { profileEmojis.forEach { e -> GlassChip(e == emoji, { emoji = e }, e) } }
             GlassSwitchRow(stringResource(R.string.a_kids_profile), kids, { kids = it })
         }
