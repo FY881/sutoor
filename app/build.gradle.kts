@@ -88,6 +88,8 @@ dependencies {
     // [track-b] Sutoor PDF engine: PDFium Java binding (same one Readium's adapter bundles, Apache-2.0) + PDFBox text/ink (Apache-2.0)
     implementation("com.github.marain87:PdfiumAndroid:1.9.8")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+    // [track-b] on-device OCR (Tesseract4Android, Apache-2.0; tessdata_fast ara+eng models in assets/tessdata, Apache-2.0)
+    implementation("com.github.adaptech-cz.Tesseract4Android:tesseract4android:4.9.0")
     testImplementation("junit:junit:4.13.2")
     if (screenshots) {
         testImplementation("org.robolectric:robolectric:4.17")
