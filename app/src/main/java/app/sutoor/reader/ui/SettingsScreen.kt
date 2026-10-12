@@ -1,6 +1,7 @@
 package app.sutoor.reader.ui
 
 import app.sutoor.reader.ui.design.DesignActivity // [track-e]
+import app.sutoor.reader.surprises.TappableLogo // [track-e]
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -211,7 +212,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                 }
                 "about" -> Group {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Emoji3D(E3.Books, 48.dp); Spacer(Modifier.width(12.dp))
+                        TappableLogo { Emoji3D(E3.Books, 48.dp) }; Spacer(Modifier.width(12.dp)) // [track-e] 7 taps → open-source thanks (#151)
                         Column {
                             Text(stringResource(R.string.app_name) + " · Sutoor", style = Glass.type.title3, color = c.text)
                             Text(stringResource(R.string.version_x, BuildConfig.VERSION_NAME), style = Glass.type.footnote, color = c.textSecondary)
