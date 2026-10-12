@@ -22,6 +22,7 @@ import app.sutoor.reader.ui.RadioRow
 import app.sutoor.reader.ui.glass.Glass
 import app.sutoor.reader.ui.glass.GlassCard
 import app.sutoor.reader.ui.glass.GlassSectionTitle
+import app.sutoor.reader.ui.glass.GlassSwitchRow
 import java.time.LocalDate
 import java.util.Locale
 
@@ -65,6 +66,19 @@ fun LanguagePage(current: String, onPick: (String) -> Unit, prefs: I18nPrefs = I
                 RadioRow(stringResource(l), s.calendar == k) { prefs.update { it.copy(calendar = k) } }
             }
             Text(stringResource(R.string.c_today_is, Calendars.format(today, s.calendar, uiLocale, s.numerals, s.hijriOffset)), style = Glass.type.footnote, color = c.textSecondary, modifier = Modifier.padding(start = 12.dp, top = 4.dp, bottom = 6.dp))
+        }
+        GlassSectionTitle(stringResource(R.string.c_arabic_reading))
+        Card {
+            Text(stringResource(R.string.c_diacritics), style = Glass.type.footnote, color = c.textSecondary, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+            listOf(DiacriticsMode.SHOW to R.string.c_diac_show, DiacriticsMode.LIGHT to R.string.c_diac_light, DiacriticsMode.HIDE to R.string.c_diac_hide).forEach { (k, l) ->
+                RadioRow(stringResource(l), s.diacritics == k) { prefs.update { it.copy(diacritics = k) } }
+            }
+            GlassSwitchRow(stringResource(R.string.c_kashida), s.kashida, { v -> prefs.update { it.copy(kashida = v) } })
+            GlassSwitchRow(stringResource(R.string.c_bidi), s.bidiAuto, { v -> prefs.update { it.copy(bidiAuto = v) } })
+            GlassSwitchRow(stringResource(R.string.c_poetry), s.poetry, { v -> prefs.update { it.copy(poetry = v) } })
+            GlassSwitchRow(stringResource(R.string.c_quran), s.quranProtect, { v -> prefs.update { it.copy(quranProtect = v) } }, subtitle = stringResource(R.string.c_quran_sub))
+            GlassSwitchRow(stringResource(R.string.c_verse_links), s.verseLinks, { v -> prefs.update { it.copy(verseLinks = v) } })
+            GlassSwitchRow(stringResource(R.string.c_hyphenation), s.hyphenation, { v -> prefs.update { it.copy(hyphenation = v) } }, subtitle = stringResource(R.string.c_hyphenation_sub))
         }
     }
 }
