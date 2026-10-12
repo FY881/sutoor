@@ -178,7 +178,7 @@ private fun PdfSelectionBar(rb: ReaderBActions, text: String) {
                 listOf(
                     "copy" to R.string.copy, "quote" to R.string.quote, "note" to R.string.note, "translate" to R.string.translate,
                     "dictionary" to R.string.dictionary, "web" to R.string.web_search, "share" to R.string.share,
-                ).forEach { (k, label) -> GlassChip(false, { rb.copyPdfSelection(k) }, stringResource(label)) }
+                ).forEach { (k, label) -> BChip(false, { rb.copyPdfSelection(k) }, stringResource(label)) }
             }
         }
     }
@@ -392,7 +392,7 @@ private fun QuoteCardDialog(rb: ReaderBActions, q: Annotation, title: String, au
             Image(bmp.asImageBitmap(), stringResource(R.string.b_quote_card), Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp)))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuoteCard.templates.forEach { t ->
-                    GlassChip(t.id == tpl.id, { tpl = t }, (if (ar) t.nameAr else t.nameEn) + if (t.plus && !rb.isPlus) " ✦" else "")
+                    BChip(t.id == tpl.id, { tpl = t }, (if (ar) t.nameAr else t.nameEn) + if (t.plus && !rb.isPlus) " ✦" else "")
                 }
             }
         }
@@ -408,7 +408,7 @@ fun QuoteExtras(h: ReaderHost, q: Annotation) {
     val names = mapOf("highlight" to R.string.b_hl_highlight, "underline" to R.string.b_hl_underline, "squiggly" to R.string.b_hl_squiggly, "strike" to R.string.b_hl_strike)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            HlPalette.styles.forEach { st -> GlassChip(st == style, { style = st; rb.setStyle(q, st) }, stringResource(names.getValue(st))) }
+            HlPalette.styles.forEach { st -> BChip(st == style, { style = st; rb.setStyle(q, st) }, stringResource(names.getValue(st))) }
         }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable { h.ui.quote.value = null; rb.b.quoteCard.value = q }.padding(vertical = 9.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Image, null, tint = c.text.copy(alpha = 0.8f)); Spacer(Modifier.width(14.dp)); Text(stringResource(R.string.b_quote_card), style = Glass.type.body, color = c.text)

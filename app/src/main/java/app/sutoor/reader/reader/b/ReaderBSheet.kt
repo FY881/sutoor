@@ -1,5 +1,6 @@
 package app.sutoor.reader.reader.b
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -126,8 +127,8 @@ private fun ReadingPage(rb: ReaderBActions) {
             GlassSwitchRow(stringResource(R.string.b_per_book), s.perBook, { v -> rb.updateB { it.copy(perBook = v) } }, subtitle = stringResource(R.string.b_per_book_sub))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            GlassChip(false, { rb.makeStyleDefault() }, stringResource(R.string.b_make_default))
-            GlassChip(false, { rb.resetBookStyle() }, stringResource(R.string.b_reset_book_style))
+            BChip(false, { rb.makeStyleDefault() }, stringResource(R.string.b_make_default))
+            BChip(false, { rb.resetBookStyle() }, stringResource(R.string.b_reset_book_style))
         }
         GlassBox(stringResource(R.string.b_my_fonts)) {
             if (b.userFonts.value.isEmpty()) Text(stringResource(R.string.b_my_fonts_empty), style = Glass.type.footnote, color = Glass.colors.textSecondary)
@@ -171,7 +172,7 @@ private fun PdfPage(rb: ReaderBActions, h: ReaderHost) {
         if (b.pdfEngine.value) {
             GlassBox(null) {
                 GlassSwitchRow(stringResource(R.string.pdf_smart_crop), rs.pdfSmartCrop, { v -> h.updateSettings { it.copy(pdfSmartCrop = v) } }, subtitle = stringResource(R.string.b_crop_sub))
-                if (rs.pdfSmartCrop) Row(Modifier.padding(start = 8.dp, bottom = 4.dp)) { GlassChip(false, { rb.pdfResetCrop() }, stringResource(R.string.b_crop_again)) }
+                if (rs.pdfSmartCrop) Row(Modifier.padding(start = 8.dp, bottom = 4.dp)) { BChip(false, { rb.pdfResetCrop() }, stringResource(R.string.b_crop_again)) }
                 GlassSwitchRow(stringResource(R.string.pdf_smart_split), rs.pdfSmartSplit, { v -> h.updateSettings { it.copy(pdfSmartSplit = v) } }, subtitle = stringResource(R.string.b_split_sub))
                 GlassSwitchRow(stringResource(R.string.pdf_two_pages), rs.pdfTwoPages, { v -> h.updateSettings { it.copy(pdfTwoPages = v) } }, subtitle = stringResource(R.string.b_two_pages_sub))
                 GlassSwitchRow(stringResource(R.string.pdf_lock_zoom), rs.pdfLockZoom, { v -> h.updateSettings { it.copy(pdfLockZoom = v) } }, subtitle = stringResource(R.string.b_lock_zoom_sub, (s.pdfZoom * 100).roundToInt()))
@@ -245,7 +246,7 @@ private fun AccessPage(rb: ReaderBActions) {
         GlassBox(stringResource(R.string.b_warm)) {
             val modes = listOf("off", "on", "schedule")
             val labels = listOf(stringResource(R.string.b_warm_off), stringResource(R.string.b_warm_on), stringResource(R.string.b_warm_schedule))
-            GlassSegmented(labels, modes.indexOf(s.warm).coerceAtLeast(0), { i -> rb.updateB { it.copy(warm = modes[i]) } }, Modifier.fillMaxWidth().padding(4.dp))
+            BChoice(labels, modes.indexOf(s.warm).coerceAtLeast(0), { i -> rb.updateB { it.copy(warm = modes[i]) } }, Modifier.fillMaxWidth().padding(4.dp))
             if (s.warm == "schedule") {
                 GlassSwitchRow(stringResource(R.string.b_warm_sun), s.warmSun, { v -> rb.updateB { it.copy(warmSun = v) } }, subtitle = stringResource(R.string.b_warm_sun_sub))
                 if (!s.warmSun) {
@@ -273,3 +274,30 @@ private fun AccessPage(rb: ReaderBActions) {
 }
 
 private fun hm(m: Int) = "%02d:%02d".format(m / 60, m % 60)
+
+/** Chip that grows with the text (large font scales up to 200 % never clip it, #127). */
+@Composable
+fun BChip(selected: Boolean, onClick: () -> Unit, label: String, modifier: Modifier = Modifier) {
+    val c = Glass.colors
+    val bg = if (selected) c.accent.copy(alpha = if (c.dark) 0.62f else 0.86f) else c.tintThin
+    Box(
+        modifier.clip(RoundedCornerShape(50)).background(bg).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .heightIn(min = 36.dp).padding(horizontal = 14.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) { Text(label, style = Glass.type.subhead, color = if (selected) c.onAccent else c.text) }
+}
+
+/** Segmented choice whose height follows the text size. */
+@Composable
+fun BChoice(options: List<String>, selected: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    val c = Glass.colors
+    Row(modifier.clip(RoundedCornerShape(50)).background(c.tintThin).padding(3.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        options.forEachIndexed { i, o ->
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(50)).background(if (i == selected) c.accent.copy(alpha = if (c.dark) 0.62f else 0.86f) else androidx.compose.ui.graphics.Color.Transparent)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onSelect(i) }.heightIn(min = 34.dp).padding(vertical = 6.dp, horizontal = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(o, style = Glass.type.subhead, color = if (i == selected) c.onAccent else c.text, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+        }
+    }
+}
