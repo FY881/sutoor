@@ -130,9 +130,22 @@ class TrackBScreenshotTest {
 
     @Test fun dialogFootnote() = dialog("footnote") { _, rb -> rb.b.footnote.value = "١٢- انظر: ابن خلدون، المقدمة، الفصل الأول من الكتاب الأول، في العمران البشري على الجملة.\n\nوهذه حاشية ثانية للتجربة." }
     @Test fun dialogExport() = dialog("export") { _, rb -> rb.b.exportOpen.value = true }
-    @Test fun dialogPassword() = dialog("password", "light") { _, rb -> rb.b.password.value = PasswordRequest("كتاب محمي.pdf", wrong = true) { _, _ -> } }
+    // Dialogs holding text fields never go idle under Robolectric: their bodies are captured inline in a glass card.
+    @Composable private fun Card(title: Int, body: @Composable () -> Unit) {
+        GlassBackdrop {
+            Column(Modifier.fillMaxWidth().padding(24.dp).statusBarsPadding().glass(tint = Glass.colors.tintStrong).padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(title), style = Glass.type.title3, color = Glass.colors.text)
+                body()
+            }
+        }
+    }
+    @Test fun dialogPassword() {
+        for (t in listOf("teal", "light")) shot("password_$t") { SutoorTheme(appTheme = t) { Card(app.sutoor.reader.R.string.b_pdf_password) { PasswordBody(PasswordRequest("كتاب محمي.pdf", wrong = true) { _, _ -> }, "secret", {}, true, {}) } } }
+    }
     @Test fun dialogPlus() = dialog("plus_prompt") { _, rb -> rb.b.plusPrompt.value = "التفاف الورق" }
-    @Test fun dialogCamera() = dialog("camera_quote") { _, rb -> rb.b.cameraText.value = "العلم في الصغر كالنقش على الحجر" }
+    @Test fun dialogCamera() {
+        shot("camera_quote") { SutoorTheme(appTheme = "teal") { Card(app.sutoor.reader.R.string.b_camera_quote) { CameraQuoteBody("العلم في الصغر كالنقش على الحجر، والعلم في الكبر كالكتابة على الماء.", {}, "", {}) } } }
+    }
     @Test fun dialogQuoteCard() = dialog("quote_card_dialog") { h, rb -> rb.b.quoteCard.value = h.ui.annotations.value.first() }
     @Test fun dialogQuoteExtras() = dialog("quote_actions_extras") { h, _ -> h.ui.quote.value = h.ui.annotations.value.first() }
 

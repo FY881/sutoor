@@ -424,11 +424,17 @@ private fun CameraQuoteDialog(rb: ReaderBActions, text: String) {
     GlassDialog(onDismiss = { rb.b.cameraText.value = null }, title = stringResource(R.string.b_camera_quote),
         confirm = { GlassTextAction(stringResource(R.string.save), { rb.saveCameraQuote(t, note) }) },
         dismiss = { GlassTextAction(stringResource(R.string.b_close), { rb.b.cameraText.value = null }, Glass.colors.textSecondary) }) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.b_camera_check), style = Glass.type.footnote, color = Glass.colors.textSecondary)
-            OutlinedTextField(t, { t = it }, Modifier.fillMaxWidth().heightIn(min = 120.dp), shape = RoundedCornerShape(14.dp))
-            OutlinedTextField(note, { note = it }, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.write_note)) }, shape = RoundedCornerShape(14.dp))
-        }
+        CameraQuoteBody(t, { t = it }, note, { note = it })
+    }
+}
+
+/** Body of the camera-quote dialog (also rendered inline by screenshot tests). */
+@Composable
+fun CameraQuoteBody(text: String, onText: (String) -> Unit, note: String, onNote: (String) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(stringResource(R.string.b_camera_check), style = Glass.type.footnote, color = Glass.colors.textSecondary)
+        OutlinedTextField(text, onText, Modifier.fillMaxWidth().heightIn(min = 120.dp), shape = RoundedCornerShape(14.dp))
+        OutlinedTextField(note, onNote, Modifier.fillMaxWidth(), placeholder = { Text(stringResource(R.string.write_note)) }, shape = RoundedCornerShape(14.dp))
     }
 }
 
@@ -440,13 +446,19 @@ private fun PasswordDialog(req: PasswordRequest) {
     GlassDialog(onDismiss = { req.onResult(null, false) }, title = stringResource(R.string.b_pdf_password),
         confirm = { GlassTextAction(stringResource(R.string.b_open), { req.onResult(pw, remember) }) },
         dismiss = { GlassTextAction(stringResource(R.string.b_cancel), { req.onResult(null, false) }, Glass.colors.textSecondary) }) {
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(req.fileName, style = Glass.type.footnote, color = Glass.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (req.wrong) Text(stringResource(R.string.b_wrong_password), style = Glass.type.footnote, color = Color(0xFFFF8A80))
-            OutlinedTextField(pw, { pw = it }, Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), shape = RoundedCornerShape(14.dp))
-            GlassSwitchRow(stringResource(R.string.b_remember_password), remember, { remember = it }, subtitle = stringResource(R.string.b_remember_password_sub))
-        }
+        PasswordBody(req, pw, { pw = it }, remember, { remember = it })
+    }
+}
+
+/** Body of the PDF password dialog (also rendered inline by screenshot tests). */
+@Composable
+fun PasswordBody(req: PasswordRequest, pw: String, onPw: (String) -> Unit, remember: Boolean, onRemember: (Boolean) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(req.fileName, style = Glass.type.footnote, color = Glass.colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        if (req.wrong) Text(stringResource(R.string.b_wrong_password), style = Glass.type.footnote, color = Color(0xFFFF8A80))
+        OutlinedTextField(pw, onPw, Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), shape = RoundedCornerShape(14.dp))
+        GlassSwitchRow(stringResource(R.string.b_remember_password), remember, onRemember, subtitle = stringResource(R.string.b_remember_password_sub))
     }
 }
 
