@@ -26,6 +26,7 @@ import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.commitNow
 import androidx.lifecycle.lifecycleScope
 import app.sutoor.reader.R
+import app.sutoor.reader.i18n.localizedName // [track-c]
 import app.sutoor.reader.app
 import app.sutoor.reader.data.AnnKind
 import app.sutoor.reader.data.Annotation
@@ -427,9 +428,9 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         val s = prefs.reader.value
         val name: String
         if (kind == Kind.EPUB) {
-            val (n, p) = ReaderThemes.toggle(s.themeId, s.themePrev); updateSettings { it.copy(themeId = n, themePrev = p) }; name = ReaderThemes.byId(n).name(isAr())
+            val (n, p) = ReaderThemes.toggle(s.themeId, s.themePrev); updateSettings { it.copy(themeId = n, themePrev = p) }; name = ReaderThemes.byId(n).localizedName(this) /* [track-c] */
         } else {
-            val (n, p) = ReaderThemes.toggle(s.pdfThemeId, s.pdfThemePrev); updateSettings { it.copy(pdfThemeId = n, pdfThemePrev = p) }; name = ReaderThemes.byId(n).name(isAr())
+            val (n, p) = ReaderThemes.toggle(s.pdfThemeId, s.pdfThemePrev); updateSettings { it.copy(pdfThemeId = n, pdfThemePrev = p) }; name = ReaderThemes.byId(n).localizedName(this) /* [track-c] */
         }
         Toast.makeText(this, getString(R.string.color_mode_toast, name), Toast.LENGTH_SHORT).show()
     }
