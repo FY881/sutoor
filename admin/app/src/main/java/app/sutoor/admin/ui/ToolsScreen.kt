@@ -52,6 +52,18 @@ private fun ToolsHub(onOpen: (String?) -> Unit) {
 @Composable
 fun ToolScreen(id: String) {
     when (id) {
+        "overrides" -> OverridesTool()
+        "crashes" -> CrashesTool()
+        "experiments" -> ExperimentsTool()
+        "packs" -> PacksTool()
+        "whatsnew" -> WhatsNewTool()
+        "translate" -> TranslateTool()
+        "i18n" -> CoverageTool()
+        "support" -> SupportTool()
+        "prices" -> PricesTool()
+        "alerts" -> AlertsTool()
+        "export" -> ExportTool()
+        "backup" -> BackupTool()
         else -> ScreenList { item { Panel(toolTitle(id), E3.Hourglass) { Text(t("قيد الإنشاء", "Coming up"), style = Glass.type.callout) } } }
     }
 }

@@ -16,7 +16,12 @@ import java.util.UUID
  */
 class DemoBackend(private val deviceId: String, private val publicKey: String) : Backend {
     override val demo = true
-    companion object { /** 0 in screenshot tests so loads settle in one frame. */ @Volatile var latencyMs = 180L }
+    companion object {
+        /** 0 in screenshot tests so loads settle in one frame. */
+        @Volatile var latencyMs = 180L
+        /** The 17 UI locales (same list as L10N_LOCALES in backend/src/extra.ts). */
+        val L10N = listOf("ar", "en", "fr", "es", "de", "pt-BR", "tr", "ru", "id", "ms", "hi", "zh-CN", "ja", "fa", "ur", "he", "ckb")
+    }
     private val docs = HashMap<String, LinkedHashMap<String, JSONObject>>()
     private val audit = ArrayList<JSONObject>()
     private val day = 86_400_000L
@@ -93,9 +98,57 @@ class DemoBackend(private val deviceId: String, private val publicKey: String) :
         coll("promos")["LAUNCH50"] = JSONObject().put("code", "LAUNCH50").put("plan", "monthly").put("days", 30).put("maxUses", 500).put("used", 37).put("expiresAt", t + 30 * day).put("active", true)
         coll("grants")["grant_demo_health"] = JSONObject().put("id", "grant_demo_health").put("agent", "health").put("scopes", JSONArray(listOf("draft:broadcast", "draft:flag", "read:dashboard")))
             .put("exp", t + 6 * day).put("issuedAt", t - day).put("deviceId", deviceId).put("revoked", false).put("note", "demo").put("createdAt", t - day)
+        seedExtra(t)
         createDraft("agent:health", "grant_demo_health", "flag", JSONObject().put("flag", "converters").put("value", false),
             "فشل فتح ملفات MOBI ارتفع إلى 63 اليوم مقابل متوسط 6 يوميًا. اقتراح: إيقاف المحوّلات مؤقتًا حتى ينزل إصلاح (EPUB وPDF لا يتأثران).")
     }
+
+    private fun seedExtra(t: Long) {
+        coll("config")["global"]!!.put("overrides", JSONArray().put(JSONObject().put("flag", "converters").put("value", false).put("minVc", 4).put("maxVc", 4).put("note", "MOBI crash on v4")))
+            .put("aiQuota", JSONObject().put("free", 3).put("plus", 60))
+        coll("experiments")["new_pager"] = JSONObject().put("id", "new_pager").put("name", "Smooth page turn").put("descriptionAr", "تقليب صفحات بانحناء أنعم").put("descriptionEn", "Smoother page-curl animation")
+            .put("variants", JSONArray().put(JSONObject().put("name", "a").put("pct", 50)).put(JSONObject().put("name", "b").put("pct", 50))).put("status", "running")
+            .put("autoStop", JSONObject().put("maxErrRate", 0.05).put("minSamples", 200)).put("stoppedReason", JSONObject.NULL).put("createdAt", t - 3 * day)
+        coll("experiments")["ai_button"] = JSONObject().put("id", "ai_button").put("name", "AI button placement").put("descriptionAr", "زر الذكاء في الشريط العلوي").put("descriptionEn", "AI button in the top bar")
+            .put("variants", JSONArray().put(JSONObject().put("name", "top").put("pct", 30)).put(JSONObject().put("name", "menu").put("pct", 70))).put("status", "stopped")
+            .put("autoStop", JSONObject().put("maxErrRate", 0.05).put("minSamples", 200)).put("stoppedReason", "variant top error rate 7.9% > 5.0%").put("createdAt", t - 9 * day)
+        coll("packs")["manifest"] = JSONObject().put("manifest", JSONObject().put("version", 3).put("packs", JSONArray()
+            .put(pack("dict.ar-wiktionary", "dict", "معجم عربي (ويكاموس)", "ar", 18_400_000, "CC-BY-SA-4.0"))
+            .put(pack("font.vazirmatn", "font", "Vazirmatn", "fa", 1_240_000, "OFL-1.1"))
+            .put(pack("font.frank-ruhl", "font", "Frank Ruhl Libre", "he", 610_000, "OFL-1.1"))
+            .put(pack("ocr.ara-fast", "ocr", "Tesseract Arabic (fast)", "ar", 1_900_000, "Apache-2.0"))))
+            .put("sig", "demo-signature").put("deviceId", deviceId).put("signedAt", t - 2 * day)
+        coll("i18n")["coverage"] = JSONObject().put("generatedAt", "2026-10-12").put("base", "ar").put("total", 457).put("locales", JSONArray().apply {
+            listOf("en" to 457, "fr" to 457, "es" to 457, "de" to 457, "pt-rBR" to 457, "tr" to 457, "ru" to 457, "id" to 457, "ms" to 451, "hi" to 449, "zh-rCN" to 457, "ja" to 457, "fa" to 457, "ur" to 440, "iw" to 457, "ckb" to 431).forEach { (l, n) ->
+                put(JSONObject().put("locale", l).put("translated", n).put("pct", Math.round(n * 1000.0 / 457) / 10.0).put("missing", JSONArray(if (n < 457) listOf("c_words_due", "d_ai_quota_left", "e_mode_focus").take(457 - n) else emptyList())))
+            }
+        })
+        coll("releases")["vc5"] = JSONObject().put("id", "vc5").put("vc", 5).put("name", "0.5").put("date", t - 20 * day).put("notesAr", "إصلاح فتح ملفات MOBI وتحسين البحث العربي.").put("notesEn", "MOBI fix and better Arabic search.").put("i18n", JSONObject())
+        coll("releases")["vc6"] = JSONObject().put("id", "vc6").put("vc", 6).put("name", "1.0").put("date", t - day).put("notesAr", "17 لغة، وضع الاستماع، ومزامنة WebDAV.").put("notesEn", "17 languages, listening mode and WebDAV sync.")
+            .put("i18n", JSONObject().put("fr", JSONObject().put("notes", "17 langues, mode écoute et synchro WebDAV.")).put("tr", JSONObject().put("notes", "17 dil, dinleme modu ve WebDAV eşitleme.")))
+        listOf(
+            Triple("bug", "ملف MOBI يتوقف عند الفتح على الإصدار 4", "mobi"), Triple("idea", "Please add a night timer for read aloud", "epub"),
+            Triple("format", "أريد دعم ملفات DjVu الكبيرة", "djvu"), Triple("question", "كيف أنقل مكتبتي لهاتف جديد؟", ""),
+        ).forEachIndexed { i, (cat, msg, fmt) ->
+            val id = "fb_demo00$i"
+            coll("feedback")[id] = JSONObject().put("id", id).put("ts", t - i * 5 * 3_600_000L).put("vc", 6 - (i % 3)).put("sdk", 33 + i % 3).put("model", listOf("Pixel 8", "SM-A515F", "Redmi Note 12", "TECNO KI7")[i])
+                .put("format", fmt).put("lang", if (i == 1) "en" else "ar").put("category", cat).put("message", msg).put("status", if (i == 3) "answered" else "new")
+        }
+        coll("alerts")["a1"] = JSONObject().put("id", "a1").put("ts", t - 40 * 60_000L).put("kind", "error_spike").put("key", "fail_mobi").put("today", 63).put("avg7", 6.1)
+    }
+
+    private fun pack(id: String, kind: String, name: String, lang: String, size: Long, license: String) = JSONObject().put("id", id).put("kind", kind).put("name", name).put("lang", lang)
+        .put("url", "https://packs.sutoor.app/$id.zip").put("sha256", DeviceKey.sha256Hex(id)).put("size", size).put("license", license).put("source", "").put("minVc", 0)
+
+    private fun crashRows(days: Int): JSONArray {
+        val k = if (days <= 1) 1 else if (days <= 7) 5 else 18
+        val rows = listOf(listOf("mobi", 4, 33, "Pixel 8", "open_fail", 31), listOf("mobi", 4, 34, "SM-A515F", "open_fail", 22), listOf("mobi", 4, 31, "Redmi Note 12", "crash", 10),
+            listOf("djvu", 6, 34, "TECNO KI7", "oom", 4), listOf("docx", 5, 33, "SM-A515F", "open_fail", 3), listOf("chm", 6, 30, "Nokia G21", "crash", 2), listOf("epub", 6, 35, "Pixel 9", "anr", 1))
+        return JSONArray(rows.map { r -> JSONObject().put("format", r[0]).put("vc", r[1]).put("sdk", r[2]).put("model", r[3]).put("kind", r[4]).put("n", (r[5] as Int) * k) })
+    }
+
+    private fun group(rows: JSONArray, key: String) = JSONArray((0 until rows.length()).map { rows.getJSONObject(it) }.groupBy { it.get(key).toString() }
+        .map { (k, v) -> JSONObject().put("key", k).put("n", v.sumOf { it.getInt("n") }) }.sortedByDescending { it.getInt("n") })
 
     private fun defaultConfig() = JSONObject()
         .put("maintenance", JSONObject().put("on", false).put("messageAr", "").put("messageEn", "").put("until", JSONObject.NULL))
@@ -122,6 +175,7 @@ class DemoBackend(private val deviceId: String, private val publicKey: String) :
             .put("byVersion", JSONArray().put(JSONObject().put("vc", 6).put("n", 812)).put(JSONObject().put("vc", 5).put("n", 301)).put(JSONObject().put("vc", 4).put("n", 88)).put(JSONObject().put("vc", 3).put("n", 39)))
             .put("opens", JSONObject().put("epub", 2210).put("pdf", 1830).put("mobi", 402).put("fb2", 121).put("docx", 96).put("txt", 77).put("cbz", 40))
             .put("failures", failures).put("ai", JSONObject().put("summarize", 310).put("explain", 522).put("translate", 140))
+            .put("crashesToday", 38).put("newFeedback", list("feedback").count { it.optString("status") == "new" })
             .put("syncErrors", 3).put("requestsToday", 18_400).put("plusCount", plus).put("users", coll("users").size).put("alerts", alerts)
             .put("pendingDrafts", list("drafts").count { it.optString("status") == "pending" })
             .put("maintenance", get("config", "global")!!.getJSONObject("maintenance").optBoolean("on"))
@@ -147,7 +201,7 @@ class DemoBackend(private val deviceId: String, private val publicKey: String) :
         if (p == "/admin/config" && method == "PUT") {
             val next = get("config", "global")!!
             val c = b.getJSONObject("config")
-            for (k in listOf("maintenance", "flags", "overrides", "minSupportedVc", "latestVc", "configTtlSec")) if (c.has(k)) next.put(k, c.get(k))
+            for (k in listOf("maintenance", "flags", "overrides", "minSupportedVc", "latestVc", "configTtlSec", "aiQuota")) if (c.has(k)) next.put(k, c.get(k))
             return ok().put("config", next).put("seq", mutate(actor, "config.update", "config", "global", next, r))
         }
         if (p == "/admin/plus" && method == "PUT") {
@@ -264,6 +318,13 @@ class DemoBackend(private val deviceId: String, private val publicKey: String) :
                     "version-rule" -> { val id = pl.optString("id").ifEmpty { "r_" + d.getString("id").drop(2) }; JSONObject().put("seq", mutate(by, "version.upsert", "versions", id, JSONObject(pl.toString()).put("id", id).put("enabled", true), r)) }
                     "flag" -> { val c = get("config", "global")!!; c.getJSONObject("flags").put(pl.getString("flag"), pl.getBoolean("value")); JSONObject().put("seq", mutate(by, "config.update", "config", "global", c, r)) }
                     "promo" -> { val code = pl.optString("code").uppercase(); JSONObject().put("seq", mutate(by, "promo.upsert", "promos", code, JSONObject(pl.toString()).put("code", code).put("used", 0).put("active", true), r)) }
+                    "translation" -> {
+                        val c = if (pl.optString("coll") == "releases") "releases" else "broadcasts"
+                        val doc = get(c, pl.optString("id")) ?: throw BackendException(400, "bad_draft_payload", "Target gone")
+                        val merged = doc.optJSONObject("i18n") ?: JSONObject()
+                        pl.optJSONObject("i18n")?.let { src -> src.keys().forEach { k -> merged.put(k, src.get(k)) } }
+                        JSONObject().put("seq", mutate(by, if (c == "releases") "release.translate" else "broadcast.translate", c, doc.getString("id"), doc.put("i18n", merged), r))
+                    }
                     else -> JSONObject().put("note", "approved text; the owner sends it himself")
                 }
             }
@@ -285,6 +346,79 @@ class DemoBackend(private val deviceId: String, private val publicKey: String) :
                 "support" -> if ("draft:support-reply" in scopes) out.put(createDraft("agent:support", g.getString("id"), "support-reply", JSONObject().put("question", b.optString("question")).put("replyAr", "أهلًا بك، شكرًا لتواصلك مع سطور. حدّث التطبيق لآخر إصدار، وإن استمرت المشكلة أرسل لنا نوع الملف وإصدار أندرويد.").put("replyEn", "Hi, thanks for contacting Sutoor. Please update to the latest version; if it persists send us the file type and Android version."), "ردّ مقترح؛ أنت تعدّله وترسله بنفسك."))
             }
             return ok().put("agent", agent).put("drafts", out)
+        }
+        // ---------------------------------------------------------------- 1.0 tools (#180-#186, #195, #197, #200)
+        if (p == "/admin/alerts") return ok().put("alerts", JSONArray(list("alerts").filter { it.optLong("ts") > (q.substringAfter("since=", "0").substringBefore('&').toLongOrNull() ?: 0) }))
+            .put("live", dashboard().getJSONArray("alerts")).put("pendingDrafts", list("drafts").count { it.optString("status") == "pending" }).put("newFeedback", list("feedback").count { it.optString("status") == "new" })
+        if (p == "/admin/crashes") {
+            val days = q.substringAfter("days=", "7").substringBefore('&').toIntOrNull() ?: 7
+            val rows = crashRows(days)
+            return ok().put("days", days).put("rows", rows).put("byFormat", group(rows, "format")).put("byVersion", group(rows, "vc")).put("bySdk", group(rows, "sdk")).put("byModel", group(rows, "model"))
+        }
+        if (p == "/admin/experiments") return ok().put("experiments", JSONArray(list("experiments").map { e ->
+            val st = JSONObject()
+            e.getJSONArray("variants").let { v -> (0 until v.length()).forEach { i -> val name = v.getJSONObject(i).getString("name"); val okN = 900 + i * 130; val errN = if (e.optString("status") == "stopped" && i == 0) 77 else 12 + i * 5; st.put(name, JSONObject().put("ok", okN).put("err", errN).put("rate", errN.toDouble() / (okN + errN))) } }
+            e.put("stats", st)
+        }))
+        m = Regex("^/admin/experiments/([a-z0-9_]{2,32})$").find(p)
+        if (m != null) {
+            val id = m.groupValues[1]
+            if (method == "DELETE") return ok().put("seq", mutate(actor, "experiment.delete", "experiments", id, null, r))
+            val e = b.getJSONObject("experiment").put("id", id)
+            val v = e.optJSONArray("variants") ?: JSONArray()
+            val total = (0 until v.length()).sumOf { v.getJSONObject(it).optInt("pct") }
+            if (v.length() < 2 || total > 100) throw BackendException(400, "bad_experiment", "2–6 variants with unique names, total ≤ 100%.")
+            if (!e.has("createdAt")) e.put("createdAt", get("experiments", id)?.optLong("createdAt") ?: now())
+            return ok().put("experiment", e).put("seq", mutate(actor, "experiment.upsert", "experiments", id, e, r))
+        }
+        if (p == "/admin/packs" && method == "GET") return ok().put("doc", get("packs", "manifest") ?: JSONObject.NULL)
+        if (p == "/admin/packs" && method == "PUT") {
+            val mf = b.getJSONObject("manifest")
+            val prev = get("packs", "manifest")?.getJSONObject("manifest")?.optInt("version") ?: 0
+            if (mf.optInt("version") <= prev) throw BackendException(409, "version_not_increasing", "Manifest version must grow")
+            if (b.optString("sig").length < 40) throw BackendException(401, "bad_manifest_signature", "Manifest must be signed by this device")
+            val doc = JSONObject().put("manifest", mf).put("sig", b.getString("sig")).put("deviceId", deviceId).put("signedAt", now())
+            return ok().put("doc", doc).put("seq", mutate(actor, "packs.publish", "packs", "manifest", doc, r))
+        }
+        if (p == "/admin/i18n-coverage" && method == "GET") return ok().put("report", get("i18n", "coverage") ?: JSONObject.NULL)
+        if (p == "/admin/i18n-coverage" && method == "PUT") return ok().put("seq", mutate(actor, "i18n.coverage", "i18n", "coverage", b.getJSONObject("report"), r))
+        if (p == "/admin/releases") return ok().put("releases", JSONArray(list("releases").sortedByDescending { it.optInt("vc") }))
+        m = Regex("^/admin/releases/(\\d{1,7})$").find(p)
+        if (m != null) {
+            val id = "vc" + m.groupValues[1]
+            if (method == "DELETE") return ok().put("seq", mutate(actor, "release.delete", "releases", id, null, r))
+            val x = b.getJSONObject("release")
+            val rel = JSONObject().put("id", id).put("vc", m.groupValues[1].toInt()).put("name", x.optString("name")).put("date", x.opt("date") ?: JSONObject.NULL)
+                .put("notesAr", x.optString("notesAr")).put("notesEn", x.optString("notesEn")).put("i18n", x.optJSONObject("i18n") ?: get("releases", id)?.optJSONObject("i18n") ?: JSONObject())
+            return ok().put("release", rel).put("seq", mutate(actor, "release.upsert", "releases", id, rel, r))
+        }
+        if (p == "/admin/feedback") return ok().put("feedback", JSONArray(list("feedback").sortedByDescending { it.optLong("ts") }))
+        m = Regex("^/admin/feedback/(fb_[\\w-]{6,40})$").find(p)
+        if (m != null) {
+            val f = get("feedback", m.groupValues[1]) ?: throw BackendException(404, "not_found", "Not found")
+            val st = b.optString("status", "read")
+            return ok().put("seq", mutate(actor, "feedback.$st", "feedback", m.groupValues[1], f.put("status", st), r))
+        }
+        if (p == "/admin/backup") {
+            val docsArr = JSONArray()
+            docs.keys.sorted().filter { it != "sessions" && it != "security" && it != "grant_tokens" }.forEach { c -> coll(c).keys.sorted().forEach { id -> docsArr.put(JSONObject().put("coll", c).put("id", id).put("updated", now()).put("v", get(c, id))) } }
+            val snap = JSONObject().put("kind", "sutoor-backup").put("version", 1).put("ts", now()).put("docs", docsArr).put("audit", JSONArray(audit.map { auditOut(it) })).put("metrics", JSONArray()).put("chain", verifyChain())
+            return ok().put("snapshot", snap).put("sha256", DeviceKey.sha256Hex(Canonical.of(snap)))
+        }
+        if (p == "/admin/agents/l10n/run") {
+            val g = list("grants").firstOrNull { it.optString("agent") == "l10n" && !it.optBoolean("revoked") && it.optLong("exp") > now() }
+                ?: throw BackendException(403, "no_active_grant", "Grant the localisation agent first (draft:translation).")
+            val tg = b.optJSONObject("target") ?: JSONObject()
+            val c = if (tg.optString("coll") == "releases") "releases" else "broadcasts"
+            val doc = get(c, tg.optString("id")) ?: throw BackendException(404, "target_not_found", "Target not found")
+            val src = if (c == "broadcasts") JSONObject().put("title", doc.optString("titleEn").ifEmpty { doc.optString("titleAr") }).put("body", doc.optString("bodyEn").ifEmpty { doc.optString("bodyAr") })
+                else JSONObject().put("notes", doc.optString("notesEn").ifEmpty { doc.optString("notesAr") })
+            val have = doc.optJSONObject("i18n") ?: JSONObject()
+            val targets = L10N.filter { it != "ar" && it != "en" && !have.has(it) }
+            val i18n = JSONObject(); targets.forEach { i18n.put(it, JSONObject(src.toString()).put("review", true)) }
+            val d = createDraft("agent:l10n", g.getString("id"), "translation", JSONObject().put("coll", c).put("id", doc.getString("id")).put("i18n", i18n).put("machine", false).put("missing", JSONArray(targets)),
+                "لا يوجد مزوّد ذكاء اصطناعي في الوضع التجريبي: ${targets.size} لغة معبأة بالإنجليزية ومعلَّمة للمراجعة.")
+            return ok().put("agent", "l10n").put("drafts", JSONArray().put(d))
         }
         throw BackendException(404, "not_found", "Not found: $p")
     }

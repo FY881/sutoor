@@ -39,8 +39,10 @@ private data class AgentInfo(val id: String, val emoji: E3, val ar: String, val 
 private val AGENTS = listOf(
     AgentInfo("health", E3.Eye, "وكيل الصحة", "Health agent", "يقرأ لوحة الصحة، يشرح الارتفاعات ويقترح إيقاف ميزة أو رسالة اعتذار.", "Reads the health board, explains spikes, proposes a kill switch or a notice.", listOf("read:dashboard", "read:flags", "draft:flag", "draft:broadcast")),
     AgentInfo("release", E3.Rocket, "وكيل الإصدارات", "Release agent", "يصيغ قواعد الإصدارات وسجل التغييرات.", "Drafts version rules and changelogs.", listOf("read:dashboard", "read:versions", "draft:version-rule")),
-    AgentInfo("support", E3.SpeechBalloon, "وكيل الدعم", "Support agent", "يصيغ ردودًا على المستخدمين؛ أنت ترسلها بنفسك.", "Drafts replies to users; you send them yourself.", listOf("read:users", "draft:support-reply")),
+    AgentInfo("support", E3.SpeechBalloon, "وكيل الدعم", "Support agent", "يصيغ ردودًا على المستخدمين؛ أنت ترسلها بنفسك.", "Drafts replies to users; you send them yourself.", listOf("read:users", "read:feedback", "read:crashes", "draft:support-reply")),
     AgentInfo("growth", E3.ChartIncreasing, "وكيل النمو", "Growth agent", "يقترح رسائل وأكواد ترويج بدون إزعاج.", "Proposes gentle messages and promo codes.", listOf("read:dashboard", "read:broadcasts", "draft:broadcast", "draft:promo")),
+    // #185: translates broadcasts / changelogs to the 17 UI languages as a DRAFT; run it from Tools ▸ Localisation agent.
+    AgentInfo("l10n", E3.Globe, "وكيل التعريب", "Localisation agent", "يترجم الرسائل وسجل التغييرات إلى 17 لغة كمسودة تراجعها أنت.", "Translates messages and changelogs to 17 languages as a draft you review.", listOf("read:broadcasts", "draft:translation")),
 )
 
 /**
@@ -69,7 +71,7 @@ fun AgentsScreen() {
                         app.sutoor.admin.ui.glass.GlassListRow(
                             title = d.optString("kind") + " · " + d.optString("agent").removePrefix("agent:"),
                             subtitle = d.optString("rationale").take(110),
-                            emoji = when (d.optString("kind")) { "broadcast" -> E3.Bell; "version-rule" -> E3.Rocket; "flag" -> E3.HighVoltage; "promo" -> E3.Gift; else -> E3.SpeechBalloon },
+                            emoji = when (d.optString("kind")) { "broadcast" -> E3.Bell; "version-rule" -> E3.Rocket; "flag" -> E3.HighVoltage; "promo" -> E3.Gift; "translation" -> E3.Globe; else -> E3.SpeechBalloon },
                             onClick = { openDraft = d },
                             trailing = { Pill(d.optString("status"), statusColor(d.optString("status"))) },
                         )
@@ -91,7 +93,7 @@ fun AgentsScreen() {
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                                 SmallButton(t("منح صلاحية", "Grant"), prominent = active.isEmpty()) { granting = a }
-                                if (active.isNotEmpty()) {
+                                if (active.isNotEmpty() && a.id != "l10n") {
                                     SmallButton(t("تشغيل", "Run")) {
                                         s.change(tRun, runSum, needsReason = false) { _, at ->
                                             val r = s.backend.call("POST", "/admin/agents/${a.id}/run", JSONObject(), "run", at)

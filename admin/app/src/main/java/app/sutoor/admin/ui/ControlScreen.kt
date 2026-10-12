@@ -29,7 +29,7 @@ import app.sutoor.admin.ui.glass.GlassSlider
 import app.sutoor.admin.ui.glass.GlassToggle
 import org.json.JSONObject
 
-private val FLAG_NAMES = listOf(
+internal val FLAG_NAMES = listOf(
     "ai" to ("حزمة الذكاء الاصطناعي" to "AI pack"),
     "sync" to ("المزامنة السحابية" to "Cloud sync"),
     "ocr" to ("التعرّف الضوئي OCR" to "OCR"),
