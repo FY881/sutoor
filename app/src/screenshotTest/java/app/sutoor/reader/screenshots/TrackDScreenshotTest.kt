@@ -70,10 +70,10 @@ class TrackDScreenshotTest {
 
     private val today = LocalDate.of(2026, 10, 12).toEpochDay()
 
-    private fun statsModel(plus: Boolean, empty: Boolean = false): StatsModel {
+    private fun statsModel(plus: Boolean, empty: Boolean = false, arabic: Boolean = true): StatsModel {
         val mins = listOf(22, 35, 0, 18, 41, 15, 27, 33, 12, 0, 25, 30, 19, 44)
         val sessions = if (empty) emptyList() else (0 until 120).mapNotNull { i ->
-            val m = mins[i % mins.size] * (if (i % 9 == 0) 0 else 1)
+            val m = mins[i % mins.size] * (if (i % 9 == 5) 0 else 1)
             if (m == 0) null else Session(i.toLong(), (i % 3 + 1).toLong(), today * 86_400_000L - i * 86_400_000L, 0, m * 60, m / 2, m * 160, "ar", today - i)
         }
         val totals = SessionMath.totals(sessions)
@@ -85,7 +85,7 @@ class TrackDScreenshotTest {
             Plan("book-1", "book_by_date", "مقدمة ابن خلدون", 100, 1, today - 10, today + 20),
         )
         val titles = mapOf(1L to "مقدمة ابن خلدون", 2L to "الأيام", 3L to "أولاد حارتنا")
-        return StatsModels.build(snap, plus, { titles[it] ?: "—" }, true, plans) { p -> if (p.type == "yearly_books") 15 else 42 }
+        return StatsModels.build(snap, plus, { titles[it] ?: "—" }, arabic, plans) { p -> if (p.type == "yearly_books") 15 else 42 }
     }
 
     @Test @Config(qualifiers = "ar-w411dp-h1800dp-xhdpi")
@@ -160,7 +160,7 @@ class TrackDScreenshotTest {
 
     @Test @Config(qualifiers = "en-w411dp-h891dp-xxhdpi")
     fun english() {
-        shot("d_en_stats_plus_teal") { Page("teal") { StatsContent(statsModel(true), object : StatsActions {}) } }
+        shot("d_en_stats_plus_teal") { Page("teal") { StatsContent(statsModel(true, arabic = false), object : StatsActions {}) } }
         shot("d_en_ai_selection_teal") { Sheet("teal") { AiSheetContent(AiSheetModel("It was the best of times, it was the worst of times, it was the age of wisdom.", null, 1, 3, false), { _, _ -> }) } }
         shot("d_en_listen_hub_light") { Page("light") { ListenContent(listen(false).copy(bookVoice = null, bookRate = null), object : ListenActions {}, inBook = false) } }
     }

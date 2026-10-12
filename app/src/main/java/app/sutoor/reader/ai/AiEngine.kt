@@ -28,6 +28,7 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
     val client = AiClient(context)
     private val prefs = TrackD.prefs(context)
     private fun sys() = Prompts.system(arabicUi, prefs.aiDialect)
+    private fun pg(n: Int) = if (arabicUi) "[ص $n]" else "[p.$n]"
 
     private fun fallbackable(r: AiResult): Boolean = r is AiResult.Failed ||
         (r is AiResult.Refused && r.reason in setOf(AiResult.Reason.OFFLINE, AiResult.Reason.QUOTA, AiResult.Reason.NO_PROVIDER, AiResult.Reason.PROXY_NOT_DEPLOYED))
@@ -75,7 +76,7 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
     private fun offlineSummary(sentences: List<Sentence>, why: AiResult.Reason?): AiOutcome {
         val top = TextRankSummarizer.summarize(sentences, 6)
         if (top.isEmpty()) return AiOutcome("", refused = why ?: AiResult.Reason.OFFLINE)
-        return AiOutcome(top.joinToString("\n") { "• ${it.text} [p.${it.position}]" }, top.map { it.position }.distinct(), offline = true, refused = null)
+        return AiOutcome(top.joinToString("\n") { "• ${it.text} ${pg(it.position)}" }, top.map { it.position }.distinct(), offline = true, refused = null)
     }
 
     /** #101 ask the book: BM25 on the device, only the top excerpts are sent. Spoiler-free by default. */
@@ -94,7 +95,7 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
 
     private fun passages(hits: List<Chunk>, why: AiResult.Reason?): AiOutcome =
         if (hits.isEmpty()) AiOutcome("", refused = why ?: AiResult.Reason.OFFLINE)
-        else AiOutcome(hits.take(3).joinToString("\n\n") { "«${it.text.take(320)}…» [p.${it.position}]" }, hits.map { it.position }, offline = true)
+        else AiOutcome(hits.take(3).joinToString("\n\n") { "«${it.text.take(320)}…» ${pg(it.position)}" }, hits.map { it.position }, offline = true)
 
     /** #102 "who is this?" from the pages already read only. Offline: mentions in context. */
     suspend fun who(term: String, readUpTo: Double): AiOutcome {
@@ -113,7 +114,7 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
 
     private fun mentionsOutcome(m: List<Pair<String, Int>>, why: AiResult.Reason?) =
         if (m.isEmpty()) AiOutcome("", refused = why ?: AiResult.Reason.OFFLINE, error = if (why == null) "nohits" else null)
-        else AiOutcome(m.joinToString("\n\n") { "${it.first} [p.${it.second}]" }, m.map { it.second }, offline = true)
+        else AiOutcome(m.joinToString("\n\n") { "${it.first} ${pg(it.second)}" }, m.map { it.second }, offline = true)
 
     /** #103 quiz / flashcards from the user's quotes. Offline: cloze cards. */
     suspend fun quiz(quotes: List<String>): AiOutcome {

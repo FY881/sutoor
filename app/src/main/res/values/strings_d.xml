@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- [track-d] TTS, AI, stats, Plus. Generated from work/d_tmp/strings_d.tsv -->
+<!-- [track-d] TTS, AI, stats, Plus. Generated from tools/track-d/strings_d.tsv by gen_strings.py -->
 <resources>
     <string name="d_hub_title">الاستماع والذكاء والإحصاءات</string>
     <string name="d_tab_stats">الإحصاءات</string>
@@ -199,4 +199,5 @@
     <string name="d_privacy_note">كل الإحصاءات على جهازك فقط ولا تُرسل لأي جهة.</string>
     <string name="d_delete_stats">حذف كل الإحصاءات</string>
     <string name="d_streak_badge">🎉 %d يومًا متتالية!</string>
+    <string name="d_page_n">ص %d</string>
 </resources>

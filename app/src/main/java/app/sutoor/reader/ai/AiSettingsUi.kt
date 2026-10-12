@@ -94,7 +94,7 @@ fun AiSettingsContent(m: AiSettingsModel, a: AiSettingsActions) {
         SectionTitle(stringResource(R.string.d_ai_previously))
         Text(stringResource(R.string.d_ai_previously_days, m.previouslyDays), style = Glass.type.footnote, color = c.textSecondary)
         Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(2, 3, 7, 14).forEach { d -> GlassChip(selected = m.previouslyDays == d, onClick = { a.setPreviouslyDays(d) }, label = "$d") }
+            listOf(2, 3, 7, 14).forEach { d -> GlassChip(selected = m.previouslyDays == d, onClick = { a.setPreviouslyDays(d) }, label = String.format(androidx.compose.ui.platform.LocalConfiguration.current.locales[0], "%d", d)) }
         }
         Text(stringResource(R.string.d_ai_sent_note), style = Glass.type.caption, color = c.textTertiary, modifier = Modifier.padding(top = 16.dp, bottom = 28.dp))
     }

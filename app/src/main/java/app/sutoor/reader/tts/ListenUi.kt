@@ -94,12 +94,15 @@ fun ListenContent(m: ListenModel, a: ListenActions, inBook: Boolean, modifier: M
         val selected = if (inBook) (m.bookVoice?.ifBlank { null } ?: m.defaultVoice) else m.defaultVoice
         GlassCard(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 4.dp)) {
             VoiceRow(stringResource(R.string.d_voice_default), null, selected.isBlank(), onClick = { a.setVoice("", inBook) }, onTest = null)
-            m.voices.take(12).forEach { v ->
+            val ui = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
+            m.voices.take(12).forEachIndexed { i, v ->
+                val title = java.util.Locale.forLanguageTag(v.locale).getDisplayName(ui).ifBlank { v.locale } + " · " + (i + 1)
                 val sub = buildString {
-                    append(v.locale); append(" · "); append(qualityLabel(v.quality))
+                    append(qualityLabel(v.quality))
                     if (v.networkRequired) { append(" · "); append(stringResource(R.string.d_voice_network)) }
+                    append(" · "); append(v.name)
                 }
-                VoiceRow(v.name, sub, v.name == selected, onClick = { a.setVoice(v.name, inBook) }, onTest = { a.testVoice(v.name) })
+                VoiceRow(title, sub, v.name == selected, onClick = { a.setVoice(v.name, inBook) }, onTest = { a.testVoice(v.name) })
             }
         }
         if (m.voices.none { VoiceRanker.qualityLabelKey(it.quality) >= 2 && !it.networkRequired }) {

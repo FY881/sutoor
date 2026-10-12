@@ -146,7 +146,7 @@ private fun OutcomeView(o: AiOutcome, task: AiTask?, selection: String?, onPage:
                 if (o.pages.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                        o.pages.sorted().take(12).forEach { p -> GlassChip(label = "p.$p", selected = false, onClick = { onPage(p) }) }
+                        o.pages.sorted().take(12).forEach { p -> GlassChip(label = stringResource(R.string.d_page_n, p), selected = false, onClick = { onPage(p) }) }
                     }
                 }
                 Spacer(Modifier.height(8.dp))

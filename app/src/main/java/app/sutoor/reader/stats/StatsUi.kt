@@ -154,12 +154,19 @@ fun StatsContent(m: StatsModel, a: StatsActions, modifier: Modifier = Modifier) 
     }
 }
 
+/** Number in the UI locale's digits (Arabic-Indic for Arabic), matching the %d strings. */
+@Composable
+fun Int.loc(): String = String.format(LocalConfiguration.current.locales[0], "%d", this)
+
+@Composable
+fun dateLabel(day: Long): String = LocalDate.ofEpochDay(day).format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).withLocale(LocalConfiguration.current.locales[0]))
+
 @Composable
 fun dayLabel(day: Long, today: Long): String {
     if (day == today) return stringResource(R.string.d_today)
     val loc = LocalConfiguration.current.locales[0]
     val d = LocalDate.ofEpochDay(day)
-    return d.dayOfWeek.getDisplayName(JTextStyle.SHORT, loc) + " " + d.dayOfMonth
+    return d.dayOfWeek.getDisplayName(JTextStyle.SHORT, loc) + " " + d.dayOfMonth.loc()
 }
 
 @Composable
@@ -173,7 +180,7 @@ fun GoalRing(progress: Float, modifier: Modifier = Modifier) {
             drawArc(c.text.copy(alpha = 0.10f), 0f, 360f, false, o, s, style = Stroke(w))
             drawArc(Brush.sweepGradient(listOf(c.accent, c.accent.copy(alpha = 0.7f), c.accent)), -90f, 360f * progress.coerceIn(0f, 1f), false, o, s, style = Stroke(w, cap = StrokeCap.Round))
         }
-        Text("${(progress * 100).toInt()}%", style = Glass.type.headline, color = c.text)
+        Text(String.format(LocalConfiguration.current.locales[0], "%d%%", (progress * 100).toInt()), style = Glass.type.headline, color = c.text)
     }
 }
 
@@ -185,7 +192,7 @@ private fun WeekBars(week: List<Pair<Long, Int>>, today: Long) {
     Row(Modifier.fillMaxWidth().height(130.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
         week.forEach { (d, mins) ->
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(if (mins > 0) "$mins" else "", style = Glass.type.caption, color = c.textSecondary)
+                Text(if (mins > 0) mins.loc() else "", style = Glass.type.caption, color = c.textSecondary)
                 Box(Modifier.padding(vertical = 4.dp).width(18.dp).height((86f * mins / max).coerceAtLeast(3f).dp).clip(RoundedCornerShape(6.dp))
                     .background(if (d == today) c.accent else c.accent.copy(alpha = 0.45f)))
                 Text(LocalDate.ofEpochDay(d).dayOfWeek.getDisplayName(JTextStyle.NARROW, loc), style = Glass.type.caption, color = if (d == today) c.accent else c.textSecondary, textAlign = TextAlign.Center)
@@ -222,7 +229,7 @@ fun YearCard(y: YearSummary, hijri: Boolean, locked: Boolean, onShare: () -> Uni
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.d_year_card), style = Glass.type.footnote, color = c.textSecondary)
-                Text(if (hijri) "${y.year} هـ" else "${y.year}", style = Glass.type.title2, color = c.text)
+                Text(if (hijri) "${y.year.loc()} هـ" else y.year.loc(), style = Glass.type.title2, color = c.text)
                 Text(stringResource(if (hijri) R.string.d_year_hijri else R.string.d_year_greg), style = Glass.type.caption, color = c.textSecondary)
             }
             GlassTextAction(stringResource(R.string.d_share), onShare)
@@ -236,7 +243,7 @@ fun YearCard(y: YearSummary, hijri: Boolean, locked: Boolean, onShare: () -> Uni
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 row.forEach { (v, l) ->
                     Column(Modifier.weight(1f)) {
-                        Text(if (locked) "—" else "$v", style = Glass.type.title3, color = c.accent)
+                        Text(if (locked) "—" else v.loc(), style = Glass.type.title3, color = c.accent)
                         Text(stringResource(l), style = Glass.type.caption, color = c.textSecondary)
                     }
                 }
@@ -253,7 +260,7 @@ private fun PlanCard(p: Plan, st: PlanStatus, a: StatsActions) {
         val title = when (p.type) {
             "yearly_books" -> stringResource(R.string.d_plan_yearly, p.target, p.title)
             "ramadan" -> stringResource(R.string.d_plan_ramadan, p.title)
-            else -> stringResource(R.string.d_plan_book_by, p.title, LocalDate.ofEpochDay(p.endDay).toString())
+            else -> stringResource(R.string.d_plan_book_by, p.title, dateLabel(p.endDay))
         }
         Text(title, style = Glass.type.headline, color = c.text)
         Spacer(Modifier.height(6.dp))
@@ -277,10 +284,10 @@ fun BookStatsCard(s: BookStats, modifier: Modifier = Modifier) {
         if (s.sessions == 0) { Text(stringResource(R.string.d_book_none), style = Glass.type.footnote, color = c.textSecondary); return@GlassCard }
         val rows = listOfNotNull(
             stringResource(R.string.d_book_total) to stringResource(R.string.d_minutes_n, s.seconds / 60),
-            stringResource(R.string.d_book_sessions) to "${s.sessions}",
+            stringResource(R.string.d_book_sessions) to s.sessions.loc(),
             s.wpm?.let { stringResource(R.string.d_book_speed) to stringResource(R.string.d_wpm, it) },
             s.etaDays?.let { stringResource(R.string.d_book_eta) to stringResource(R.string.d_book_eta_days, it) },
-            s.firstDay?.let { stringResource(R.string.d_book_first) to LocalDate.ofEpochDay(it).toString() },
+            s.firstDay?.let { stringResource(R.string.d_book_first) to dateLabel(it) },
         )
         rows.forEach { (k, v) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
