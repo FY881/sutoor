@@ -1,7 +1,7 @@
 # Track C — Arabic & languages (features #56–81) — report (round 2, 2026-10-12)
 
 Branch `track-c`, worktree `work/tracks/c`. All code in `app/src/main/java/app/sutoor/reader/i18n/`.
-Last green CI run: **RUN_ID** (commit SHA_ID) — build + unit tests + Roborazzi screenshots.
+Last green CI run: **38253929700** (commit 28e2541; earlier greens 38252946287, 38251426772, 38247214860) — build + unit tests + Roborazzi screenshots.
 
 ## Foundation (asked in the brief)
 | Item | Status | Where |
