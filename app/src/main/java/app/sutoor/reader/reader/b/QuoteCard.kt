@@ -76,7 +76,7 @@ object QuoteCard {
         cv.save(); cv.translate(m, sy + size * 0.025f); sl.draw(cv); cv.restore()
         // brand
         val brand = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = t.fg; alpha = 120; textSize = size * 0.024f; typeface = face(c, "fonts/Cairo.ttf"); textAlign = Paint.Align.CENTER }
-        cv.drawText("سطور · Sutoor", size / 2f, size - m * 0.35f, brand)
+        cv.drawText("سطور · Sutoor", size / 2f, size - m * (if (t.frame) 0.8f else 0.35f), brand)
         return bmp
     }
 }

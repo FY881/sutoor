@@ -4,8 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -57,7 +55,14 @@ class TrackBScreenshotTest {
     }
     private fun sheetShot(name: String, h: BHost, page: BPage, theme: String) { h.readerB.b.sheetPage.value = page; shot(name) { SutoorTheme(appTheme = theme) { Sheet(h, page) } } }
     private fun shot(name: String, content: @Composable () -> Unit) { set(name, content); compose.onRoot().captureRoboImage("build/outputs/roborazzi/b_$name.png") }
-    private fun screen(name: String, content: @Composable () -> Unit) { set(name, content); captureScreenRoboImage("build/outputs/roborazzi/b_$name.png") }
+    /** Dialog windows: drive the clock by hand (no waitForIdle, which can time out with dialog windows) and capture every window. */
+    private fun screen(name: String, content: @Composable () -> Unit) {
+        compose.mainClock.autoAdvance = false
+        current = name to content
+        if (!started) { started = true; compose.setContent { current?.let { (n, c) -> key(n) { c() } } } }
+        repeat(8) { compose.mainClock.advanceTimeBy(100); org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle() }
+        captureScreenRoboImage("build/outputs/roborazzi/b_$name.png")
+    }
 
     private fun host(fixed: Boolean = false, controls: Boolean = false, rs: ReaderSettings = ReaderSettings(), bs: ReaderBSettings = ReaderBSettings(), plus: Boolean = true): Pair<BHost, FakeReaderB> {
         val rb = FakeReaderB(bs, plus)
@@ -66,7 +71,7 @@ class TrackBScreenshotTest {
 
     @Composable private fun Sheet(h: BHost, page: BPage) {
         GlassBackdrop {
-            Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 24.dp).glass(tint = Glass.colors.tintStrong).verticalScroll(rememberScrollState())) {
+            Column(Modifier.fillMaxSize().statusBarsPadding().padding(top = 24.dp).glass(tint = Glass.colors.tintStrong)) {
                 ToolsSheet(h.readerB, h, inline = true)
             }
         }
@@ -118,23 +123,18 @@ class TrackBScreenshotTest {
         shot("reader_bars_pdf_engine") { SutoorTheme(appTheme = "teal") { FakePage(h3.base) { ReaderOverlay(h3) } } }
     }
 
-    @Test fun dialogs() {
-        val (h, rb) = host()
-        rb.b.footnote.value = "١٢- انظر: ابن خلدون، المقدمة، الفصل الأول من الكتاب الأول، في العمران البشري على الجملة.\n\nوهذه حاشية ثانية للتجربة."
-        screen("footnote") { SutoorTheme(appTheme = "teal") { FakePage(h.base) { ReaderOverlay(h) } } }
-        rb.b.footnote.value = null; rb.b.exportOpen.value = true
-        screen("export") { SutoorTheme(appTheme = "teal") { FakePage(h.base) { ReaderOverlay(h) } } }
-        rb.b.exportOpen.value = false; rb.b.password.value = PasswordRequest("كتاب محمي.pdf", wrong = true) { _, _ -> }
-        screen("password") { SutoorTheme(appTheme = "light") { FakePage(h.base) { ReaderOverlay(h) } } }
-        rb.b.password.value = null; rb.b.plusPrompt.value = "التفاف الورق"
-        screen("plus_prompt") { SutoorTheme(appTheme = "teal") { FakePage(h.base) { ReaderOverlay(h) } } }
-        rb.b.plusPrompt.value = null; rb.b.cameraText.value = "العلم في الصغر كالنقش على الحجر"
-        screen("camera_quote") { SutoorTheme(appTheme = "teal") { FakePage(h.base) { ReaderOverlay(h) } } }
-        rb.b.cameraText.value = null; rb.b.quoteCard.value = h.ui.annotations.value.first()
-        screen("quote_card_dialog") { SutoorTheme(appTheme = "teal") { FakePage(h.base) { ReaderOverlay(h) } } }
-        rb.b.quoteCard.value = null; h.ui.quote.value = h.ui.annotations.value.first()
-        screen("quote_actions_extras") { SutoorTheme(appTheme = "teal") { FakePage(h.base) { ReaderOverlay(h) } } }
+    private fun dialog(name: String, theme: String = "teal", prep: (BHost, FakeReaderB) -> Unit) {
+        val (h, rb) = host(); prep(h, rb)
+        screen(name) { SutoorTheme(appTheme = theme) { FakePage(h.base) { ReaderOverlay(h) } } }
     }
+
+    @Test fun dialogFootnote() = dialog("footnote") { _, rb -> rb.b.footnote.value = "١٢- انظر: ابن خلدون، المقدمة، الفصل الأول من الكتاب الأول، في العمران البشري على الجملة.\n\nوهذه حاشية ثانية للتجربة." }
+    @Test fun dialogExport() = dialog("export") { _, rb -> rb.b.exportOpen.value = true }
+    @Test fun dialogPassword() = dialog("password", "light") { _, rb -> rb.b.password.value = PasswordRequest("كتاب محمي.pdf", wrong = true) { _, _ -> } }
+    @Test fun dialogPlus() = dialog("plus_prompt") { _, rb -> rb.b.plusPrompt.value = "التفاف الورق" }
+    @Test fun dialogCamera() = dialog("camera_quote") { _, rb -> rb.b.cameraText.value = "العلم في الصغر كالنقش على الحجر" }
+    @Test fun dialogQuoteCard() = dialog("quote_card_dialog") { h, rb -> rb.b.quoteCard.value = h.ui.annotations.value.first() }
+    @Test fun dialogQuoteExtras() = dialog("quote_actions_extras") { h, _ -> h.ui.quote.value = h.ui.annotations.value.first() }
 
     @Test fun quoteCardTemplates() {
         val ctx = RuntimeEnvironment.getApplication()
