@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.os.LocaleListCompat
 import app.sutoor.reader.BuildConfig
+import app.sutoor.reader.remote.RemoteSettingsRows // [track-f]
 import app.sutoor.reader.R
 import app.sutoor.reader.app
 import app.sutoor.reader.data.AppSettings
@@ -95,7 +96,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     Group {
                         NavRow(stringResource(R.string.st_language), languageLabel(a.language)) { page = "language" }
                         NavRow(stringResource(R.string.st_about), "${BuildConfig.VERSION_NAME}") { page = "about" }
-                        app.sutoor.reader.remote.RemoteSettingsRows() // [track-f] anonymous metrics opt-in + id reset
+                        RemoteSettingsRows() // [track-f] anonymous metrics opt-in + id reset
                     }
                 }
                 "scan" -> {
