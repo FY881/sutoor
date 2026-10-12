@@ -46,7 +46,8 @@ object Converters {
 
     fun txt(text: String, title: String): BookContent {
         val normalized = text.replace("\r\n", "\n").replace('\r', '\n')
-        val lines = normalized.split('\n')
+        // [track-a] leading/trailing blank lines must not make a one-paragraph-per-line file look blank-separated
+        val lines = normalized.split('\n').dropWhile { it.isBlank() }.dropLastWhile { it.isBlank() }
         val blankRatio = lines.count { it.isBlank() }.toDouble() / maxOf(1, lines.size)
         // Paragraphs: blank-line separated when the file uses blank lines, else one per line.
         val paragraphs = mutableListOf<String>()

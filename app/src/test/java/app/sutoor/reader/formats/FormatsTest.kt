@@ -172,6 +172,11 @@ class FormatsTest {
         assertValidEpub(b)
     }
 
+    @Test fun txtWithTrailingNewlineKeepsOneParagraphPerLine() {
+        val b = app.sutoor.reader.convert.Converters.txt("one line\ntwo line\nthree line\n", "t")
+        assertEquals(3, Regex("<p>").findAll(allText(b)).count())
+    }
+
     @Test fun wordFieldInstructionsHidden() {
         assertEquals("see Result here", WordDoc.clean("see \u0013 HYPERLINK \"x\" \u0014Result\u0015 here"))
     }
