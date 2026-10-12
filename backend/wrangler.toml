@@ -1,0 +1,26 @@
+# Sutoor control backend — deploy ONLY on the dedicated Sutoor Cloudflare account (never Sorati's).
+# Free plan safe: one Worker + one SQLite-backed Durable Object class (free plan supports SQLite DOs).
+name = "sutoor-control"
+main = "src/index.ts"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "SUTOOR"
+class_name = "SutoorControl"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["SutoorControl"]
+
+[observability]
+enabled = false
+
+# Non-secret vars. Secrets (never in git / never in an APK):
+#   wrangler secret put OWNER_PAIR_CODE     # >= 8 chars, one-time pairing of the owner device
+#   wrangler secret put AI_API_KEY          # optional, OpenAI-compatible free tier (e.g. OpenRouter)
+[vars]
+OWNER_EMAILS = "omw70op@gmail.com"
+# GOOGLE_CLIENT_ID = ""   # set later to also require Google sign-in of an owner email when pairing
+# AI_BASE_URL = "https://openrouter.ai/api/v1"
+# AI_MODEL = "meta-llama/llama-3.3-70b-instruct:free"

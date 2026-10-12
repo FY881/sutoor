@@ -1,0 +1,34 @@
+# Sutoor control backend (backend/: Cloudflare Worker + SQLite Durable Object) — tests (Node >= 22.5 for node:sqlite) + typecheck.
+# CI never deploys: the integrator deploys once the dedicated Sutoor Cloudflare account exists.
+name: backend
+
+on:
+  push:
+    paths: ["backend/**", "app/src/main/res/values*/**", ".github/workflows/backend.yml"]
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend.yml"]
+  workflow_dispatch:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - name: Tests (vitest)
+        run: npm test
+      - name: Typecheck core + Worker entry (@cloudflare/workers-types)
+        run: npm run typecheck
+      - name: Translation coverage (#184) from the reader's string resources
+        run: node scripts/i18n-coverage.mjs ../app/src/main/res > i18n-coverage.json && cat i18n-coverage.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: i18n-coverage
+          path: backend/i18n-coverage.json
