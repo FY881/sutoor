@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sutoor.reader.R
+import app.sutoor.reader.library.ui.BookTagsSheet
 import app.sutoor.reader.app
 import app.sutoor.reader.data.*
 import app.sutoor.reader.data.Annotation
@@ -48,6 +49,7 @@ fun AboutDocScreen(bookId: Long, onBack: () -> Unit, onRead: (Book) -> Unit, act
     val anns = remember(changes, bookId) { app.repo.annotations(bookId) }
     val cols = remember(collections, changes) { app.repo.collectionsOf(bookId).mapNotNull { id -> collections.firstOrNull { it.id == id }?.name } }
     var edit by remember { mutableStateOf(startEditing) }
+    var tagsSheet by remember { mutableStateOf(false) } // [track-a] #10
     var review by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     var colDialog by remember { mutableStateOf(false) }
@@ -117,6 +119,7 @@ fun AboutDocScreen(bookId: Long, onBack: () -> Unit, onRead: (Book) -> Unit, act
             }
         }
 
+        if (tagsSheet) BookTagsSheet(b) { tagsSheet = false } // [track-a] #10
         GlassToolbar(Modifier.align(Alignment.TopCenter).onSizeChanged { topPad = with(density) { it.height.toDp() } }) {
             GlassToolbarRow(
                 navigation = { GlassBarIcon(onClick = onBack, contentDescription = stringResource(R.string.back)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = c.text) } },
@@ -127,6 +130,7 @@ fun AboutDocScreen(bookId: Long, onBack: () -> Unit, onRead: (Book) -> Unit, act
                         GlassBarIcon(onClick = { menu = true }, contentDescription = stringResource(R.string.more)) { Icon(Icons.Default.MoreVert, null, tint = c.text) }
                         GlassMenu(menu, { menu = false }) {
                             GlassMenuItem(stringResource(R.string.share_file), { menu = false; actions.shareFiles(listOf(b)) })
+                            GlassMenuItem(stringResource(R.string.a_tags_for_book), { menu = false; tagsSheet = true }) // [track-a] #10
                             GlassMenuItem(stringResource(R.string.add_to_favorites), { menu = false; app.repo.setFlag(b.id, "favorite", !b.favorite) }, checked = b.favorite)
                             GlassMenuItem(stringResource(R.string.add_to_to_read), { menu = false; app.repo.setFlag(b.id, "to_read", !b.toRead) }, checked = b.toRead)
                             GlassMenuItem(stringResource(R.string.add_to_have_read), { menu = false; app.repo.setFlag(b.id, "have_read", !b.haveRead) }, checked = b.haveRead)

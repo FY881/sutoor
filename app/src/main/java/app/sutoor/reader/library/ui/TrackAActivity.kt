@@ -55,6 +55,7 @@ class TrackAActivity : AppCompatActivity() {
             "search" -> SearchRoute(back)
             "profiles" -> ProfilesRoute(back)
             "readinglist" -> ReadingListRoute(back)
+            "covers" -> CoversRoute(back)
             "archive" -> ArchiveRoute(back)
             "backup" -> BackupRoute(back)
             "sync" -> SyncRoute(back)
@@ -88,6 +89,7 @@ fun HubScreen(go: (String) -> Unit, back: () -> Unit) {
             ARow(stringResource(R.string.a_duplicates), stringResource(R.string.a_duplicates_sub), E3.CardIndexDividers) { go("duplicates") }
             ARow(stringResource(R.string.a_profiles), stringResource(R.string.a_profiles_sub), E3.SmilingFace) { go("profiles") }
             ARow(stringResource(R.string.a_readinglist), stringResource(R.string.a_readinglist_sub), E3.Scroll) { go("readinglist") }
+            ARow(stringResource(R.string.a_ol), stringResource(R.string.a_ol_sub), E3.ArtistPalette) { go("covers") }
         }
         AGroup(stringResource(R.string.a_g_formats)) {
             ARow(stringResource(R.string.a_archive), stringResource(R.string.a_archive_sub), E3.Package) { go("archive") }

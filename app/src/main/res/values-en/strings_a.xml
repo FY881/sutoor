@@ -296,6 +296,19 @@
     <string name="a_net_log">Network log (%d)</string>
     <string name="a_net_log_empty">Sutoor hasn\'t made any request yet</string>
     <string name="a_clear_log">Clear log</string>
+    <string name="a_ol">Covers &amp; metadata from Open Library</string>
+    <string name="a_ol_sub">Optional: find covers for books without one</string>
+    <string name="a_ol_off">Off to protect your privacy</string>
+    <string name="a_ol_enable">Turn it on</string>
+    <string name="a_ol_all_have">All your books have covers</string>
+    <string name="a_ol_missing">Books without a cover (%d)</string>
+    <string name="a_ol_find">Find</string>
+    <string name="a_ol_note">Only the title (and author, if set) is sent, and every request shows in My data.</string>
+    <string name="a_ol_none">No results found</string>
+    <string name="a_ol_no_cover">no cover</string>
+    <string name="a_ol_applied">Cover applied</string>
+    <string name="a_ol_meta_only">No cover for that result; details updated only</string>
+    <string name="a_tags_for_book">Tags &amp; colour</string>
     <string name="a_shared_added">%d books added to the library</string>
     <string name="a_djvu_plugin">To open DjVu, install the free, separate “Sutoor DjVu” plug-in</string>
 </resources>

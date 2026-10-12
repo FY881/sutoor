@@ -296,6 +296,19 @@
     <string name="a_net_log">سجل الشبكة (%d)</string>
     <string name="a_net_log_empty">لم يرسل سطور أي طلب بعد</string>
     <string name="a_clear_log">امسح السجل</string>
+    <string name="a_ol">أغلفة وبيانات من Open Library</string>
+    <string name="a_ol_sub">اختياري: ابحث عن غلاف للكتب التي بلا غلاف</string>
+    <string name="a_ol_off">الميزة مطفأة لحماية خصوصيتك</string>
+    <string name="a_ol_enable">فعّلها</string>
+    <string name="a_ol_all_have">كل كتبك لها أغلفة</string>
+    <string name="a_ol_missing">كتب بلا غلاف (%d)</string>
+    <string name="a_ol_find">ابحث</string>
+    <string name="a_ol_note">يُرسل عنوان الكتاب (واسم المؤلف إن وُجد) فقط، ويظهر كل طلب في «بياناتي».</string>
+    <string name="a_ol_none">لم يُعثر على نتائج</string>
+    <string name="a_ol_no_cover">بلا غلاف</string>
+    <string name="a_ol_applied">طُبّق الغلاف</string>
+    <string name="a_ol_meta_only">لا يوجد غلاف لهذه النتيجة؛ حُدّثت البيانات فقط</string>
+    <string name="a_tags_for_book">الوسوم واللون</string>
     <string name="a_shared_added">أُضيف %d كتاب إلى المكتبة</string>
     <string name="a_djvu_plugin">لفتح DjVu ثبّت إضافة «سطور DjVu» المجانية المنفصلة</string>
 </resources>
