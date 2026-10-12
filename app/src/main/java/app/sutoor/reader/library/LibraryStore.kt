@@ -8,6 +8,7 @@ import app.sutoor.reader.data.Book
 import app.sutoor.reader.data.Repo
 import app.sutoor.reader.formats.BookSource
 import app.sutoor.reader.privacy.PrivacyGate
+import app.sutoor.reader.privacy.PrivacyGate
 import java.io.FileInputStream
 import java.io.InputStream
 import java.security.MessageDigest
