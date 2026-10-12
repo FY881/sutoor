@@ -1,5 +1,6 @@
 package app.sutoor.reader.ui
 
+import app.sutoor.reader.library.ui.GeneratedCover
 import android.graphics.BitmapFactory
 import android.util.LruCache
 import androidx.compose.foundation.Canvas
@@ -71,7 +72,7 @@ fun Cover(b: Book, modifier: Modifier = Modifier, showBadges: Boolean = true) {
         if (i != null) Image(i, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else Box(Modifier.fillMaxSize()) { // [track-a] #14 typographic generated cover instead of a flat placeholder
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
-                app.sutoor.reader.library.ui.GeneratedCover(b.title, b.author, b.language, Modifier.fillMaxSize(), compact = maxWidth < 72.dp)
+                GeneratedCover(b.title, b.author, b.language, Modifier.fillMaxSize(), compact = maxWidth < 72.dp)
             }
             Text(b.format.label, color = Color.White.copy(alpha = 0.8f), fontSize = 8.sp, fontWeight = FontWeight.Bold, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 3.dp))
         }

@@ -1,5 +1,6 @@
 package app.sutoor.reader.formats
 
+import app.sutoor.reader.privacy.Vault
 import android.content.Context
 import android.net.Uri
 import androidx.documentfile.provider.DocumentFile
@@ -36,7 +37,7 @@ object BookSource {
     }
 
     fun read(context: Context, uri: String): ByteArray? {
-        if (uri.startsWith(app.sutoor.reader.privacy.Vault.SCHEME)) return app.sutoor.reader.privacy.Vault.read(context, uri) // #129
+        if (uri.startsWith(Vault.SCHEME)) return Vault.read(context, uri) // #129
         parseArchive(uri)?.let { (arc, entry) -> return readPlain(context, arc)?.let { Archives.extractOne(it, entry) } }
         parseImages(uri)?.let { folder -> return Archives.toCbz(imagesIn(context, folder)) }
         return readPlain(context, uri)

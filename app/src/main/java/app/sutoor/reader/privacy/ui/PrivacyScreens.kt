@@ -1,5 +1,6 @@
 package app.sutoor.reader.privacy.ui
 
+import app.sutoor.reader.library.ArabicText
 import android.app.ActivityManager
 import android.content.Context
 import android.text.format.DateUtils
@@ -112,7 +113,7 @@ fun BookPickerSheet(title: String, books: List<Book>, selected: Set<Long>, onDis
             Text(title, style = Glass.type.title3, color = Glass.colors.text)
             GlassSearchField(q, { q = it }, stringResource(R.string.a_search_hint))
             androidx.compose.foundation.lazy.LazyColumn(Modifier.heightIn(max = 520.dp)) {
-                val list = books.filter { q.isBlank() || app.sutoor.reader.library.ArabicText.matches(q, it.title, it.author) }.sortedWith(app.sutoor.reader.library.ArabicText.comparatorBy { it.title })
+                val list = books.filter { q.isBlank() || ArabicText.matches(q, it.title, it.author) }.sortedWith(ArabicText.comparatorBy { it.title })
                 items(list.size) { i ->
                     val b = list[i]
                     GlassSwitchRow(b.title, b.id in sel, { on -> sel = if (on) sel + b.id else sel - b.id; onToggle(b.id, on) }, subtitle = b.author)

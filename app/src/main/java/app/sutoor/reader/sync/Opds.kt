@@ -6,7 +6,6 @@ import app.sutoor.reader.convert.child
 import app.sutoor.reader.convert.children
 import app.sutoor.reader.data.BookFormat
 import org.w3c.dom.Element
-import java.net.URI
 
 /**
  * [track-a] #120 OPDS 1.x catalogues (Atom): Calibre content server, Project Gutenberg, Standard Ebooks, public
@@ -51,7 +50,31 @@ object Opds {
         else -> l.href.substringBefore('?').substringAfterLast('/').substringAfterLast('.', "").lowercase().takeIf { BookFormat.of("x.$it") != null } ?: "epub"
     }
 
-    fun resolve(base: String, href: String): String = runCatching { URI(base).resolve(href.trim()).toString() }.getOrDefault(href)
+    /** RFC 3986 reference resolution that tolerates OPDS templates ({searchTerms}) which java.net.URI rejects. */
+    fun resolve(base: String, href: String): String {
+        val h = href.trim()
+        if (Regex("^[a-zA-Z][a-zA-Z0-9+.-]*:").containsMatchIn(h)) return h
+        val scheme = base.substringBefore("://", ""); if (scheme.isEmpty()) return h
+        val afterScheme = base.substringAfter("://")
+        val authority = afterScheme.substringBefore('/').substringBefore('?').substringBefore('#')
+        val origin = "$scheme://$authority"
+        val basePath = afterScheme.removePrefix(authority).substringBefore('#').substringBefore('?').ifEmpty { "/" }
+        return when {
+            h.startsWith("//") -> "$scheme:$h"
+            h.startsWith("/") -> origin + normalizePath(h)
+            h.startsWith("?") -> origin + basePath + h
+            h.startsWith("#") || h.isEmpty() -> base.substringBefore('#') + h
+            else -> origin + normalizePath(basePath.substringBeforeLast('/') + "/" + h)
+        }
+    }
+
+    private fun normalizePath(p: String): String {
+        val q = p.indexOfAny(charArrayOf('?', '#')).let { if (it < 0) p.length else it }
+        val out = ArrayList<String>()
+        val segs = p.substring(0, q).split('/')
+        segs.forEachIndexed { i, s -> when (s) { "." -> if (i == segs.lastIndex) out += ""; ".." -> { if (out.size > 1) out.removeAt(out.size - 1); if (i == segs.lastIndex) out += "" }; else -> out += s } }
+        return out.joinToString("/").let { if (it.startsWith("/")) it else "/$it" } + p.substring(q)
+    }
 
     fun parse(xml: ByteArray, baseUrl: String): Feed {
         val root = Converters.parseXml(xml).documentElement

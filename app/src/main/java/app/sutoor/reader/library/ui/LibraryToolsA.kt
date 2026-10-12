@@ -1,5 +1,7 @@
 package app.sutoor.reader.library.ui
 
+import app.sutoor.reader.SutoorApp
+import app.sutoor.reader.data.RepoHooks
 import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -100,7 +102,7 @@ fun FoldersRoute(back: () -> Unit, startPath: String) {
 }
 
 /** Hidden/kids gate used by every Track A list. */
-fun RepoHooksVisible(b: Book) = app.sutoor.reader.data.RepoHooks.visible(b)
+fun RepoHooksVisible(b: Book) = RepoHooks.visible(b)
 
 @Composable
 fun FoldersScreen(
@@ -147,7 +149,7 @@ fun FoldersScreen(
 
 /** File copy/move for the folder browser (file:// books into a real directory). */
 object FileOps {
-    fun copyInto(app: app.sutoor.reader.SutoorApp, b: Book, dir: File, move: Boolean): Boolean = runCatching {
+    fun copyInto(app: SutoorApp, b: Book, dir: File, move: Boolean): Boolean = runCatching {
         if (!dir.isDirectory) return false
         val u = Uri.parse(b.uri)
         var target = File(dir, b.fileName); var n = 1

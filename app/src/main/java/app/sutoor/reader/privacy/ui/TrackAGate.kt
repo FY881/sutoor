@@ -1,5 +1,7 @@
 package app.sutoor.reader.privacy.ui
 
+import app.sutoor.reader.library.ReadingList
+import app.sutoor.reader.library.ui.TrackAActivity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -71,10 +73,10 @@ object TrackAGate {
                 i.action = null
                 val link = Regex("https?://\\S+").find(text)?.value
                 when {
-                    text.startsWith(app.sutoor.reader.library.ReadingList.QR_PREFIX) -> {
-                        val f = File(a.cacheDir, "share/incoming.${app.sutoor.reader.library.ReadingList.EXT}").apply { parentFile?.mkdirs(); writeText(text) }
+                    text.startsWith(ReadingList.QR_PREFIX) -> {
+                        val f = File(a.cacheDir, "share/incoming.${ReadingList.EXT}").apply { parentFile?.mkdirs(); writeText(text) }
                         pendingList = f.readText()
-                        a.startActivity(app.sutoor.reader.library.ui.TrackAActivity.intent(a, "readinglist"))
+                        a.startActivity(TrackAActivity.intent(a, "readinglist"))
                     }
                     link != null -> downloadAndOpen(a, link)
                     else -> Toast.makeText(a, R.string.unsupported_file, Toast.LENGTH_LONG).show()

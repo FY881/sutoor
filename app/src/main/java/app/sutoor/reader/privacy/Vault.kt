@@ -1,5 +1,6 @@
 package app.sutoor.reader.privacy
 
+import app.sutoor.reader.formats.BookSource
 import android.content.Context
 import android.net.Uri
 import androidx.biometric.BiometricManager
@@ -33,7 +34,7 @@ object Vault {
     /** Encrypts a book into the vault and re-links its card; returns false when the file cannot be read. */
     fun add(c: Context, repo: Repo, b: Book, deleteOriginal: Boolean): Boolean = runCatching {
         if (isVault(b)) return true
-        val bytes = app.sutoor.reader.formats.BookSource.read(c, b.uri) ?: return false
+        val bytes = BookSource.read(c, b.uri) ?: return false
         val f = file(c, b.key); val tmp = File(f.path + ".part")
         tmp.writeBytes(KeyCrypto.encrypt(bytes)); tmp.renameTo(f)
         val original = b.uri

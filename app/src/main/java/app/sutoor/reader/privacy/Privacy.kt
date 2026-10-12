@@ -1,5 +1,6 @@
 package app.sutoor.reader.privacy
 
+import app.sutoor.reader.library.LibraryStore
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import app.sutoor.reader.data.Book
@@ -77,7 +78,7 @@ object PrivacyGate {
         else -> true
     }
 
-    fun reload(store: app.sutoor.reader.library.LibraryStore) { hidden = store.flagged("hidden"); kids = store.flagged("kids") }
+    fun reload(store: LibraryStore) { hidden = store.flagged("hidden"); kids = store.flagged("kids") }
 }
 
 /** [track-a] PIN hashing for kids mode (#130): PBKDF2-SHA256, random salt, constant-time compare. */

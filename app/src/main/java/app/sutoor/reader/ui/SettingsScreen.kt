@@ -1,5 +1,6 @@
 package app.sutoor.reader.ui
 
+import app.sutoor.reader.library.ui.TrackAActivity
 import android.content.Intent
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -93,9 +94,9 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     }
                     GlassSectionTitle(stringResource(R.string.st_other))
                     Group {
-                        NavRow(stringResource(R.string.a_hub_title), null) { ctx.startActivity(app.sutoor.reader.library.ui.TrackAActivity.intent(ctx)) } // [track-a]
-                        NavRow(stringResource(R.string.a_backup), null) { ctx.startActivity(app.sutoor.reader.library.ui.TrackAActivity.intent(ctx, "backup")) } // [track-a]
-                        NavRow(stringResource(R.string.a_privacy), null) { ctx.startActivity(app.sutoor.reader.library.ui.TrackAActivity.intent(ctx, "privacy")) } // [track-a]
+                        NavRow(stringResource(R.string.a_hub_title), null) { ctx.startActivity(TrackAActivity.intent(ctx)) } // [track-a]
+                        NavRow(stringResource(R.string.a_backup), null) { ctx.startActivity(TrackAActivity.intent(ctx, "backup")) } // [track-a]
+                        NavRow(stringResource(R.string.a_privacy), null) { ctx.startActivity(TrackAActivity.intent(ctx, "privacy")) } // [track-a]
                         NavRow(stringResource(R.string.st_language), languageLabel(a.language)) { page = "language" }
                         NavRow(stringResource(R.string.st_about), "${BuildConfig.VERSION_NAME}") { page = "about" }
                     }

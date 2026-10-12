@@ -1,5 +1,7 @@
 package app.sutoor.reader.sync.ui
 
+import app.sutoor.reader.library.FolderTree
+import app.sutoor.reader.ui.glass.GlassTextAction
 import android.content.Intent
 import android.net.Uri
 import android.text.format.DateUtils
@@ -97,7 +99,7 @@ fun BackupScreen(auto: String, hasFolder: Boolean, folderName: String, keep: Int
             ARow(stringResource(R.string.a_backup_folder), if (hasFolder) folderName else stringResource(R.string.a_choose_folder), E3.Folder, onClick = onFolder)
             GlassStepperBox(stringResource(R.string.a_keep_last), "$keep", { onKeep((keep - 1).coerceAtLeast(1)) }, { onKeep((keep + 1).coerceAtMost(30)) })
             if (last > 0) ANote(stringResource(R.string.a_last_backup, DateUtils.getRelativeTimeSpanString(last).toString()))
-            if (auto != "off" && hasFolder) app.sutoor.reader.ui.glass.GlassTextAction(stringResource(R.string.a_backup_run_now), onRunAuto)
+            if (auto != "off" && hasFolder) GlassTextAction(stringResource(R.string.a_backup_run_now), onRunAuto)
         }
         ANote(stringResource(R.string.a_backup_note))
     }
@@ -239,7 +241,7 @@ fun OpdsRoute(back: () -> Unit) {
             val r = withContext(Dispatchers.IO) {
                 runCatching {
                     val bytes = NetGuard.fetch(l.href, "opds:download", 512 * 1024 * 1024)
-                    val name = (app.sutoor.reader.library.FolderTree.cleanName(e.title.take(80)) ?: "book") + "." + Opds.extension(l)
+                    val name = (FolderTree.cleanName(e.title.take(80)) ?: "book") + "." + Opds.extension(l)
                     val dir = File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "Downloads").apply { mkdirs() }
                     val f = File(dir, name); f.writeBytes(bytes)
                     app.library.import(Uri.fromFile(f))

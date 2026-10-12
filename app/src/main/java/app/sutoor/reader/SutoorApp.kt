@@ -1,5 +1,10 @@
 package app.sutoor.reader
 
+import app.sutoor.reader.formats.Archives
+import app.sutoor.reader.formats.BookSource
+import app.sutoor.reader.formats.FormatRouter
+import app.sutoor.reader.library.TrackA
+import app.sutoor.reader.sync.Backup
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
@@ -40,11 +45,11 @@ class SutoorApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
-        app.sutoor.reader.sync.Backup.applyPending(this) // [track-a] #115 staged restore, before anything opens the DB
+        Backup.applyPending(this) // [track-a] #115 staged restore, before anything opens the DB
         prefs = Prefs(this)
         repo = Repo(this)
         library = Library(this, repo, prefs)
-        app.sutoor.reader.library.TrackA.init(this, repo) // [track-a] library/sync/privacy hooks
+        TrackA.init(this, repo) // [track-a] library/sync/privacy hooks
     }
 }
 
@@ -77,7 +82,7 @@ class BookOpener(private val context: Context) {
     // [track-a] all conversions go through FormatRouter (MOBI/AZW3/RTF/DOC/CHM/FB3 + the original text formats);
     // CBR/CB7 are repacked to a stored CBZ so Readium's comic reader opens them.
     private fun converted(book: Book): File {
-        val comic = app.sutoor.reader.formats.FormatRouter.kind(book.format) == app.sutoor.reader.formats.FormatRouter.Kind.COMIC || book.format == BookFormat.CB7
+        val comic = FormatRouter.kind(book.format) == FormatRouter.Kind.COMIC || book.format == BookFormat.CB7
         val out = File(context.filesDir, "converted/${book.key}-v$CONVERTER_VERSION." + if (comic) "cbz" else "epub")
         if (out.exists() && out.length() > 0) return out
         val bytes = readBytes(book)
@@ -85,12 +90,12 @@ class BookOpener(private val context: Context) {
         try {
             if (comic) {
                 val tmp = File(out.path + ".part")
-                tmp.writeBytes(app.sutoor.reader.formats.Archives.comicToCbz(bytes)); tmp.renameTo(out)
+                tmp.writeBytes(Archives.comicToCbz(bytes)); tmp.renameTo(out)
             } else {
-                EpubWriter.write(app.sutoor.reader.formats.FormatRouter.convert(book.format, bytes, book.fileName), out)
+                EpubWriter.write(FormatRouter.convert(book.format, bytes, book.fileName), out)
             }
-        } catch (e: app.sutoor.reader.formats.FormatRouter.Unsupported) { throw OpenError(e.reason) }
-        catch (e: app.sutoor.reader.formats.Archives.ArchiveException) { throw OpenError(e.reason) }
+        } catch (e: FormatRouter.Unsupported) { throw OpenError(e.reason) }
+        catch (e: Archives.ArchiveException) { throw OpenError(e.reason) }
         return out
     }
 
@@ -106,7 +111,7 @@ class BookOpener(private val context: Context) {
 
     /** [track-a] Reads a book's bytes: content/file uris, image folders and books inside archives (#53/#54). */
     private fun readBytes(book: Book): ByteArray =
-        app.sutoor.reader.formats.BookSource.read(context, book.uri) ?: throw OpenError("cannot read")
+        BookSource.read(context, book.uri) ?: throw OpenError("cannot read")
 
     suspend fun saveCover(pub: Publication, bookId: Long): String? = withContext(Dispatchers.IO) {
         runCatching {

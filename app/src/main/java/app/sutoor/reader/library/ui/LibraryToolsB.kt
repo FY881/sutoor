@@ -2,6 +2,9 @@
 
 package app.sutoor.reader.library.ui
 
+import app.sutoor.reader.SutoorApp
+import app.sutoor.reader.data.BookFormat
+import app.sutoor.reader.privacy.ui.TrackAGate
 import android.content.Intent
 import android.graphics.Bitmap
 import android.widget.Toast
@@ -275,8 +278,8 @@ fun ReadingListRoute(back: () -> Unit) {
         qr = name to qrBitmap(text, 720)
     }
     LaunchedEffect(Unit) {
-        app.sutoor.reader.privacy.ui.TrackAGate.pendingList?.let { t ->
-            app.sutoor.reader.privacy.ui.TrackAGate.pendingList = null
+        TrackAGate.pendingList?.let { t ->
+            TrackAGate.pendingList = null
             runCatching { ReadingList.parse(t) }.getOrNull()?.let { r -> imported = r to ReadingList.match(r.doc, books) }
         }
     }
@@ -371,7 +374,7 @@ fun ArchiveScreen(arc: Pair<String, List<Archives.Entry>>?, error: String?, back
         }
         error?.let { ANote(stringResource(if (it == "rar") R.string.a_err_rar else R.string.a_err_archive)) }
         arc?.let { (_, entries) ->
-            val books = entries.filter { app.sutoor.reader.data.BookFormat.of(it.name) != null }
+            val books = entries.filter { BookFormat.of(it.name) != null }
             AGroup(stringResource(R.string.a_archive_books, books.size, entries.size)) {
                 if (books.isEmpty()) ANote(stringResource(R.string.a_archive_no_books))
                 books.sortedWith(Archives.naturalOrder.let { o -> Comparator { x, y -> o.compare(x.name, y.name) } }).forEach { e ->
@@ -384,18 +387,18 @@ fun ArchiveScreen(arc: Pair<String, List<Archives.Entry>>?, error: String?, back
 
 /** #53/#54 cards for books inside archives and for image folders. */
 object ImageFolders {
-    fun add(app: app.sutoor.reader.SutoorApp, folder: String): Long? {
+    fun add(app: SutoorApp, folder: String): Long? {
         val images = BookSource.imagesIn(app, folder)
         if (images.size < BookSource.MIN_COMIC_PAGES) return null
         val uri = BookSource.imagesUri(folder)
         val key = "img-" + CoverGen.hash(folder).toString(16) + "-" + images.size
         val name = android.net.Uri.decode(folder.trimEnd('/').substringAfterLast('/').substringAfterLast(':')).ifBlank { "Comic" } + ".cbz"
-        val id = app.repo.upsert(key, uri, name, app.sutoor.reader.data.BookFormat.CBZ, images.values.sumOf { it.size.toLong() }, null)
+        val id = app.repo.upsert(key, uri, name, BookFormat.CBZ, images.values.sumOf { it.size.toLong() }, null)
         app.repo.refresh(); return id
     }
 
-    fun addArchiveEntry(app: app.sutoor.reader.SutoorApp, archive: String, e: Archives.Entry): Long? {
-        val fmt = app.sutoor.reader.data.BookFormat.of(e.name) ?: return null
+    fun addArchiveEntry(app: SutoorApp, archive: String, e: Archives.Entry): Long? {
+        val fmt = BookFormat.of(e.name) ?: return null
         val uri = BookSource.archiveUri(archive, e.name)
         val key = "arc-" + CoverGen.hash(archive + "!" + e.name).toString(16) + "-" + e.size.toString(16)
         val id = app.repo.upsert(key, uri, e.name.substringAfterLast('/'), fmt, e.size, archive.substringAfterLast('/').substringAfterLast("%2F"))

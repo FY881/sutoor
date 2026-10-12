@@ -1,5 +1,7 @@
 package app.sutoor.reader.sync
 
+import app.sutoor.reader.SutoorApp
+import app.sutoor.reader.data.DbTrackA
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -97,11 +99,11 @@ object Backup {
     }
 
     // -------------------------------------------------------------------------------------- Android side
-    fun dbVersion(context: Context): Int = app.sutoor.reader.data.DbTrackA.VERSION
+    fun dbVersion(context: Context): Int = DbTrackA.VERSION
 
     /** Snapshot of the live database + settings. The WAL is checkpointed first so the copy is complete. */
     fun snapshot(context: Context): Contents {
-        val app = context.applicationContext as app.sutoor.reader.SutoorApp
+        val app = context.applicationContext as SutoorApp
         val sql = app.repo.sql
         runCatching { sql.rawQuery("PRAGMA wal_checkpoint(FULL)", null).use { it.moveToFirst() } }
         val dbBytes: ByteArray
