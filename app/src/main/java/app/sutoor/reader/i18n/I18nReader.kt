@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONObject
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
 import org.readium.r2.shared.util.Language
-import org.readium.r2.shared.publication.ReadingProgression
+import org.readium.r2.navigator.preferences.ReadingProgression
 import android.content.Context
 
 /**
