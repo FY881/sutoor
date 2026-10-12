@@ -61,7 +61,7 @@ class BookOpener(private val context: Context) {
     suspend fun open(book: Book): Publication = withContext(Dispatchers.IO) {
         if (book.format !in BookFormat.readable) throw OpenError("unsupported")
         val url: AbsoluteUrl = when (book.format) {
-            BookFormat.EPUB, BookFormat.PDF, BookFormat.CBZ -> Uri.parse(book.uri).let { u ->
+            BookFormat.EPUB, BookFormat.PDF, BookFormat.CBZ -> if (book.uri.startsWith("sutoor-")) extracted(book).toUrl(isDirectory = false) else Uri.parse(book.uri).let { u ->
                 if (u.scheme == "file") File(u.path!!).toUrl(isDirectory = false) else u.toAbsoluteUrl() ?: throw OpenError("bad uri")
             }
             else -> converted(book).toUrl(isDirectory = false)
@@ -72,19 +72,39 @@ class BookOpener(private val context: Context) {
     }
 
     /** Converted EPUB cache: filesDir/converted/<content key>.epub, rebuilt when converter version changes. */
+    // [track-a] all conversions go through FormatRouter (MOBI/AZW3/RTF/DOC/CHM/FB3 + the original text formats);
+    // CBR/CB7 are repacked to a stored CBZ so Readium's comic reader opens them.
     private fun converted(book: Book): File {
-        val out = File(context.filesDir, "converted/${book.key}-v$CONVERTER_VERSION.epub")
+        val comic = app.sutoor.reader.formats.FormatRouter.kind(book.format) == app.sutoor.reader.formats.FormatRouter.Kind.COMIC || book.format == BookFormat.CB7
+        val out = File(context.filesDir, "converted/${book.key}-v$CONVERTER_VERSION." + if (comic) "cbz" else "epub")
         if (out.exists() && out.length() > 0) return out
-        val bytes = context.contentResolver.openInputStream(Uri.parse(book.uri))?.use { it.readBytes() } ?: throw OpenError("cannot read")
-        val fmt = SourceFormat.of(book.fileName) ?: when (book.format) {
-            BookFormat.TXT -> SourceFormat.TXT; BookFormat.MD -> SourceFormat.MARKDOWN; BookFormat.HTML -> SourceFormat.HTML
-            BookFormat.FB2 -> SourceFormat.FB2; BookFormat.DOCX -> SourceFormat.DOCX; BookFormat.ODT -> SourceFormat.ODT
-            else -> throw OpenError("unsupported")
-        }
-        val content = Converters.convert(fmt, bytes, book.fileName)
-        EpubWriter.write(content, out)
+        val bytes = readBytes(book)
+        out.parentFile?.mkdirs()
+        try {
+            if (comic) {
+                val tmp = File(out.path + ".part")
+                tmp.writeBytes(app.sutoor.reader.formats.Archives.comicToCbz(bytes)); tmp.renameTo(out)
+            } else {
+                EpubWriter.write(app.sutoor.reader.formats.FormatRouter.convert(book.format, bytes, book.fileName), out)
+            }
+        } catch (e: app.sutoor.reader.formats.FormatRouter.Unsupported) { throw OpenError(e.reason) }
+        catch (e: app.sutoor.reader.formats.Archives.ArchiveException) { throw OpenError(e.reason) }
         return out
     }
+
+    /** [track-a] A native book inside an archive / an image folder, materialised once in the cache. */
+    private fun extracted(book: Book): File {
+        val ext = book.format.name.lowercase()
+        val out = File(context.cacheDir, "virtual/${book.key}.$ext")
+        if (out.exists() && out.length() > 0) return out
+        out.parentFile?.mkdirs()
+        val tmp = File(out.path + ".part"); tmp.writeBytes(readBytes(book)); tmp.renameTo(out)
+        return out
+    }
+
+    /** [track-a] Reads a book's bytes: content/file uris, image folders and books inside archives (#53/#54). */
+    private fun readBytes(book: Book): ByteArray =
+        app.sutoor.reader.formats.BookSource.read(context, book.uri) ?: throw OpenError("cannot read")
 
     suspend fun saveCover(pub: Publication, bookId: Long): String? = withContext(Dispatchers.IO) {
         runCatching {
@@ -97,5 +117,5 @@ class BookOpener(private val context: Context) {
         }.getOrNull()
     }
 
-    companion object { const val CONVERTER_VERSION = 1 }
+    companion object { const val CONVERTER_VERSION = 2 } // [track-a] v2: FormatRouter
 }

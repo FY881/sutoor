@@ -12,7 +12,9 @@ enum class BookFormat(val label: String, val color: Long) {
     EPUB("EPUB", 0xFF2E7D6B), PDF("PDF", 0xFFC0392B), CBZ("CBZ", 0xFF8E44AD), TXT("TXT", 0xFF607D8B),
     MD("MD", 0xFF455A64), HTML("HTML", 0xFFE67E22), FB2("FB2", 0xFF2980B9), DOCX("DOCX", 0xFF1F5FBF),
     ODT("ODT", 0xFF16A085), MOBI("MOBI", 0xFFB7950B), AZW3("AZW3", 0xFFB9770E), DJVU("DJVU", 0xFF6D4C41),
-    RTF("RTF", 0xFF5D6D7E), DOC("DOC", 0xFF1A4F9C), CHM("CHM", 0xFF7B7D7D), CBR("CBR", 0xFF7D3C98);
+    RTF("RTF", 0xFF5D6D7E), DOC("DOC", 0xFF1A4F9C), CHM("CHM", 0xFF7B7D7D), CBR("CBR", 0xFF7D3C98),
+    // [track-a] FB3 (#52) and CB7 (#51)
+    FB3("FB3", 0xFF1F78B4), CB7("CB7", 0xFF6C3483);
 
     companion object {
         fun of(name: String): BookFormat? {
@@ -22,12 +24,13 @@ enum class BookFormat(val label: String, val color: Long) {
                 "epub" -> EPUB; "pdf" -> PDF; "cbz" -> CBZ; "txt" -> TXT; "md", "markdown" -> MD
                 "html", "htm", "xhtml" -> HTML; "fb2" -> FB2; "docx" -> DOCX; "odt" -> ODT
                 "mobi" -> MOBI; "azw3", "azw" -> AZW3; "djvu", "djv" -> DJVU; "rtf" -> RTF; "doc" -> DOC
-                "chm" -> CHM; "cbr" -> CBR
+                "chm" -> CHM; "cbr" -> CBR; "cb7" -> CB7; "fb3" -> FB3 // [track-a]
                 else -> null
             }
         }
         /** Formats readable in this build. Others are listed in the library but flagged "coming soon". */
-        val readable = setOf(EPUB, PDF, CBZ, TXT, MD, HTML, FB2, DOCX, ODT)
+        val readable = setOf(EPUB, PDF, CBZ, TXT, MD, HTML, FB2, DOCX, ODT,
+            MOBI, AZW3, RTF, DOC, CHM, CBR, CB7, FB3) // [track-a] #47-#52 (DjVu stays an optional plug-in, #55)
     }
 }
 

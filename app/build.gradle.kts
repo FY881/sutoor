@@ -85,6 +85,9 @@ dependencies {
     // Glass: real backdrop blur + Liquid-Glass refraction (Apache-2.0, github.com/chrisbanes/haze)
     implementation("dev.chrisbanes.haze:haze-blur:2.0.1")
     implementation("dev.chrisbanes.haze:haze-glass:2.0.1")
+    // [track-a] formats/sync/privacy (see docs/tracks/a.md for licences)
+    implementation("org.apache.commons:commons-compress:1.27.1") // Apache-2.0: 7z (CB7, archive browsing)
+    implementation("org.tukaani:xz:1.10")                        // public domain (0BSD): LZMA/LZMA2 for 7z
     testImplementation("junit:junit:4.13.2")
     if (screenshots) {
         testImplementation("org.robolectric:robolectric:4.17")
