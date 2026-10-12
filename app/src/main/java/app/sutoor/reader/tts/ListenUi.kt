@@ -89,7 +89,7 @@ fun ListenContent(m: ListenModel, a: ListenActions, inBook: Boolean, modifier: M
                 }
             }
         }
-        SectionTitle(stringResource(R.string.d_voices_installed, m.lang))
+        SectionTitle(stringResource(R.string.d_voices_installed, java.util.Locale.forLanguageTag(m.lang).getDisplayLanguage(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).ifBlank { m.lang }))
         if (m.voices.isEmpty()) Text(stringResource(R.string.d_no_voices), style = Glass.type.body, color = c.textSecondary)
         val selected = if (inBook) (m.bookVoice?.ifBlank { null } ?: m.defaultVoice) else m.defaultVoice
         GlassCard(Modifier.fillMaxWidth(), padding = PaddingValues(vertical = 4.dp)) {
