@@ -189,6 +189,13 @@ object Remote {
             if (code == 200) RemoteParser.whatsNew(body) else emptyList()
         }.getOrDefault(emptyList())
     }
+    /** True when this launch follows an app update (a fresh install just records its version and shows nothing). */
+    fun isUpdateLaunch(ctx: Context): Boolean {
+        val p = prefs(ctx)
+        val since = p.getInt("wn_since", 0)
+        if (since == 0) { p.edit().putInt("wn_since", BuildConfig.VERSION_CODE).apply(); return false }
+        return since < BuildConfig.VERSION_CODE
+    }
     fun whatsNewSeen(ctx: Context) { prefs(ctx).edit().putInt("wn_since", BuildConfig.VERSION_CODE).apply() }
 
     // ------------------------------------------------------------------ pack catalog (#194) for fonts / dictionaries / OCR

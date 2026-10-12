@@ -85,6 +85,17 @@ fun RemoteOverlay(modifier: Modifier = Modifier) {
     ) { Text(b.body, style = Glass.type.body) }
 
     st.update?.takeIf { !hiddenUpdate && Remote.shouldShowUpdate(ctx, it) }?.let { u -> UpdateDialog(u) { Remote.updateSeen(ctx, u); hiddenUpdate = true } }
+    // #197 localized "what's new" once after an update (never on a fresh install, never offline)
+    var news by remember { mutableStateOf<List<WhatsNew>>(emptyList()) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (Remote.configured(ctx) && Remote.isUpdateLaunch(ctx)) news = Remote.whatsNew(ctx) }
+    if (news.isNotEmpty() && st.update == null) GlassDialog(
+        onDismiss = { Remote.whatsNewSeen(ctx); news = emptyList() }, title = stringResource(R.string.f_whats_new), emoji = E3.Sparkles,
+        confirm = { GlassTextAction(stringResource(R.string.f_close), { Remote.whatsNewSeen(ctx); news = emptyList() }) },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            news.take(3).forEach { n -> Text((if (n.name.isNotBlank()) n.name + " — " else "") + n.notes, style = Glass.type.callout) }
+        }
+    }
     if (feedback) FeedbackSheet { Remote.feedbackOpen.value = false }
 }
 
