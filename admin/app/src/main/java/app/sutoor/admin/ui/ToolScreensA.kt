@@ -230,10 +230,10 @@ private fun ExperimentCard(e: JSONObject) {
             val rate = st?.optDouble("rate") ?: 0.0
             Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("${v.optString("name")} · ${v.optInt("pct")}%", style = Glass.type.subhead, modifier = Modifier.weight(1f))
-                Text(t("أخطاء ", "errors ") + "%.1f%%".format(rate * 100) + if (st != null) " / ${st.optInt("ok") + st.optInt("err")}" else "", style = Glass.type.caption, color = if (rate > maxErr) statusColor("block") else Glass.colors.textSecondary)
+                Text(t("أخطاء ", "errors ") + f1(rate * 100) + "%" + if (st != null) " / ${st.optInt("ok") + st.optInt("err")}" else "", style = Glass.type.caption, color = if (rate > maxErr) statusColor("block") else Glass.colors.textSecondary)
             }
         }
-        Note(t("الحد: ", "Limit: ") + "%.1f%%".format(maxErr * 100) + " · " + t("أدنى عينة ", "min samples ") + (e.optJSONObject("autoStop")?.optInt("minSamples") ?: 200))
+        Note(t("الحد: ", "Limit: ") + f1(maxErr * 100) + "%" + " · " + t("أدنى عينة ", "min samples ") + (e.optJSONObject("autoStop")?.optInt("minSamples") ?: 200))
         if (status == "stopped" && !e.isNull("stoppedReason")) Note(t("أوقف: ", "Stopped: ") + e.optString("stoppedReason"), statusColor("block"))
         val tStart = t("تشغيل التجربة", "Start experiment"); val tStop = t("إيقاف التجربة", "Stop experiment"); val tDel = t("حذف التجربة", "Delete experiment")
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

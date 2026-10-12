@@ -54,7 +54,9 @@ fun JSONArray?.strings(): List<String> = if (this == null) emptyList() else (0 u
 fun JSONObject.str(k: String): String = if (isNull(k)) "" else optString(k)
 fun JSONObject.longOrNull(k: String): Long? = if (isNull(k) || !has(k)) null else optLong(k)
 fun fmtTime(ms: Long): String = if (ms <= 0) "—" else SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(ms))
-fun fmtBytes(b: Long): String = when { b > 1_000_000 -> "%.1f MB".format(b / 1e6); b > 1000 -> "%.0f KB".format(b / 1e3); else -> "$b B" }
+fun fmtBytes(b: Long): String = when { b > 1_000_000 -> String.format(Locale.US, "%.1f MB", b / 1e6); b > 1000 -> String.format(Locale.US, "%.0f KB", b / 1e3); else -> "$b B" }
+/** One decimal with Latin digits (numbers stay consistent next to Latin ids and versions). */
+fun f1(d: Double): String = String.format(Locale.US, "%.1f", d)
 
 sealed interface Load<out T> { data object Loading : Load<Nothing>; data class Ok<T>(val v: T) : Load<T>; data class Err(val msg: String) : Load<Nothing> }
 

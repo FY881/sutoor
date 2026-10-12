@@ -69,9 +69,9 @@ fun AlertsTool() {
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
                                 Text(a.optString("key") + " · " + a.optString("today"), style = Glass.type.subhead)
-                                Text(fmtTime(a.optLong("ts")) + " · " + t("متوسط 7 أيام ", "7-day avg ") + "%.1f".format(a.optDouble("avg7")), style = Glass.type.caption, color = Glass.colors.textSecondary)
+                                Text(fmtTime(a.optLong("ts")) + " · " + t("متوسط 7 أيام ", "7-day avg ") + f1(a.optDouble("avg7")), style = Glass.type.caption, color = Glass.colors.textSecondary)
                             }
-                            Pill(a.optString("kind"), statusColor("block"))
+                            Pill(if (a.optString("kind") == "quota") t("الحصة", "quota") else t("ارتفاع أخطاء", "error spike"), statusColor("block"))
                         }
                     }
                     KeyValue(t("مسودات بانتظارك", "Drafts waiting"), j.optInt("pendingDrafts").toString())

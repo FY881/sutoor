@@ -221,7 +221,7 @@ fun CoverageTool() {
                     Note(t("المصدر: ", "Generated: ") + rep.optString("generatedAt"))
                     rep.optJSONArray("locales").objects().sortedBy { it.optDouble("pct") }.forEach { l ->
                         val pct = l.optDouble("pct")
-                        Bar(l.optString("locale") + " · " + "%.1f%%".format(pct), l.optInt("translated"), rep.optInt("total"), color = if (pct >= 100) statusColor("ok") else if (pct >= 95) statusColor("warn") else statusColor("block"))
+                        Bar(l.optString("locale") + " · " + f1(pct) + "%", l.optInt("translated"), rep.optInt("total"), color = if (pct >= 100) statusColor("ok") else if (pct >= 95) statusColor("warn") else statusColor("block"))
                         val missing = l.optJSONArray("missing").strings()
                         if (missing.isNotEmpty()) Text(t("ناقص: ", "Missing: ") + missing.take(4).joinToString(", ") + if (missing.size > 4) " …" else "", style = Glass.type.caption, color = Glass.colors.textSecondary)
                     }
@@ -261,7 +261,7 @@ private fun FeedbackCard(f: JSONObject) {
     val catLabel = when (cat) { "bug" -> t("خلل", "Bug"); "idea" -> t("فكرة", "Idea"); "format" -> t("صيغة", "Format"); "question" -> t("سؤال", "Question"); else -> t("أخرى", "Other") }
     val tMark = t("تحديث حالة الملاحظة", "Update feedback status")
     val tDraft = t("مسودة رد من وكيل الدعم", "Draft a reply with the support agent")
-    Panel(catLabel, when (cat) { "bug" -> E3.Warning; "idea" -> E3.LightBulb; "format" -> E3.PageFacingUp; else -> E3.SpeechBalloon }, trailing = { Pill(f.optString("status"), statusColor(if (f.optString("status") == "new") "pending" else "ok")) }) {
+    Panel(catLabel, when (cat) { "bug" -> E3.Warning; "idea" -> E3.LightBulb; "format" -> E3.PageFacingUp; else -> E3.SpeechBalloon }, trailing = { Pill(when (f.optString("status")) { "new" -> t("جديدة", "new"); "read" -> t("مقروءة", "read"); "answered" -> t("تم الرد", "answered"); else -> t("مغلقة", "closed") }, statusColor(if (f.optString("status") == "new") "pending" else "ok")) }) {
         Text(f.optString("message"), style = Glass.type.callout)
         Text(listOfNotNull("v" + f.optString("vc"), "API " + f.optString("sdk"), f.optString("model").takeIf { it.isNotBlank() }, f.optString("format").takeIf { it.isNotBlank() }?.uppercase(), fmtTime(f.optLong("ts"))).joinToString(" · "), style = Glass.type.caption, color = Glass.colors.textSecondary, modifier = Modifier.padding(top = 4.dp))
         Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
