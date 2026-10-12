@@ -1,6 +1,7 @@
 package app.sutoor.reader.reader
 
 import androidx.compose.animation.AnimatedVisibility
+import app.sutoor.reader.i18n.localDigits // [track-c]
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -173,7 +174,7 @@ private fun ReaderTopBar(h: ReaderHost, tint: Color, onSearch: () -> Unit, onNav
                 ui.chapter.value.isNotBlank() -> ui.chapter.value
                 else -> ""
             }
-            if (section.isNotBlank()) Text(section + (if (info != null && ui.chapter.value.isNotBlank()) " · ${ui.chapter.value}" else ""), style = Glass.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (section.isNotBlank()) Text(localDigits(section) + (if (info != null && ui.chapter.value.isNotBlank()) " · ${ui.chapter.value}" else ""), /* [track-c] digits */ style = Glass.type.caption, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -273,7 +274,7 @@ private fun PageFooter(h: ReaderHost, fg: Color, modifier: Modifier) {
     val vertical = if (ui.isFixed.value) s.pdfScroll else s.scroll
     val style = if (vertical) s.indicatorVer else s.indicatorHor
     val of = stringResource(R.string.of)
-    val text = PageIndicator.label(style, ui.position.intValue, ui.totalPositions.intValue, ui.progression.value, of)
+    val text = localDigits(PageIndicator.label(style, ui.position.intValue, ui.totalPositions.intValue, ui.progression.value, of)) // [track-c] digits
     if (style == "none" && !s.showClock) return
     val col = fg.copy(alpha = 0.55f)
     Column(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 3.dp), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -1,5 +1,9 @@
 package app.sutoor.reader.i18n
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import java.util.Locale
 
 /**
@@ -51,3 +55,14 @@ object Numerals {
         else -> Locale.Builder().setLocale(locale).setUnicodeLocaleKeyword("nu", "latn").build()
     }
 }
+
+/** #61 — rewrites the digits of a UI string to the user's chosen digit style (Settings › Language › Digits). */
+@Composable
+fun localDigits(s: String): String {
+    val ctx = LocalContext.current
+    val st by I18nPrefs.of(ctx).settings.collectAsState()
+    return Numerals.apply(s, Numerals.resolve(st.numerals, ctx.resources.configuration.locales[0]))
+}
+
+fun localDigits(ctx: android.content.Context, s: String): String =
+    Numerals.apply(s, Numerals.resolve(I18nPrefs.of(ctx).settings.value.numerals, ctx.resources.configuration.locales[0]))

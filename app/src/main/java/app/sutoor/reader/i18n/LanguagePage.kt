@@ -32,7 +32,7 @@ import java.util.Locale
  * Debug builds add the pseudo-locales en-XA (accented, long) and ar-XB (mirrored) to catch hard-coded text and RTL bugs.
  */
 @Composable
-fun LanguagePage(current: String, onPick: (String) -> Unit, prefs: I18nPrefs = I18nPrefs.of(LocalContext.current), today: LocalDate = LocalDate.now()) {
+fun LanguagePage(current: String, onPick: (String) -> Unit, prefs: I18nPrefs = I18nPrefs.of(LocalContext.current), today: LocalDate = LocalDate.now(), showLearning: Boolean = true) {
     val c = Glass.colors
     val ctx = LocalContext.current
     val uiLocale = ctx.resources.configuration.locales[0]
@@ -80,6 +80,7 @@ fun LanguagePage(current: String, onPick: (String) -> Unit, prefs: I18nPrefs = I
             GlassSwitchRow(stringResource(R.string.c_verse_links), s.verseLinks, { v -> prefs.update { it.copy(verseLinks = v) } })
             GlassSwitchRow(stringResource(R.string.c_hyphenation), s.hyphenation, { v -> prefs.update { it.copy(hyphenation = v) } }, subtitle = stringResource(R.string.c_hyphenation_sub))
         }
+        if (showLearning) LearningSection()
     }
 }
 

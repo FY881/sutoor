@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.sutoor.reader.R
+import app.sutoor.reader.i18n.BookLanguageSection // [track-c]
 import app.sutoor.reader.app
 import app.sutoor.reader.data.*
 import app.sutoor.reader.data.Annotation
@@ -83,6 +84,7 @@ fun AboutDocScreen(bookId: Long, onBack: () -> Unit, onRead: (Book) -> Unit, act
             b.genre?.takeIf { it.isNotBlank() }?.let { g -> item { Field(g, stringResource(R.string.genre)) } }
             b.annotation?.takeIf { it.isNotBlank() }?.let { a -> item { Field(android.text.Html.fromHtml(a, 0).toString().trim(), stringResource(R.string.annotation), maxLines = 12) } }
             item { Field(languageName(b.language ?: LibraryModel.guessLanguage(b.title)), stringResource(R.string.doc_language)) }
+            item { BookLanguageSection(b.key, b.language) } // [track-c] per-book direction, diacritics, detected language
             item {
                 val read = if (b.lastReadAt > 0) stringResource(R.string.last_read_value, (b.progression * 100).toInt(), DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(b.lastReadAt)))
                 else stringResource(R.string.not_read_yet)
