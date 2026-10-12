@@ -97,33 +97,45 @@ class PrefsD(context: Context) {
     fun setAudioAnchors(uri: String, s: String) = edit { putString("ab_sync_${uri.hashCode()}", s) }
 }
 
-/** Reading sessions and finished books (#108, #111, #112, #114). Own DB file, version 1. */
-class StatsDb(context: Context) : SQLiteOpenHelper(context, "sutoor_stats.db", null, 1) {
+/**
+ * Reading sessions and finished books (#108, #111, #112, #114). Own DB file `sutoor_stats.db` (NOT the shared Db.kt):
+ * v1 sessions + finished; v2 adds `profile` (Track A family profiles — every query is scoped to the active profile).
+ */
+class StatsDb(context: Context) : SQLiteOpenHelper(context, "sutoor_stats.db", null, 2) {
     private val _changes = MutableStateFlow(0L)
     val changes: StateFlow<Long> = _changes
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
             """CREATE TABLE sessions(id INTEGER PRIMARY KEY AUTOINCREMENT, book_id INTEGER NOT NULL, start INTEGER NOT NULL, end INTEGER NOT NULL,
-            seconds INTEGER NOT NULL, pages INTEGER NOT NULL, words INTEGER NOT NULL, lang TEXT, day INTEGER NOT NULL)""",
+            seconds INTEGER NOT NULL, pages INTEGER NOT NULL, words INTEGER NOT NULL, lang TEXT, day INTEGER NOT NULL, profile INTEGER NOT NULL DEFAULT 0)""",
         )
         db.execSQL("CREATE INDEX sessions_day ON sessions(day)")
         db.execSQL("CREATE INDEX sessions_book ON sessions(book_id)")
-        db.execSQL("CREATE TABLE finished(book_id INTEGER PRIMARY KEY, day INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE finished(book_id INTEGER NOT NULL, day INTEGER NOT NULL, profile INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(book_id, profile))")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE sessions ADD COLUMN profile INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("CREATE TABLE finished2(book_id INTEGER NOT NULL, day INTEGER NOT NULL, profile INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(book_id, profile))")
+            db.execSQL("INSERT INTO finished2(book_id, day) SELECT book_id, day FROM finished")
+            db.execSQL("DROP TABLE finished"); db.execSQL("ALTER TABLE finished2 RENAME TO finished")
+        }
+    }
+
+    private fun profile() = app.sutoor.reader.plus.TrackDProfile.current()
 
     fun add(s: Session): Long {
         val id = writableDatabase.insert("sessions", null, ContentValues().apply {
             put("book_id", s.bookId); put("start", s.start); put("end", s.end); put("seconds", s.seconds); put("pages", s.pages)
-            put("words", s.words); put("lang", s.lang); put("day", s.day)
+            put("words", s.words); put("lang", s.lang); put("day", s.day); put("profile", profile())
         })
         _changes.value = System.nanoTime(); return id
     }
 
     fun sessions(fromDay: Long = Long.MIN_VALUE, bookId: Long? = null): List<Session> {
-        val where = StringBuilder("day>=?"); val args = mutableListOf(fromDay.toString())
+        val where = StringBuilder("day>=? AND profile=?"); val args = mutableListOf(fromDay.toString(), profile().toString())
         if (bookId != null) { where.append(" AND book_id=?"); args += bookId.toString() }
         return readableDatabase.rawQuery("SELECT id, book_id, start, end, seconds, pages, words, lang, day FROM sessions WHERE $where ORDER BY start", args.toTypedArray()).use { c ->
             val out = ArrayList<Session>(c.count)
@@ -133,10 +145,10 @@ class StatsDb(context: Context) : SQLiteOpenHelper(context, "sutoor_stats.db", n
     }
 
     fun markFinished(bookId: Long, day: Long) {
-        writableDatabase.execSQL("INSERT OR IGNORE INTO finished(book_id, day) VALUES(?, ?)", arrayOf<Any>(bookId, day)); _changes.value = System.nanoTime()
+        writableDatabase.execSQL("INSERT OR IGNORE INTO finished(book_id, day, profile) VALUES(?, ?, ?)", arrayOf<Any>(bookId, day, profile())); _changes.value = System.nanoTime()
     }
 
-    fun finished(): List<Pair<Long, Long>> = readableDatabase.rawQuery("SELECT book_id, day FROM finished ORDER BY day", null).use { c ->
+    fun finished(): List<Pair<Long, Long>> = readableDatabase.rawQuery("SELECT book_id, day FROM finished WHERE profile=? ORDER BY day", arrayOf(profile().toString())).use { c ->
         val out = ArrayList<Pair<Long, Long>>(); while (c.moveToNext()) out += c.getLong(0) to c.getLong(1); out
     }
 

@@ -69,7 +69,7 @@ class AiClient(private val context: Context) {
 
     /** Pre-flight: everything that can refuse before any byte leaves the phone. */
     fun gate(task: AiTask, text: String, feature: PlusFeature? = null): AiResult.Refused? {
-        if (!prefs.aiEnabled) return AiResult.Refused(AiResult.Reason.DISABLED)
+        if (!prefs.aiEnabled || !app.sutoor.reader.plus.TrackDModes.aiAllowed()) return AiResult.Refused(AiResult.Reason.DISABLED)
         if (QuranGuard.check(text) == QuranGuard.Verdict.QURAN && task in setOf(AiTask.EXPLAIN, AiTask.SIMPLIFY, AiTask.SUMMARY, AiTask.PREVIOUSLY, AiTask.QUIZ)) return AiResult.Refused(AiResult.Reason.QURAN)
         if (feature != null && !plus.has(feature)) return AiResult.Refused(AiResult.Reason.PLUS_ONLY)
         return null
@@ -83,6 +83,8 @@ class AiClient(private val context: Context) {
             "proxy" -> if (prefs.aiProxyUrl.isBlank()) return AiResult.Refused(AiResult.Reason.PROXY_NOT_DEPLOYED)
             "key" -> if (!configured()) return AiResult.Refused(AiResult.Reason.NO_PROVIDER)
         }
+        val target = if (prefs.aiProvider == "key") endpoint() else prefs.aiProxyUrl
+        if (!app.sutoor.reader.plus.TrackDNet.allowed("ai", target)) return AiResult.Refused(AiResult.Reason.OFFLINE)
         val today = TrackD.today()
         if (!AiQuota.canUse(state(), today, limit())) return AiResult.Refused(AiResult.Reason.QUOTA)
         val r = withContext(Dispatchers.IO) {
@@ -118,7 +120,7 @@ class AiClient(private val context: Context) {
     }
 
     private fun post(url: String, json: String, headers: Map<String, String>): Pair<Int, String> {
-        val c = URL(url).openConnection() as HttpURLConnection
+        val c = app.sutoor.reader.plus.TrackDNet.open("ai", url)
         try {
             c.requestMethod = "POST"; c.connectTimeout = 15_000; c.readTimeout = 60_000; c.doOutput = true
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8")
@@ -127,6 +129,7 @@ class AiClient(private val context: Context) {
             val code = c.responseCode
             val stream = if (code in 200..299) c.inputStream else c.errorStream
             val text = stream?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
+            runCatching { app.sutoor.reader.plus.TrackDNet.log("ai", c.url.host, (json.length + text.length).toLong()) }
             return code to text
         } finally { c.disconnect() }
     }
