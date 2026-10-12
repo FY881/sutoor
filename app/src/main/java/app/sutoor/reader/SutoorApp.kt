@@ -1,5 +1,6 @@
 package app.sutoor.reader
 
+import app.sutoor.reader.modes.ModeController // [track-e]
 import android.app.Application
 import android.content.Context
 import android.graphics.Bitmap
@@ -43,7 +44,7 @@ class SutoorApp : Application() {
         prefs = Prefs(this)
         repo = Repo(this)
         library = Library(this, repo, prefs)
-        app.sutoor.reader.modes.ModeController.init(this) // [track-e] restores active modes + their theme
+        ModeController.init(this) // [track-e] restores active modes + their theme
     }
 }
 
