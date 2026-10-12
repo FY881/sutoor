@@ -168,7 +168,7 @@ class FormatsTest {
         val raw = WordDoc.extractText(bytes)
         assertTrue(raw, raw.contains("مرحبا بالعالم من وورد"))
         val b = FormatRouter.convert(BookFormat.DOC, bytes, "w.doc")
-        assertTrue(allText(b).contains("Second paragraph"))
+        assertTrue(raw + " || " + allText(b), allText(b).contains("Second paragraph"))
         assertValidEpub(b)
     }
 
@@ -215,7 +215,7 @@ class FormatsTest {
     }
 
     @Test fun sevenZipComicRepackedToCbzInNaturalOrder() {
-        val f = File.createTempFile("c", ".cb7")
+        val f = File.createTempFile("comic", ".cb7")
         SevenZOutputFile(f).use { o ->
             listOf("page10.png", "page2.png", "page1.png", "notes.txt").forEach { n ->
                 val e = o.createArchiveEntry(File(n), n); o.putArchiveEntry(e); o.write(png1x1); o.closeArchiveEntry()
