@@ -193,7 +193,10 @@ object WordDoc {
     fun convert(bytes: ByteArray, title: String): BookContent {
         val text = extractText(bytes)
         val cfbTitle = runCatching { summaryTitle(Cfb(bytes)) }.getOrNull()
-        val c = Converters.txt(text, cfbTitle ?: title)
+        // Word paragraphs end with \r: make each one its own paragraph (blank-line separated) so the TXT
+        // converter never merges a document into one block.
+        val paras = text.split('\n').map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n\n")
+        val c = Converters.txt(paras, cfbTitle ?: title)
         return c
     }
 
