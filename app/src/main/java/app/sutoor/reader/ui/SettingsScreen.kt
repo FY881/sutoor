@@ -95,6 +95,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                     Group {
                         NavRow(stringResource(R.string.st_language), languageLabel(a.language)) { page = "language" }
                         NavRow(stringResource(R.string.st_about), "${BuildConfig.VERSION_NAME}") { page = "about" }
+                        app.sutoor.reader.remote.RemoteSettingsRows() // [track-f] anonymous metrics opt-in + id reset
                     }
                 }
                 "scan" -> {

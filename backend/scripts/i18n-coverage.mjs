@@ -18,11 +18,11 @@ const names = (dir) => {
   return out;
 };
 const base = names(join(res, "values"));
-const locales = existsSync(res) ? readdirSync(res).filter((d) => /^values-([a-z]{2,3})(-r[A-Z]{2})?$/.test(d)) : [];
+const locales = existsSync(res) ? readdirSync(res).filter((d) => /^values-(([a-z]{2,3})(-r[A-Z]{2})?|b\+[a-z]{2,3})$/.test(d)) : [];
 const report = { generatedAt: new Date().toISOString(), base: "ar", total: base.size, locales: [] };
 for (const d of locales.sort()) {
   const have = names(join(res, d));
   const missing = [...base.keys()].filter((k) => !have.has(k));
-  report.locales.push({ locale: d.slice(7), translated: base.size - missing.length, pct: base.size ? Math.round((1000 * (base.size - missing.length)) / base.size) / 10 : 100, missing: missing.slice(0, 200) });
+  report.locales.push({ locale: d.slice(7).replace(/^b\+/, ""), translated: base.size - missing.length, pct: base.size ? Math.round((1000 * (base.size - missing.length)) / base.size) / 10 : 100, missing: missing.slice(0, 200) });
 }
 process.stdout.write(JSON.stringify(report, null, 2) + "\n");

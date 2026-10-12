@@ -110,6 +110,7 @@ class MainActivity : AppCompatActivity() {
                     dismiss = { GlassTextAction(stringResource(R.string.cancel), { supportOpen.value = false }, Glass.colors.textSecondary) }) {
                     Text(stringResource(R.string.support_body))
                 }
+                app.sutoor.reader.remote.RemoteOverlay() // [track-f] backend broadcasts, version rules, maintenance, feedback sheet
             }
         }
         handleIntent(intent)
@@ -123,6 +124,7 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         hasAccess.value = app.library.hasAllFilesAccess()
+        app.sutoor.reader.remote.Remote.refreshIfStale(this) // [track-f] remote config (cached, fail-open, no-op until a backend URL is set)
         if (app.prefs.onboarded && app.prefs.app.value.autoScan) rescan()
     }
 
@@ -182,6 +184,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun feedback() {
+        if (app.sutoor.reader.remote.Remote.openFeedback(this)) return // [track-f] in-app feedback (#195) when the backend is live; e-mail otherwise
         val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:")).putExtra(Intent.EXTRA_SUBJECT, "Sutoor ${app.packageManager.getPackageInfo(packageName, 0).versionName} feedback")
         if (!TextActions.start(this, i)) Toast.makeText(this, R.string.op_failed, Toast.LENGTH_SHORT).show()
     }
