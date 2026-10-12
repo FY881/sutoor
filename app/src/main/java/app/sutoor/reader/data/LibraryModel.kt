@@ -82,7 +82,7 @@ object LibraryModel {
         val t = q.trim()
         if (t.isEmpty()) return list
         // [track-a] #12 Arabic-aware matching (hamza/ya/ta-marbuta/tashkeel/«ال» insensitive)
-        return list.filter { ArabicText.matches(t, it.title, it.author, it.fileName, it.series) }
+        return list.filter { AR.matches(t, it.title, it.author, it.fileName, it.series) }
     }
 
     fun applyFilters(list: List<Book>, filters: Set<LibFilter>, collections: Map<Long, Set<Long>>): List<Book> = list.filter { b ->
