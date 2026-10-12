@@ -103,6 +103,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
     private var flipAdapter: DirectionalNavigationAdapter? = null
     private var flipKey: String? = null
     private var tts: ReaderTts? = null
+    private var trackDr: app.sutoor.reader.tts.TrackDReader? = null // [track-d]
     private var dragStartBrightness = 0.5f
 
     override val ui = ReaderUiState()
@@ -222,6 +223,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         ui.toc.value = flatten(pub.tableOfContents.ifEmpty { pub.readingOrder })
         ui.ready.value = true
         ui.ttsAvailable.value = kind == Kind.EPUB
+        trackDr = app.sutoor.reader.tts.TrackDReader(this, this, book, pub, kind != Kind.EPUB, tts, ui).also { it.attach(container.parent as ViewGroup) } // [track-d]
         if (!prefs.hintsShown) ui.hintStep.intValue = 0
         lifecycleScope.launch {
             positions = runCatching { pub.positions() }.getOrDefault(emptyList())
@@ -234,6 +236,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
         lifecycleScope.launch {
             nav.currentLocator.collect { loc ->
                 ui.locator.value = loc
+                trackDr?.onLocator(loc) // [track-d]
                 ui.progression.value = loc.locations.totalProgression ?: 0.0
                 ui.position.intValue = loc.locations.position ?: 0
                 ui.chapter.value = loc.title ?: ui.toc.value.firstOrNull { it.second.url().toString().substringBefore('#') == loc.href.toString().substringBefore('#') }?.second?.title.orEmpty()
@@ -519,6 +522,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
             add(1006, 5, R.string.web_search, false)
             add(1007, 6, R.string.share, false)
             add(1008, 7, R.string.read_aloud_selected, false)
+            if (app.sutoor.reader.stats.TrackD.prefs(this@ReaderActivity).aiEnabled) add(1009, 8, R.string.d_ai, false) // [track-d]
             return true
         }
         override fun onPrepareActionMode(mode: ActionMode, menu: Menu) = false
@@ -531,6 +535,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
                 1005 -> addQuote(true)
                 1006 -> withSelection { webSearch(it) }
                 1007 -> withSelection { shareText(TextActions.quoteText(it, book.title, book.author, null)) }
+                1009 -> withSelection { trackDr?.openAi(it) } // [track-d]
                 1008 -> lifecycleScope.launch {
                     val sel = (navigator as? SelectableNavigator)?.currentSelection()
                     (navigator as? SelectableNavigator)?.clearSelection()
@@ -612,8 +617,10 @@ class ReaderActivity : AppCompatActivity(), ReaderHost {
     }
     private fun clearTtsDecoration() { lifecycleScope.launch { (navigator as? DecorableNavigator)?.applyDecorations(emptyList(), GROUP_TTS) } }
 
-    override fun onPause() { super.onPause(); tts?.pause() } // free tier: foreground read-aloud only (ReadEra parity)
-    override fun onDestroy() { tts?.shutdown(); super.onDestroy() }
+    override fun onPause() { super.onPause(); if (trackDr?.keepPlaying() != true) tts?.pause(); trackDr?.onPause() } // free tier: foreground read-aloud only; Plus keeps reading [track-d]
+    override fun onResume() { super.onResume(); trackDr?.onResume() } // [track-d]
+    override fun trackD(action: String) { trackDr?.open(action) } // [track-d]
+    override fun onDestroy() { trackDr?.close(); tts?.shutdown(); super.onDestroy() }
 
     // ------------------------------------------------------------------ book & app
     override fun openGeneralSettings() { startActivity(SettingsActivity.intent(this)) }

@@ -91,6 +91,7 @@ fun AboutDocScreen(bookId: Long, onBack: () -> Unit, onRead: (Book) -> Unit, act
             item { Field("${b.format.label}, ${LibraryModel.humanSize(b.size)}", stringResource(R.string.format_size)) }
             item { Field(b.key, stringResource(R.string.file_identifier)) }
             item { Field(b.path, stringResource(R.string.file_path), maxLines = 4) }
+            item { app.sutoor.reader.stats.BookStatsCard(remember(changes, bookId) { app.sutoor.reader.stats.TrackDStats.bookStats(ctx, bookId, b.progression, app.sutoor.reader.stats.TrackD.prefs(ctx).totalPositions(bookId)) }) } // [track-d] #114
             if (b.modifiedAt > 0) item { Field(DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(b.modifiedAt)), stringResource(R.string.modified_time)) }
             item {
                 GlassCard(Modifier.fillMaxWidth(), onClick = { review = true }, elevation = 2.dp, padding = PaddingValues(14.dp)) {

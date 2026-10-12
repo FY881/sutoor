@@ -189,6 +189,9 @@ private fun ReaderMenu(h: ReaderHost, open: Boolean, dismiss: () -> Unit, onDial
         GlassMenuItem(stringResource(R.string.add_to_have_read), { dismiss(); h.setFlag("have_read", b?.haveRead != true) }, checked = b?.haveRead == true)
         GlassMenuItem(stringResource(R.string.sec_collections), { dismiss(); onDialog("collections") })
         GlassMenuItem(stringResource(R.string.about_document), { dismiss(); h.openAboutDocument() })
+        if (app.sutoor.reader.stats.TrackD.prefs(androidx.compose.ui.platform.LocalContext.current).aiEnabled) GlassMenuItem(stringResource(R.string.d_menu_ai), { dismiss(); h.trackD("ai") }) // [track-d]
+        GlassMenuItem(stringResource(R.string.d_menu_listen), { dismiss(); h.trackD("listen") }) // [track-d]
+        GlassMenuItem(stringResource(R.string.d_menu_stats), { dismiss(); h.trackD("stats") }) // [track-d]
         GlassMenuItem(stringResource(R.string.export_notes), { dismiss(); h.exportNotes() })
         GlassMenuItem(stringResource(R.string.day_night), { dismiss(); h.toggleDayNight() })
         GlassMenuItem(stringResource(R.string.move_to_trash), { dismiss(); h.moveToTrash() })
@@ -354,11 +357,11 @@ private fun TtsPlayer(h: ReaderHost, tint: Color, modifier: Modifier) {
             GlassBarIcon(onClick = { h.ttsNext() }, contentDescription = stringResource(R.string.next)) { Icon(Icons.Default.SkipNext, null, tint = c.text) }
             GlassBarIcon(onClick = { h.ttsStop() }, contentDescription = stringResource(R.string.stop)) { Icon(Icons.Default.Stop, null, tint = c.text) }
             Spacer(Modifier.weight(1f))
-            GlassTextAction("%.2gx".format(s.ttsRate), {
-                val steps = listOf(0.75f, 1f, 1.25f, 1.5f, 2f)
-                val nx = steps.firstOrNull { it > s.ttsRate + 0.01f } ?: steps.first()
+            GlassTextAction(app.sutoor.reader.tts.TtsSpeeds.label(s.ttsRate), { // [track-d] 0.5×…3× (#90)
+                val nx = app.sutoor.reader.tts.TtsSpeeds.next(s.ttsRate)
                 h.updateSettings { it.copy(ttsRate = nx) }
             }, c.text)
+            GlassBarIcon(onClick = { h.trackD("listen") }, contentDescription = stringResource(R.string.d_menu_listen)) { Icon(Icons.Default.Tune, null, tint = c.text) } // [track-d]
             Box {
                 Row(Modifier.clip(RoundedCornerShape(50)).clickable { timerMenu = true }.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Outlined.Timer, stringResource(R.string.tts_timer), tint = if (ui.ttsEndAt.longValue > 0) c.accent else c.text)

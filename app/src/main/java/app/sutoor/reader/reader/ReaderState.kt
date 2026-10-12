@@ -101,4 +101,6 @@ interface ReaderHost {
     fun setFlag(column: String, value: Boolean)
     fun setReview(rating: Int, text: String?)
     fun hintsDone()
+    /** [track-d] Opens a Track D sheet in the reader: "ai", "listen", "stats". */
+    fun trackD(action: String) {}
 }

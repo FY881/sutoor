@@ -85,6 +85,9 @@ dependencies {
     // Glass: real backdrop blur + Liquid-Glass refraction (Apache-2.0, github.com/chrisbanes/haze)
     implementation("dev.chrisbanes.haze:haze-blur:2.0.1")
     implementation("dev.chrisbanes.haze:haze-glass:2.0.1")
+    // [track-d] Audiobook player MP3/M4B (#98) + background session (Apache-2.0, developer.android.com/media/media3)
+    implementation("androidx.media3:media3-exoplayer:1.8.0")
+    implementation("androidx.media3:media3-session:1.8.0")
     testImplementation("junit:junit:4.13.2")
     if (screenshots) {
         testImplementation("org.robolectric:robolectric:4.17")
