@@ -99,6 +99,14 @@
         </activity-alias>
         <!-- [track-e] design, themes, icons, modes, surprises -->
         <activity android:name=".ui.design.DesignActivity" android:exported="false"/>
+        <service android:name=".modes.FocusTileService" android:exported="true" android:label="@string/e_tile_focus"
+            android:icon="@drawable/ic_e_mono_glyph" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+        </service>
+        <service android:name=".modes.NightTileService" android:exported="true" android:label="@string/e_tile_night"
+            android:icon="@drawable/ic_e_mono_glyph" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+        </service>
         <activity android:name=".reader.ReaderActivity" android:exported="false"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:theme="@style/Theme.Sutoor"/>

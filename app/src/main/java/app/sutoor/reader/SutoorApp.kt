@@ -43,6 +43,7 @@ class SutoorApp : Application() {
         prefs = Prefs(this)
         repo = Repo(this)
         library = Library(this, repo, prefs)
+        app.sutoor.reader.modes.ModeController.init(this) // [track-e] restores active modes + their theme
     }
 }
 
