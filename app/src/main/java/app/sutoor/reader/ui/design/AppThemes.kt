@@ -10,7 +10,7 @@ package app.sutoor.reader.ui.design
  */
 enum class Tier { FREE, PLUS }
 
-enum class ThemeKind { NORMAL, FLAT, DYNAMIC, SEASONAL, CELEBRATION, CUSTOM }
+enum class ThemeKind { NORMAL, FLAT, DYNAMIC, SEASONAL, CELEBRATION, CUSTOM, KIDS }
 
 data class AppThemeSpec(
     val id: String,
@@ -82,10 +82,14 @@ object AppThemes {
             mesh = listOf(c(0xFF1E5A4E), c(0xFF5E4A1E), c(0xFF0F3A40))),
     )
 
+    /** Track A #130 / §4 kids mode — a friendly, bright, high-contrast theme outside the 24 (free, only while kids mode is on). */
+    val kids: AppThemeSpec = AppThemeSpec("kids", 0, "ثيم الأطفال", "Kids", c(0xFFFFF7E0), c(0xFFFFFFFF), c(0xFFFFE08A), c(0xFF1E6FD9), kind = ThemeKind.KIDS,
+        mesh = listOf(c(0xFFFFC9A8), c(0xFFB8E6C9), c(0xFFB9D8FF)))
+
     val free get() = all.filter { it.tier == Tier.FREE }
     val plus get() = all.filter { it.tier == Tier.PLUS }
 
-    private val index: Map<String, AppThemeSpec> by lazy { (all + seasonal + celebration).associateBy { it.id } }
+    private val index: Map<String, AppThemeSpec> by lazy { (all + seasonal + celebration + kids).associateBy { it.id } }
 
     fun byIdOrNull(id: String): AppThemeSpec? = index[id]
     fun byId(id: String): AppThemeSpec = index[id] ?: all.first()

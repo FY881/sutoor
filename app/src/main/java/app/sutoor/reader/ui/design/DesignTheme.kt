@@ -27,8 +27,9 @@ object DesignResolver {
         return if (accepted(key)) id else null
     }
 
-    /** Final spec for an app theme id; null = keep the legacy rendering path. */
-    fun resolve(appTheme: String, s: DesignSettings, today: LocalDate, accepted: (String) -> Boolean, forceDark: Boolean?): AppThemeSpec? {
+    /** Final spec for an app theme id; null = keep the legacy rendering path. [modeTheme] (kids, Ramadan, night…) wins over everything. */
+    fun resolve(appTheme: String, s: DesignSettings, today: LocalDate, accepted: (String) -> Boolean, forceDark: Boolean?, modeTheme: String? = null): AppThemeSpec? {
+        modeTheme?.let { AppThemes.byIdOrNull(it) }?.let { return if (it.kind == ThemeKind.KIDS) it else darknessAware(it, forceDark) }
         seasonalOverlay(today, s, accepted)?.let { return darknessAware(AppThemes.byId(it), forceDark) }
         if (appTheme == CustomTheme.ID) {
             val ct = CustomTheme.fromJson(s.customThemeJson) ?: return null
@@ -48,6 +49,13 @@ object DesignResolver {
         return base.copy(id = spec.id, accent = spec.accent)
     }
 }
+
+/** A theme forced by an active mode (kids → "kids", Ramadan mode → "season_ramadan", night → "amoled"). Set by modes/ModeController. */
+object DesignModeBridge {
+    val themeOverride = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+}
+
+fun applyDesign(g: GlassColors, o: DesignOverride): GlassColors = g.withDesign(o)
 
 class DesignOverride(val built: ThemeFactory.Built?, val accent: Color?, val solid: Boolean)
 
@@ -85,8 +93,9 @@ fun rememberDesignOverride(appTheme: String, forceDark: Boolean?): DesignOverrid
     val prefs = remember(ctx) { DesignPrefs.get(ctx) }
     val s by prefs.state.collectAsState()
     val today = remember { LocalDate.now() }
-    return remember(appTheme, forceDark, s, today) {
-        val spec = DesignResolver.resolve(appTheme, s, today, { prefs.flag("season_ok_$it") }, forceDark)
+    val modeTheme by DesignModeBridge.themeOverride.collectAsState()
+    return remember(appTheme, forceDark, s, today, modeTheme) {
+        val spec = DesignResolver.resolve(appTheme, s, today, { prefs.flag("season_ok_$it") }, forceDark, modeTheme)
         if (spec != null) DesignOverride(ThemeFactory.build(spec, s.accent, s.reduceTransparency), null, false)
         else DesignOverride(null, if (appTheme == "teal" || appTheme == "classic" || appTheme in DesignResolver.legacy) Accents.byIdOrNull(s.accent)?.let { Color(it.color) } else null, s.reduceTransparency)
     }

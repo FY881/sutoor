@@ -77,12 +77,16 @@ class DesignPrefs private constructor(context: Context) {
     }
 }
 
+/** Where Plus status comes from. The integrator wires Track D's plus/Entitlements: `PlusAccess.source = PlusSource { Entitlements.isPlus() }`. */
+fun interface PlusSource { fun isPlus(): Boolean }
+
 /**
- * Plus gate for design items (#135 Plus themes, #137 builder, #139 Plus icons, #147 extra ambience, #30 curl).
- * There is no billing in 1.0 yet (Play Billing needs Omar's approval), so the gate reads an injectable provider;
- * debug builds unlock everything so every theme can be tested. Free items never depend on this.
+ * Plus gate for design items (#135 Plus themes, #137 builder, #139 Plus icons, #147 extra ambience, curl).
+ * Debug builds unlock everything so every theme can be tested ([debugUnlock] lets tests turn that off).
+ * Free items never depend on this.
  */
 object PlusAccess {
-    @Volatile var provider: () -> Boolean = { false }
-    fun isPlus(): Boolean = app.sutoor.reader.BuildConfig.DEBUG || runCatching { provider() }.getOrDefault(false)
+    @Volatile var source: PlusSource = PlusSource { false }
+    @Volatile var debugUnlock: Boolean = app.sutoor.reader.BuildConfig.DEBUG
+    fun isPlus(): Boolean = debugUnlock || runCatching { source.isPlus() }.getOrDefault(false)
 }

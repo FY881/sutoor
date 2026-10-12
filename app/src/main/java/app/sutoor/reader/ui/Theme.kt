@@ -79,6 +79,16 @@ fun SutoorTheme(appTheme: String = "teal", dynamic: Boolean = false, forceDark: 
     }
     if (useDynamic) glass = glass.copy(accent = scheme.primary, onAccent = scheme.onPrimary)
     else if (teal && accent == "brand") glass = glass.copy(accent = app.sutoor.reader.ui.glass.Brand.Amber, onAccent = Color(0xFF2B1A00))
+    // [track-e] Design 2.0: 24 themes / seasonal / kids / custom, accent and reduce transparency (ui/design/DesignTheme.kt)
+    val design = app.sutoor.reader.ui.design.rememberDesignOverride(appTheme, forceDark)
+    val built = design.built
+    if (built != null) {
+        MaterialTheme(colorScheme = built.scheme, typography = Typo) {
+            app.sutoor.reader.ui.glass.GlassTheme(dark = built.dark, family = Cairo, colors = built.glass) { app.sutoor.reader.ui.design.DesignEffects(); content() }
+        }
+        return
+    }
+    glass = app.sutoor.reader.ui.design.applyDesign(glass, design) // [track-e]
     val r = app.sutoor.reader.ui.glass.ReadEra
     val glassScheme = if (teal) scheme.copy(
         primary = glass.accent, onPrimary = glass.onAccent, secondary = r.Link,
@@ -87,6 +97,6 @@ fun SutoorTheme(appTheme: String = "teal", dynamic: Boolean = false, forceDark: 
         primaryContainer = r.Bar, onPrimaryContainer = Color.White,
     ) else scheme.copy(background = glass.meshBase, surface = glass.meshBase)
     MaterialTheme(colorScheme = glassScheme, typography = Typo) {
-        app.sutoor.reader.ui.glass.GlassTheme(dark = dark, family = Cairo, colors = glass, content = content)
+        app.sutoor.reader.ui.glass.GlassTheme(dark = dark, family = Cairo, colors = glass) { app.sutoor.reader.ui.design.DesignEffects(); content() } // [track-e]
     }
 }
