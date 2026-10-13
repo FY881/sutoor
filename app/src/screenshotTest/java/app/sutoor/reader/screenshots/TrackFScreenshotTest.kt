@@ -132,7 +132,7 @@ class TrackFScreenshotTest {
         Remote.overrideState(RemoteState(update = UpdateRule("block", "", null, "b")))
         assertFalse(Remote.enabled(ctx, "sync")) // blocked versions lose online features, never reading
         Remote.overrideState(RemoteState())
-        assertFalse(Remote.configured(ctx)) // no backend URL by default → nothing is ever sent
+        assertEquals(Remote.DEFAULT_BASE_URL.isNotEmpty(), Remote.configured(ctx)) // default backend URL baked in at release
         Remote.count(ctx, "open_epub") // opt-in is off: no-op
     }
 
