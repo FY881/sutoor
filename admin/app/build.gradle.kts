@@ -18,8 +18,8 @@ android {
         applicationId = "app.sutoor.admin"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 100 // 1.0 rc1
+        versionName = "1.0.0-rc1"
         vectorDrawables.useSupportLibrary = true
     }
     signingConfigs {
