@@ -41,19 +41,25 @@ jobs:
           cp app/build/outputs/roborazzi/*.png out/screens/ 2>/dev/null || true
           ls -la out out/screens || true
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: sutoor-admin-debug-apk
+          retention-days: 5
           path: admin/out/*.apk
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: sutoor-admin-screenshots
+          retention-days: 5
           path: admin/out/screens/*.png
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: failure()
         with:
           name: admin-test-reports
+          retention-days: 5
           path: admin/app/build/reports/tests/

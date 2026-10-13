@@ -47,23 +47,29 @@ jobs:
           ls -la out out/screens || true
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: sutoor-debug-apk
+          retention-days: 5
           path: |
             out/*.apk
             out/SHA256SUMS.txt
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: always()
         with:
           name: sutoor-screenshots
+          retention-days: 5
           path: out/screens/*.png
           if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         if: failure()
         with:
           name: test-reports
+          retention-days: 5
           path: app/build/reports/tests/

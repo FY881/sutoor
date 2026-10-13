@@ -29,6 +29,8 @@ jobs:
       - name: Translation coverage (#184) from the reader's string resources
         run: node scripts/i18n-coverage.mjs ../app/src/main/res > i18n-coverage.json && cat i18n-coverage.json
       - uses: actions/upload-artifact@v4
+        continue-on-error: true
         with:
           name: i18n-coverage
+          retention-days: 5
           path: backend/i18n-coverage.json
