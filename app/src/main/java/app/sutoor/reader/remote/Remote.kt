@@ -27,7 +27,7 @@ import java.util.UUID
  */
 object Remote {
     /** Set by the integrator after deploying backend/ (e.g. https://sutoor-control.<sub>.workers.dev). Empty = disabled. */
-    const val DEFAULT_BASE_URL = ""
+    const val DEFAULT_BASE_URL = "https://sutoor-control.sutoor.workers.dev"
     /**
      * Owner device public key (base64 raw Ed25519) that signs the pack catalog (#194). Empty = trust the key the server
      * returns (still TLS + per-file sha256). The integrator pins it after pairing the admin app.

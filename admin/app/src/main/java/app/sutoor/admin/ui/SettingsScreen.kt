@@ -42,7 +42,7 @@ fun SettingsScreen(onClose: () -> Unit) {
         item {
             Panel(t("الخادم", "Backend"), E3.Cloud) {
                 Text(t("اتركه فارغًا للعمل في الوضع التجريبي بدون خادم.", "Leave empty to use the offline demo mode."), style = Glass.type.footnote, color = Glass.colors.textSecondary)
-                GlassField(url, { url = it.trim() }, "https://sutoor-control.<account>.workers.dev")
+                GlassField(url, { url = it.trim() }, "https://sutoor-control.sutoor.workers.dev")
                 GlassField(code, { code = it.trim() }, t("رمز الربط لمرة واحدة (من الخادم)", "One-time pairing code (from the backend)"), password = false)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
                     SmallButton(t("فحص", "Test"), enabled = !busy) {
