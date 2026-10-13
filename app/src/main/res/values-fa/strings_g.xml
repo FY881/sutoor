@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">در حالت کودک در دسترس نیست.</string>
     <string name="g_tags">برچسب‌ها</string>
     <string name="g_new_tag">برچسب جدید</string>
+    <string name="g_greet_morning">صبح بخیر</string>
+    <string name="g_greet_afternoon">روز خوش</string>
+    <string name="g_greet_evening">عصر بخیر</string>
+    <string name="g_greet_night">شبی آرام</string>
+    <string name="g_greet_named">%1$s، %2$s</string>
 </resources>

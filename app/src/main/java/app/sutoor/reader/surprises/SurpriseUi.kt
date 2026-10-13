@@ -237,10 +237,16 @@ fun FromPastCard(quote: String, onDismiss: () -> Unit) {
 /** #11 greeting line. */
 @Composable
 fun GreetingLine(name: String?) {
-    val ctx = LocalContext.current
-    val ar = ctx.resources.configuration.locales[0].language == "ar"
+    // [integrator] localized in all 17 app languages (was Arabic/English only).
     val hour = remember { java.time.LocalTime.now().hour }
-    Text(Greeting.text(hour, ar, name), style = Glass.type.title3, color = Glass.colors.text)
+    val base = stringResource(when (Greeting.part(hour)) {
+        Greeting.Part.MORNING -> R.string.g_greet_morning
+        Greeting.Part.AFTERNOON -> R.string.g_greet_afternoon
+        Greeting.Part.EVENING -> R.string.g_greet_evening
+        Greeting.Part.NIGHT -> R.string.g_greet_night
+    })
+    val n = name?.trim().orEmpty()
+    Text(if (n.isEmpty()) base else stringResource(R.string.g_greet_named, base, n), style = Glass.type.title3, color = Glass.colors.text)
 }
 
 /** #9 seasonal suggestion card (once per season). */

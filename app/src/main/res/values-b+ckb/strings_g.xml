@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">لە دۆخی منداڵاندا بەردەست نییە.</string>
     <string name="g_tags">تاگەکان</string>
     <string name="g_new_tag">تاگی نوێ</string>
+    <string name="g_greet_morning">بەیانیت باش</string>
+    <string name="g_greet_afternoon">ڕۆژت باش</string>
+    <string name="g_greet_evening">ئێوارەت باش</string>
+    <string name="g_greet_night">شەوێکی هێمن</string>
+    <string name="g_greet_named">%1$s، %2$s</string>
 </resources>

@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">לא זמין במצב ילדים.</string>
     <string name="g_tags">תגיות</string>
     <string name="g_new_tag">תגית חדשה</string>
+    <string name="g_greet_morning">בוקר טוב</string>
+    <string name="g_greet_afternoon">צהריים טובים</string>
+    <string name="g_greet_evening">ערב טוב</string>
+    <string name="g_greet_night">לילה שקט</string>
+    <string name="g_greet_named">%1$s, %2$s</string>
 </resources>

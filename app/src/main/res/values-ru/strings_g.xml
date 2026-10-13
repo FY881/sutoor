@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">Недоступно в детском режиме.</string>
     <string name="g_tags">Метки</string>
     <string name="g_new_tag">Новая метка</string>
+    <string name="g_greet_morning">Доброе утро</string>
+    <string name="g_greet_afternoon">Добрый день</string>
+    <string name="g_greet_evening">Добрый вечер</string>
+    <string name="g_greet_night">Тихой ночи</string>
+    <string name="g_greet_named">%1$s, %2$s</string>
 </resources>

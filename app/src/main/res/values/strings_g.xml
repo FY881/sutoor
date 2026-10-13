@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">غير متاح في وضع الأطفال.</string>
     <string name="g_tags">الوسوم</string>
     <string name="g_new_tag">وسم جديد</string>
+    <string name="g_greet_morning">صباح الخير</string>
+    <string name="g_greet_afternoon">طاب يومك</string>
+    <string name="g_greet_evening">مساء الخير</string>
+    <string name="g_greet_night">ليلة هادئة</string>
+    <string name="g_greet_named">%1$s يا %2$s</string>
 </resources>

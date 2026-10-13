@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">Not available in kids mode.</string>
     <string name="g_tags">Tags</string>
     <string name="g_new_tag">New tag</string>
+    <string name="g_greet_morning">Good morning</string>
+    <string name="g_greet_afternoon">Good afternoon</string>
+    <string name="g_greet_evening">Good evening</string>
+    <string name="g_greet_night">A quiet night</string>
+    <string name="g_greet_named">%1$s, %2$s</string>
 </resources>

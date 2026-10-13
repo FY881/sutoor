@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">Indisponível no modo infantil.</string>
     <string name="g_tags">Etiquetas</string>
     <string name="g_new_tag">Nova etiqueta</string>
+    <string name="g_greet_morning">Bom dia</string>
+    <string name="g_greet_afternoon">Boa tarde</string>
+    <string name="g_greet_evening">Boa noite</string>
+    <string name="g_greet_night">Uma noite tranquila</string>
+    <string name="g_greet_named">%1$s, %2$s</string>
 </resources>

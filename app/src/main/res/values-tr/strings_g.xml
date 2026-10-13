@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">Çocuk modunda kullanılamaz.</string>
     <string name="g_tags">Etiketler</string>
     <string name="g_new_tag">Yeni etiket</string>
+    <string name="g_greet_morning">Günaydın</string>
+    <string name="g_greet_afternoon">İyi günler</string>
+    <string name="g_greet_evening">İyi akşamlar</string>
+    <string name="g_greet_night">Sakin bir gece</string>
+    <string name="g_greet_named">%1$s, %2$s</string>
 </resources>

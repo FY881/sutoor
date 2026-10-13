@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">儿童模式下不可用。</string>
     <string name="g_tags">标签</string>
     <string name="g_new_tag">新建标签</string>
+    <string name="g_greet_morning">早上好</string>
+    <string name="g_greet_afternoon">下午好</string>
+    <string name="g_greet_evening">晚上好</string>
+    <string name="g_greet_night">宁静的夜晚</string>
+    <string name="g_greet_named">%1$s，%2$s</string>
 </resources>

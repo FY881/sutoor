@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">بچوں کے موڈ میں دستیاب نہیں۔</string>
     <string name="g_tags">ٹیگز</string>
     <string name="g_new_tag">نیا ٹیگ</string>
+    <string name="g_greet_morning">صبح بخیر</string>
+    <string name="g_greet_afternoon">سہ پہر بخیر</string>
+    <string name="g_greet_evening">شام بخیر</string>
+    <string name="g_greet_night">پُرسکون رات</string>
+    <string name="g_greet_named">%1$s، %2$s</string>
 </resources>

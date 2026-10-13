@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">Im Kindermodus nicht verfügbar.</string>
     <string name="g_tags">Schlagwörter</string>
     <string name="g_new_tag">Neues Schlagwort</string>
+    <string name="g_greet_morning">Guten Morgen</string>
+    <string name="g_greet_afternoon">Guten Tag</string>
+    <string name="g_greet_evening">Guten Abend</string>
+    <string name="g_greet_night">Eine ruhige Nacht</string>
+    <string name="g_greet_named">%1$s, %2$s</string>
 </resources>

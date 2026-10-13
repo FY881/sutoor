@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">किड्स मोड में उपलब्ध नहीं।</string>
     <string name="g_tags">टैग</string>
     <string name="g_new_tag">नया टैग</string>
+    <string name="g_greet_morning">सुप्रभात</string>
+    <string name="g_greet_afternoon">शुभ दोपहर</string>
+    <string name="g_greet_evening">शुभ संध्या</string>
+    <string name="g_greet_night">शांत रात</string>
+    <string name="g_greet_named">%1$s, %2$s</string>
 </resources>

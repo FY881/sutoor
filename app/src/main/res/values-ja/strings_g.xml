@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">キッズモードでは利用できません。</string>
     <string name="g_tags">タグ</string>
     <string name="g_new_tag">新しいタグ</string>
+    <string name="g_greet_morning">おはようございます</string>
+    <string name="g_greet_afternoon">こんにちは</string>
+    <string name="g_greet_evening">こんばんは</string>
+    <string name="g_greet_night">静かな夜</string>
+    <string name="g_greet_named">%1$s、%2$s</string>
 </resources>

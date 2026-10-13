@@ -6,4 +6,9 @@
     <string name="g_not_in_kids">Tidak tersedia dalam mode anak.</string>
     <string name="g_tags">Tag</string>
     <string name="g_new_tag">Tag baru</string>
+    <string name="g_greet_morning">Selamat pagi</string>
+    <string name="g_greet_afternoon">Selamat siang</string>
+    <string name="g_greet_evening">Selamat malam</string>
+    <string name="g_greet_night">Malam yang tenang</string>
+    <string name="g_greet_named">%1$s, %2$s</string>
 </resources>
