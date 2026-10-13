@@ -7,6 +7,12 @@ on:
   pull_request:
     paths: ["admin/**", ".github/workflows/admin.yml"]
   workflow_dispatch:
+    inputs:
+      release_id: { description: "draft release id: upload APK + screenshots there (artifact quota fallback)", required: false, default: "" }
+      shots: { description: "space-separated screenshot base names to upload", required: false, default: "" }
+
+permissions:
+  contents: write
 
 jobs:
   admin:
@@ -40,6 +46,16 @@ jobs:
           cp app/build/outputs/apk/debug/*.apk out/ 2>/dev/null || true
           cp app/build/outputs/roborazzi/*.png out/screens/ 2>/dev/null || true
           ls -la out out/screens || true
+      - name: Release assets (artifact quota fallback)
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.release_id != ''
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p rel && for a in admin/out/*.apk; do cp "$a" "rel/SutoorAdmin-$(basename "$a")"; done
+          set -- rel/*.apk
+          for n in ${{ inputs.shots }}; do set -- "$@" admin/out/screens/$n.png; done
+          sh tools/ci/release-upload.sh "${{ inputs.release_id }}" "$@"
       - uses: actions/upload-artifact@v4
         continue-on-error: true
         if: always()
