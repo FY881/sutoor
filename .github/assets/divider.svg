@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 60" width="1200" height="60" role="img" aria-label="divider">
+<defs>
+ <linearGradient id="l" x1="0" x2="1"><stop offset="0" stop-color="#0F4C5C" stop-opacity="0"/><stop offset=".5" stop-color="#1C8BA3"/><stop offset="1" stop-color="#0F4C5C" stop-opacity="0"/></linearGradient>
+ <linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#E09F3E" stop-opacity="0"/><stop offset=".5" stop-color="#E09F3E"/><stop offset="1" stop-color="#E09F3E" stop-opacity="0"/></linearGradient>
+</defs>
+<style>.w{stroke-dasharray:14 10;animation:m 3s linear infinite} .w2{animation-direction:reverse} @keyframes m{to{stroke-dashoffset:-48}}
+.s{transform-box:fill-box;transform-origin:center;animation:sp 12s linear infinite} @keyframes sp{to{transform:rotate(360deg)}}
+.d{animation:run 5s ease-in-out infinite alternate} @keyframes run{from{transform:translateX(-420px)}to{transform:translateX(420px)}} @media (prefers-reduced-motion: reduce){*{animation:none!important}}</style>
+<path d="M40 30 C 160 14, 280 46, 400 30 S 520 18, 566 30" fill="none" stroke="url(#l)" stroke-width="2" stroke-linecap="round"/>
+<path d="M634 30 C 680 42, 800 14, 920 30 S 1040 46, 1160 30" fill="none" stroke="url(#l)" stroke-width="2" stroke-linecap="round"/>
+<path d="M120 30 H 560 M640 30 H 1080" class="w" stroke="url(#r)" stroke-width="1.4" fill="none" stroke-linecap="round" opacity=".7"/>
+<path d="M600 8 L606 18 L618 14 L614 24 L624 30 L614 36 L618 46 L606 42 L600 52 L594 42 L582 46 L586 36 L576 30 L586 24 L582 14 L594 18 Z" fill="none" stroke="#E09F3E" stroke-width="2" class="s"/>
+<circle cx="600" cy="30" r="5" fill="#E09F3E"/>
+<circle cx="600" cy="30" r="3" fill="#1C8BA3" class="d" opacity=".9"/>
+</svg>

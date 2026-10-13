@@ -6,7 +6,9 @@ name: build
 
 on:
   push:
+    paths-ignore: ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/**", ".github/assets/**"]
   pull_request:
+    paths-ignore: ["README.md", "CONTRIBUTING.md", "SECURITY.md", "docs/**", ".github/assets/**"]
   workflow_dispatch:
     inputs:
       release_id: { description: "draft release id: upload APK + screenshots there (artifact quota fallback)", required: false, default: "" }
