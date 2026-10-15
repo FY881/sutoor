@@ -11,4 +11,16 @@
     <string name="g_greet_evening">Selamat malam</string>
     <string name="g_greet_night">Malam yang tenang</string>
     <string name="g_greet_named">%1$s, %2$s</string>
+    <string name="g_air_report">Laporkan jawaban ini</string>
+    <string name="g_air_title">Laporkan jawaban AI</string>
+    <string name="g_air_why">Apa masalahnya?</string>
+    <string name="g_air_offensive">Menyinggung atau berbahaya</string>
+    <string name="g_air_wrong">Salah atau menyesatkan</string>
+    <string name="g_air_other">Lainnya</string>
+    <string name="g_air_note_hint">Tambahkan detail (opsional)</string>
+    <string name="g_air_send">Kirim laporan</string>
+    <string name="g_air_cancel">Batal</string>
+    <string name="g_air_privacy">Hanya jawaban ini, alasan, dan catatanmu yang dikirim, tidak pernah buku atau teks pilihanmu. Salinannya tetap di perangkat ini.</string>
+    <string name="g_air_thanks">Terima kasih, sudah dilaporkan.</string>
+    <string name="g_air_saved">Laporan disimpan di perangkat ini.</string>
 </resources>

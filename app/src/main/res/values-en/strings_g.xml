@@ -11,4 +11,16 @@
     <string name="g_greet_evening">Good evening</string>
     <string name="g_greet_night">A quiet night</string>
     <string name="g_greet_named">%1$s, %2$s</string>
+    <string name="g_air_report">Report this answer</string>
+    <string name="g_air_title">Report AI answer</string>
+    <string name="g_air_why">What\'s wrong with it?</string>
+    <string name="g_air_offensive">Offensive or harmful</string>
+    <string name="g_air_wrong">Wrong or misleading</string>
+    <string name="g_air_other">Something else</string>
+    <string name="g_air_note_hint">Add details (optional)</string>
+    <string name="g_air_send">Send report</string>
+    <string name="g_air_cancel">Cancel</string>
+    <string name="g_air_privacy">Only this answer, the reason and your note are sent, never the book or your selection. A copy stays on this device.</string>
+    <string name="g_air_thanks">Thanks, reported.</string>
+    <string name="g_air_saved">Report saved on this device.</string>
 </resources>

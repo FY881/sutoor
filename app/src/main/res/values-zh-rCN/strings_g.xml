@@ -11,4 +11,16 @@
     <string name="g_greet_evening">晚上好</string>
     <string name="g_greet_night">宁静的夜晚</string>
     <string name="g_greet_named">%1$s，%2$s</string>
+    <string name="g_air_report">举报此回答</string>
+    <string name="g_air_title">举报 AI 回答</string>
+    <string name="g_air_why">有什么问题？</string>
+    <string name="g_air_offensive">冒犯或有害</string>
+    <string name="g_air_wrong">错误或误导</string>
+    <string name="g_air_other">其他</string>
+    <string name="g_air_note_hint">补充说明（可选）</string>
+    <string name="g_air_send">提交举报</string>
+    <string name="g_air_cancel">取消</string>
+    <string name="g_air_privacy">只会发送此回答、原因和你的备注，绝不发送书籍内容或你选中的文字。副本保留在此设备上。</string>
+    <string name="g_air_thanks">谢谢，已举报。</string>
+    <string name="g_air_saved">举报已保存在此设备上。</string>
 </resources>

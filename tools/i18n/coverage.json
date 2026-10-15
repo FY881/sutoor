@@ -3,120 +3,120 @@
   "qualifier": "fr",
   "native": "Français",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "es": {
   "qualifier": "es",
   "native": "Español",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "de": {
   "qualifier": "de",
   "native": "Deutsch",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "pt-BR": {
   "qualifier": "pt-rBR",
   "native": "Português (Brasil)",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "tr": {
   "qualifier": "tr",
   "native": "Türkçe",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "ru": {
   "qualifier": "ru",
   "native": "Русский",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "id": {
   "qualifier": "in",
   "native": "Bahasa Indonesia",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "ms": {
   "qualifier": "ms",
   "native": "Bahasa Melayu",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "hi": {
   "qualifier": "hi",
   "native": "हिन्दी",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "zh-CN": {
   "qualifier": "zh-rCN",
   "native": "简体中文",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "ja": {
   "qualifier": "ja",
   "native": "日本語",
   "rtl": false,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "fa": {
   "qualifier": "fa",
   "native": "فارسی",
   "rtl": true,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "ur": {
   "qualifier": "ur",
   "native": "اردو",
   "rtl": true,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "he": {
   "qualifier": "iw",
   "native": "עברית",
   "rtl": true,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  },
  "ckb": {
   "qualifier": "b+ckb",
   "native": "کوردیی ناوەندی",
   "rtl": true,
-  "total": 1383,
-  "translated": 1383,
+  "total": 1400,
+  "translated": 1400,
   "missing": []
  }
 }

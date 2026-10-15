@@ -11,4 +11,16 @@
     <string name="g_greet_evening">Guten Abend</string>
     <string name="g_greet_night">Eine ruhige Nacht</string>
     <string name="g_greet_named">%1$s, %2$s</string>
+    <string name="g_air_report">Diese Antwort melden</string>
+    <string name="g_air_title">KI-Antwort melden</string>
+    <string name="g_air_why">Was stimmt damit nicht?</string>
+    <string name="g_air_offensive">Beleidigend oder schädlich</string>
+    <string name="g_air_wrong">Falsch oder irreführend</string>
+    <string name="g_air_other">Etwas anderes</string>
+    <string name="g_air_note_hint">Details hinzufügen (optional)</string>
+    <string name="g_air_send">Meldung senden</string>
+    <string name="g_air_cancel">Abbrechen</string>
+    <string name="g_air_privacy">Gesendet werden nur diese Antwort, der Grund und deine Notiz, nie das Buch oder deine Auswahl. Eine Kopie bleibt auf diesem Gerät.</string>
+    <string name="g_air_thanks">Danke, gemeldet.</string>
+    <string name="g_air_saved">Meldung auf diesem Gerät gespeichert.</string>
 </resources>

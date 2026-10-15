@@ -11,4 +11,16 @@
     <string name="g_greet_evening">ئێوارەت باش</string>
     <string name="g_greet_night">شەوێکی هێمن</string>
     <string name="g_greet_named">%1$s، %2$s</string>
+    <string name="g_air_report">ڕاپۆرتکردنی ئەم وەڵامە</string>
+    <string name="g_air_title">ڕاپۆرتکردنی وەڵامی AI</string>
+    <string name="g_air_why">کێشەکەی چییە؟</string>
+    <string name="g_air_offensive">سووکایەتیئامێز یان زیانبەخش</string>
+    <string name="g_air_wrong">هەڵە یان چەواشەکار</string>
+    <string name="g_air_other">شتێکی تر</string>
+    <string name="g_air_note_hint">وردەکاری زیاد بکە (ئارەزوومەندانە)</string>
+    <string name="g_air_send">ناردنی ڕاپۆرت</string>
+    <string name="g_air_cancel">پاشگەزبوونەوە</string>
+    <string name="g_air_privacy">تەنها ئەم وەڵامە، هۆکار و تێبینییەکەت دەنێردرێن، هەرگیز کتێبەکە یان دەقی هەڵبژێردراو نا. کۆپییەک لەسەر ئەم ئامێرە دەمێنێتەوە.</string>
+    <string name="g_air_thanks">سوپاس، ڕاپۆرت کرا.</string>
+    <string name="g_air_saved">ڕاپۆرتەکە لەسەر ئەم ئامێرە پاشەکەوت کرا.</string>
 </resources>

@@ -11,4 +11,16 @@
     <string name="g_greet_evening">عصر بخیر</string>
     <string name="g_greet_night">شبی آرام</string>
     <string name="g_greet_named">%1$s، %2$s</string>
+    <string name="g_air_report">گزارش این پاسخ</string>
+    <string name="g_air_title">گزارش پاسخ هوش مصنوعی</string>
+    <string name="g_air_why">مشکلش چیست؟</string>
+    <string name="g_air_offensive">توهین‌آمیز یا آسیب‌زا</string>
+    <string name="g_air_wrong">نادرست یا گمراه‌کننده</string>
+    <string name="g_air_other">چیز دیگری</string>
+    <string name="g_air_note_hint">افزودن جزئیات (اختیاری)</string>
+    <string name="g_air_send">ارسال گزارش</string>
+    <string name="g_air_cancel">لغو</string>
+    <string name="g_air_privacy">فقط همین پاسخ، دلیل و یادداشت شما فرستاده می‌شود، هرگز کتاب یا متن انتخابی شما. یک نسخه روی این دستگاه می‌ماند.</string>
+    <string name="g_air_thanks">سپاس، گزارش شد.</string>
+    <string name="g_air_saved">گزارش روی این دستگاه ذخیره شد.</string>
 </resources>

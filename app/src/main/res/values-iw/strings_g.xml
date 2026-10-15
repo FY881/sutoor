@@ -11,4 +11,16 @@
     <string name="g_greet_evening">ערב טוב</string>
     <string name="g_greet_night">לילה שקט</string>
     <string name="g_greet_named">%1$s, %2$s</string>
+    <string name="g_air_report">דיווח על התשובה הזו</string>
+    <string name="g_air_title">דיווח על תשובת AI</string>
+    <string name="g_air_why">מה הבעיה בה?</string>
+    <string name="g_air_offensive">פוגענית או מזיקה</string>
+    <string name="g_air_wrong">שגויה או מטעה</string>
+    <string name="g_air_other">משהו אחר</string>
+    <string name="g_air_note_hint">הוספת פרטים (לא חובה)</string>
+    <string name="g_air_send">שליחת דיווח</string>
+    <string name="g_air_cancel">ביטול</string>
+    <string name="g_air_privacy">נשלחים רק התשובה, הסיבה וההערה שלך, אף פעם לא הספר או הטקסט שבחרת. עותק נשאר במכשיר הזה.</string>
+    <string name="g_air_thanks">תודה, דווח.</string>
+    <string name="g_air_saved">הדיווח נשמר במכשיר הזה.</string>
 </resources>

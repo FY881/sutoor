@@ -135,7 +135,7 @@ describe("sutoor 1.0 backend additions", () => {
     const manifest = { version: 1, packs: [{ id: "font.vazirmatn", kind: "font", name: "Vazirmatn", lang: "fa", url: "https://cdn.example/vazirmatn.zip", sha256: "a".repeat(64), size: 123456, license: "OFL-1.1" }] };
     const clean = { version: 1, packs: [{ ...manifest.packs[0], source: "", minVc: 0 }] };
     const sig = await sign(dev.key, "SUTOOR-PACKS-v1\n" + canonicalJson(clean));
-    expect((await admin(core, dev, "PUT", "/admin/packs", { manifest, sig: sig.replace(/^./, "A") })).status).toBe(401);
+    expect((await admin(core, dev, "PUT", "/admin/packs", { manifest, sig: sig.replace(/^./, (ch) => (ch === "A" ? "B" : "A")) })).status).toBe(401);
     expect((await admin(core, dev, "PUT", "/admin/packs", { manifest: { version: 1, packs: [{ ...manifest.packs[0], url: "http://x" }] }, sig })).status).toBe(400);
     expect((await admin(core, dev, "PUT", "/admin/packs", { manifest, sig })).status).toBe(200);
     expect((await admin(core, dev, "PUT", "/admin/packs", { manifest, sig })).status).toBe(409);
@@ -162,6 +162,23 @@ describe("sutoor 1.0 backend additions", () => {
     expect(c.body.byFormat[0]).toEqual({ key: "mobi", n: 2 });
     expect(c.body.byModel.map((x: any) => x.key)).toContain("SM-A515F");
     expect((await admin(core, dev, "GET", "/admin/dashboard")).body.crashesToday).toBe(3);
+  });
+
+  it("rc3 ai_report: reason whitelisted, note optional, answer kept, install never exposed", async () => {
+    const base = { install: "install-aireport1", vc: 103, sdk: 35, model: "Pixel 8", lang: "ar", category: "ai_report", task: "Explain!", answer: "x".repeat(1500) };
+    expect((await pub(core, "POST", "/v1/feedback", { ...base, reason: "offensive", message: "" })).status).toBe(200);
+    expect((await pub(core, "POST", "/v1/feedback", { ...base, reason: "hack", message: "  غلط  " })).status).toBe(200);
+    const list = (await admin(core, dev, "GET", "/admin/feedback")).body.feedback;
+    const reps = list.filter((f: any) => f.category === "ai_report");
+    expect(reps).toHaveLength(2);
+    const off = reps.find((f: any) => f.reason === "offensive");
+    expect(off.message).toBe("[offensive]");
+    expect(off.task).toBe("explain");
+    expect(off.answer).toHaveLength(1000);
+    expect(reps.find((f: any) => f.reason === "other").message).toBe("[other] غلط");
+    expect(JSON.stringify(list)).not.toContain("installHash");
+    // ordinary feedback still needs a message
+    expect((await pub(core, "POST", "/v1/feedback", { install: "install-aireport2", category: "bug", message: "" })).status).toBe(400);
   });
 
   it("#183 experiments assign stable variants and #196 cron auto-stops a failing one", async () => {

@@ -11,4 +11,16 @@
     <string name="g_greet_evening">Добрый вечер</string>
     <string name="g_greet_night">Тихой ночи</string>
     <string name="g_greet_named">%1$s, %2$s</string>
+    <string name="g_air_report">Пожаловаться на ответ</string>
+    <string name="g_air_title">Пожаловаться на ответ ИИ</string>
+    <string name="g_air_why">Что с ним не так?</string>
+    <string name="g_air_offensive">Оскорбительный или вредный</string>
+    <string name="g_air_wrong">Неверный или вводящий в заблуждение</string>
+    <string name="g_air_other">Другое</string>
+    <string name="g_air_note_hint">Добавить подробности (необязательно)</string>
+    <string name="g_air_send">Отправить жалобу</string>
+    <string name="g_air_cancel">Отмена</string>
+    <string name="g_air_privacy">Отправляются только этот ответ, причина и ваша заметка — никогда книга или выделенный текст. Копия остаётся на этом устройстве.</string>
+    <string name="g_air_thanks">Спасибо, жалоба отправлена.</string>
+    <string name="g_air_saved">Жалоба сохранена на этом устройстве.</string>
 </resources>

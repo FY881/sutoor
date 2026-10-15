@@ -7,17 +7,24 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.sutoor.reader.R
 import app.sutoor.reader.ui.glass.*
+import kotlinx.coroutines.launch
 
 /** Everything the AI sheet shows, so it renders the same in the reader and in screenshot tests. */
 data class AiSheetModel(
@@ -140,7 +147,10 @@ private fun OutcomeView(o: AiOutcome, task: AiTask?, selection: String?, onPage:
                 when (o.error) { "nohits", "empty" -> stringResource(R.string.d_ai_no_hits); "noquotes" -> stringResource(R.string.d_ai_no_quotes); else -> stringResource(R.string.d_ai_error, o.error) },
                 style = Glass.type.body, color = c.text,
             )
-            o.cards.isNotEmpty() -> CardsView(o.cards)
+            o.cards.isNotEmpty() -> {
+                CardsView(o.cards)
+                AiReportRow(task, o.cards.joinToString("\n") { it.q + " — " + it.a })
+            }
             else -> {
                 Text(o.text, style = Glass.type.body, color = c.text)
                 if (o.pages.isNotEmpty()) {
@@ -150,7 +160,11 @@ private fun OutcomeView(o: AiOutcome, task: AiTask?, selection: String?, onPage:
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                GlassTextAction(stringResource(R.string.d_ai_copy), { onCopy(o.text) })
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlassTextAction(stringResource(R.string.d_ai_copy), { onCopy(o.text) })
+                    Spacer(Modifier.weight(1f))
+                    AiReportButton(task, o.text)
+                }
             }
         }
     }
@@ -170,5 +184,66 @@ private fun CardsView(cards: List<Card>) {
     else Text(stringResource(R.string.d_ai_card_show), style = Glass.type.callout, color = c.accent, modifier = Modifier.clickable { show = true })
     if (cards.size > 1) {
         Spacer(Modifier.height(8.dp)); GlassTextAction(stringResource(R.string.d_ai_next), { i = (i + 1) % cards.size })
+    }
+}
+
+/** Report row under flashcards (same action as the flag next to "Copy"). */
+@Composable
+private fun AiReportRow(task: AiTask?, answer: String) {
+    Spacer(Modifier.height(8.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) { Spacer(Modifier.weight(1f)); AiReportButton(task, answer) }
+}
+
+/**
+ * Flag icon on every AI result → reason dialog (offensive / wrong / other + optional note). Stored on the device first,
+ * then sent to the backend feedback inbox (fail-open, see [AiReports]).
+ */
+@Composable
+fun AiReportButton(task: AiTask?, answer: String) {
+    val c = Glass.colors
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var open by remember(answer) { mutableStateOf(false) }
+    var done by remember(answer) { mutableStateOf<Boolean?>(null) } // true = sent, false = kept on device
+    val label = stringResource(R.string.g_air_report)
+    done?.let { sent ->
+        Text(stringResource(if (sent) R.string.g_air_thanks else R.string.g_air_saved), style = Glass.type.caption, color = c.textSecondary)
+        return
+    }
+    GlassIconButton({ open = true }, size = 34.dp, contentDescription = label, modifier = Modifier.semantics { contentDescription = label }) {
+        Icon(Icons.Outlined.Flag, contentDescription = null, modifier = Modifier.size(18.dp), tint = c.textSecondary)
+    }
+    if (open) AiReportDialog(onDismiss = { open = false }) { reason, note ->
+        open = false
+        scope.launch { done = AiReports.submit(ctx, task, reason, note, answer) }
+    }
+}
+
+@Composable
+fun AiReportDialog(onDismiss: () -> Unit, initial: AiReportReason? = null, onSend: (AiReportReason, String) -> Unit) {
+    val c = Glass.colors
+    var reason by remember { mutableStateOf(initial) }
+    var note by remember { mutableStateOf("") }
+    GlassDialog(
+        onDismiss = onDismiss,
+        title = stringResource(R.string.g_air_title),
+        confirm = { GlassTextAction(stringResource(R.string.g_air_send), { reason?.let { onSend(it, note) } }, color = if (reason != null) c.accent else c.textTertiary) },
+        dismiss = { GlassTextAction(stringResource(R.string.g_air_cancel), onDismiss, color = c.textSecondary) },
+    ) {
+        Column {
+            Text(stringResource(R.string.g_air_why), style = Glass.type.callout, color = c.text)
+            Spacer(Modifier.height(10.dp))
+            AiReportReason.entries.forEach { r ->
+                GlassChip(
+                    label = stringResource(when (r) { AiReportReason.OFFENSIVE -> R.string.g_air_offensive; AiReportReason.WRONG -> R.string.g_air_wrong; AiReportReason.OTHER -> R.string.g_air_other }),
+                    selected = reason == r, onClick = { reason = r },
+                )
+                Spacer(Modifier.height(6.dp))
+            }
+            Spacer(Modifier.height(6.dp))
+            GlassSearchField(note, { if (it.length <= AiReports.MAX_NOTE) note = it }, stringResource(R.string.g_air_note_hint), Modifier.fillMaxWidth())
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.g_air_privacy), style = Glass.type.caption, color = c.textTertiary)
+        }
     }
 }

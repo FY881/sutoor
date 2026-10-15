@@ -11,4 +11,16 @@
     <string name="g_greet_evening">Boa noite</string>
     <string name="g_greet_night">Uma noite tranquila</string>
     <string name="g_greet_named">%1$s, %2$s</string>
+    <string name="g_air_report">Denunciar esta resposta</string>
+    <string name="g_air_title">Denunciar resposta da IA</string>
+    <string name="g_air_why">Qual é o problema?</string>
+    <string name="g_air_offensive">Ofensiva ou prejudicial</string>
+    <string name="g_air_wrong">Errada ou enganosa</string>
+    <string name="g_air_other">Outra coisa</string>
+    <string name="g_air_note_hint">Adicionar detalhes (opcional)</string>
+    <string name="g_air_send">Enviar denúncia</string>
+    <string name="g_air_cancel">Cancelar</string>
+    <string name="g_air_privacy">Só esta resposta, o motivo e sua nota são enviados, nunca o livro ou sua seleção. Uma cópia fica neste dispositivo.</string>
+    <string name="g_air_thanks">Obrigado, denunciado.</string>
+    <string name="g_air_saved">Denúncia salva neste dispositivo.</string>
 </resources>

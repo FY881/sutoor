@@ -11,4 +11,16 @@
     <string name="g_greet_evening">こんばんは</string>
     <string name="g_greet_night">静かな夜</string>
     <string name="g_greet_named">%1$s、%2$s</string>
+    <string name="g_air_report">この回答を報告</string>
+    <string name="g_air_title">AI の回答を報告</string>
+    <string name="g_air_why">どこが問題ですか？</string>
+    <string name="g_air_offensive">不快・有害</string>
+    <string name="g_air_wrong">誤り・誤解を招く</string>
+    <string name="g_air_other">その他</string>
+    <string name="g_air_note_hint">詳細を追加（任意）</string>
+    <string name="g_air_send">報告を送信</string>
+    <string name="g_air_cancel">キャンセル</string>
+    <string name="g_air_privacy">送信されるのはこの回答、理由、メモだけで、本や選択したテキストは送信されません。コピーはこの端末に残ります。</string>
+    <string name="g_air_thanks">ありがとうございます。報告しました。</string>
+    <string name="g_air_saved">報告をこの端末に保存しました。</string>
 </resources>

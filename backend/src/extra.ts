@@ -142,13 +142,22 @@ async function publicRoutes(core: Core, req: Request, url: URL, p: string): Prom
     if (!validInstall(b.install)) return err(400, "install_required");
     const h = await ih(b.install);
     if (!core.buckets.take("fb:" + h, 3, 0.1)) return json({ ok: false, error: "rate_limited" }, 429);
-    const message = s(b.message, 1000).trim();
+    // "ai_report" (reader 1.0.0-rc3): in-app report of an AI answer — reason + optional note + the reported answer text only.
+    const aiReport = b.category === "ai_report";
+    const reason = aiReport ? (["offensive", "wrong", "other"].includes(b.reason) ? b.reason : "other") : undefined;
+    const note = s(b.message, 1000).trim();
+    const message = aiReport ? `[${reason}] ${note}`.trim() : note;
     if (message.length < 3) return err(400, "message_required");
     const id = "fb_" + randomToken(9).replace(/[^\w]/g, "x");
-    const doc = {
+    const doc: Json = {
       id, ts: core.now(), installHash: h, vc: optNum(b.vc), sdk: optNum(b.sdk), model: s(b.model, 40), format: s(b.format, 10).toLowerCase(),
-      lang: s(b.lang, 8), category: ["bug", "idea", "format", "question", "other"].includes(b.category) ? b.category : "other", message, status: "new",
+      lang: s(b.lang, 8), category: aiReport ? "ai_report" : ["bug", "idea", "format", "question", "other"].includes(b.category) ? b.category : "other", message, status: "new",
     };
+    if (aiReport) {
+      doc.reason = reason;
+      doc.task = String(b.task ?? "").toLowerCase().replace(/[^a-z_]/g, "").slice(0, 16) || "unknown";
+      doc.answer = s(b.answer, 1000);
+    }
     core.writeDoc("feedback", id, doc);
     return json({ ok: true, id });
   }

@@ -11,4 +11,16 @@
     <string name="g_greet_evening">مساء الخير</string>
     <string name="g_greet_night">ليلة هادئة</string>
     <string name="g_greet_named">%1$s يا %2$s</string>
+    <string name="g_air_report">الإبلاغ عن هذه الإجابة</string>
+    <string name="g_air_title">الإبلاغ عن إجابة الذكاء الاصطناعي</string>
+    <string name="g_air_why">ما المشكلة فيها؟</string>
+    <string name="g_air_offensive">مسيئة أو ضارة</string>
+    <string name="g_air_wrong">خاطئة أو مضلِّلة</string>
+    <string name="g_air_other">شيء آخر</string>
+    <string name="g_air_note_hint">أضف تفاصيل (اختياري)</string>
+    <string name="g_air_send">إرسال البلاغ</string>
+    <string name="g_air_cancel">إلغاء</string>
+    <string name="g_air_privacy">تُرسَل هذه الإجابة والسبب وملاحظتك فقط، لا الكتاب ولا النص المحدد. وتبقى نسخة على هذا الجهاز.</string>
+    <string name="g_air_thanks">شكرًا، تم الإبلاغ.</string>
+    <string name="g_air_saved">حُفِظ البلاغ على هذا الجهاز.</string>
 </resources>

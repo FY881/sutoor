@@ -11,4 +11,16 @@
     <string name="g_greet_evening">İyi akşamlar</string>
     <string name="g_greet_night">Sakin bir gece</string>
     <string name="g_greet_named">%1$s, %2$s</string>
+    <string name="g_air_report">Bu yanıtı bildir</string>
+    <string name="g_air_title">Yapay zekâ yanıtını bildir</string>
+    <string name="g_air_why">Sorun ne?</string>
+    <string name="g_air_offensive">Saldırgan veya zararlı</string>
+    <string name="g_air_wrong">Yanlış veya yanıltıcı</string>
+    <string name="g_air_other">Başka bir şey</string>
+    <string name="g_air_note_hint">Ayrıntı ekle (isteğe bağlı)</string>
+    <string name="g_air_send">Bildirimi gönder</string>
+    <string name="g_air_cancel">İptal</string>
+    <string name="g_air_privacy">Yalnızca bu yanıt, neden ve notun gönderilir; kitap veya seçimin asla gönderilmez. Bir kopya bu cihazda kalır.</string>
+    <string name="g_air_thanks">Teşekkürler, bildirildi.</string>
+    <string name="g_air_saved">Bildirim bu cihaza kaydedildi.</string>
 </resources>
