@@ -153,4 +153,10 @@
     <string name="b_motion_system">حسب النظام</string>
     <string name="b_motion_on">تشغيل (تلاشٍ بسيط فقط)</string>
     <string name="b_motion_off">إيقاف</string>
+    <!-- notes export headings (NotesExport.Labels) -->
+    <string name="b_nx_bookmarks">العلامات</string>
+    <string name="b_nx_note">ملاحظة: %1$s</string>
+    <string name="b_nx_author">المؤلف</string>
+    <string name="b_nx_open">افتح في سطور</string>
+    <string name="b_nx_page">ص %1$d</string>
 </resources>

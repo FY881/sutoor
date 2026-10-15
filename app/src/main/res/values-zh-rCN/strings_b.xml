@@ -153,4 +153,9 @@
     <string name="b_motion_system">跟随系统</string>
     <string name="b_motion_on">开（仅简单淡入淡出）</string>
     <string name="b_motion_off">关</string>
+    <string name="b_nx_bookmarks">书签</string>
+    <string name="b_nx_note">笔记：%1$s</string>
+    <string name="b_nx_author">作者</string>
+    <string name="b_nx_open">在 Sutoor 中打开</string>
+    <string name="b_nx_page">第 %1$d 页</string>
 </resources>

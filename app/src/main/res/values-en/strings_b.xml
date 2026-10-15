@@ -153,4 +153,10 @@
     <string name="b_motion_system">Follow system</string>
     <string name="b_motion_on">On (simple fades only)</string>
     <string name="b_motion_off">Off</string>
+    <!-- notes export headings (NotesExport.Labels) -->
+    <string name="b_nx_bookmarks">Bookmarks</string>
+    <string name="b_nx_note">Note: %1$s</string>
+    <string name="b_nx_author">Author</string>
+    <string name="b_nx_open">Open in Sutoor</string>
+    <string name="b_nx_page">p. %1$d</string>
 </resources>

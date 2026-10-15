@@ -15,7 +15,10 @@ import java.io.File
 object NotesPdf {
     private const val W = 595; private const val H = 842; private const val M = 48
 
-    fun write(c: Context, d: NotesExport.Doc, ar: Boolean, out: File) {
+    fun write(c: Context, d: NotesExport.Doc, ar: Boolean, out: File) = write(c, d, NotesExport.Labels.of(ar), out)
+
+    fun write(c: Context, d: NotesExport.Doc, l: NotesExport.Labels, out: File) {
+        val ar = l.rtl
         val naskh = runCatching { Typeface.createFromAsset(c.assets, "fonts/NotoNaskhArabic.ttf") }.getOrDefault(Typeface.SERIF)
         val cairo = runCatching { Typeface.createFromAsset(c.assets, "fonts/Cairo.ttf") }.getOrDefault(Typeface.SANS_SERIF)
         val title = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 22f; typeface = Typeface.create(cairo, Typeface.BOLD); color = 0xFF111111.toInt() }
@@ -52,7 +55,7 @@ object NotesPdf {
         d.notes.filter { it.kind != AnnKind.BOOKMARK }.sortedBy { it.progression }.forEach { a ->
             val w = W - 2 * M - 12
             block(lay("«${a.text.orEmpty().trim()}»", body, w), indent = 12f, barColor = a.color, gapAfter = 2f)
-            block(lay(NotesExport.ref(a, ar) + (a.chapter?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""), ref, w), indent = 12f, gapAfter = 4f)
+            block(lay(NotesExport.ref(a, l) + (a.chapter?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""), ref, w), indent = 12f, gapAfter = 4f)
             a.note?.takeIf { it.isNotBlank() }?.let { block(lay(it.trim(), note, w), indent = 12f, gapAfter = 4f) }
             y += 10f
         }

@@ -362,9 +362,14 @@ private fun TtsPlayer(h: ReaderHost, tint: Color, modifier: Modifier) {
     LaunchedEffect(ui.ttsEndAt.longValue) { while (ui.ttsEndAt.longValue > 0) { now = System.currentTimeMillis(); delay(1000) } }
     GlassSurface(modifier.fillMaxWidth().navigationBarsPadding().padding(10.dp), shape = RoundedCornerShape(GlassTokens.radiusM), tint = tint, elevation = 12.dp) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            GlassBarIcon(onClick = { h.ttsPrev() }, contentDescription = stringResource(R.string.previous)) { Icon(Icons.Default.SkipPrevious, null, tint = c.text) }
-            GlassBarIcon(onClick = { h.ttsToggle() }, contentDescription = stringResource(R.string.play_pause)) { Icon(if (ui.ttsPlaying.value) Icons.Default.Pause else Icons.Default.PlayArrow, null, tint = c.accent) }
-            GlassBarIcon(onClick = { h.ttsNext() }, contentDescription = stringResource(R.string.next)) { Icon(Icons.Default.SkipNext, null, tint = c.text) }
+            // Transport controls keep LTR order in RTL (Material bidi guidance for media); the rest of the bar mirrors.
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    GlassBarIcon(onClick = { h.ttsPrev() }, contentDescription = stringResource(R.string.previous)) { Icon(Icons.Default.SkipPrevious, null, tint = c.text) }
+                    GlassBarIcon(onClick = { h.ttsToggle() }, contentDescription = stringResource(R.string.play_pause)) { Icon(if (ui.ttsPlaying.value) Icons.Default.Pause else Icons.Default.PlayArrow, null, tint = c.accent) }
+                    GlassBarIcon(onClick = { h.ttsNext() }, contentDescription = stringResource(R.string.next)) { Icon(Icons.Default.SkipNext, null, tint = c.text) }
+                }
+            }
             GlassBarIcon(onClick = { h.ttsStop() }, contentDescription = stringResource(R.string.stop)) { Icon(Icons.Default.Stop, null, tint = c.text) }
             Spacer(Modifier.weight(1f))
             GlassTextAction(app.sutoor.reader.tts.TtsSpeeds.label(s.ttsRate), { // [track-d] 0.5×…3× (#90)

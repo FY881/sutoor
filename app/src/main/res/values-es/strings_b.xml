@@ -153,4 +153,9 @@
     <string name="b_motion_system">Seguir el sistema</string>
     <string name="b_motion_on">Activado (solo fundidos simples)</string>
     <string name="b_motion_off">Desactivado</string>
+    <string name="b_nx_bookmarks">Marcadores</string>
+    <string name="b_nx_note">Nota: %1$s</string>
+    <string name="b_nx_author">Autor</string>
+    <string name="b_nx_open">Abrir en Sutoor</string>
+    <string name="b_nx_page">p. %1$d</string>
 </resources>

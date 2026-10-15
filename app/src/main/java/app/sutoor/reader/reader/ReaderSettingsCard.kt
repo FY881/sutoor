@@ -37,7 +37,8 @@ fun ReaderSettingsCard(h: ReaderHost, modifier: Modifier = Modifier, onGeneral: 
         modifier.widthIn(max = 400.dp).fillMaxWidth(0.86f).heightIn(max = 620.dp)
             .glass(RoundedCornerShape(GlassTokens.radiusM), tint = c.tintStrong.copy(alpha = 0.97f), elevation = 20.dp),
     ) {
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val scroll = rememberScrollState()
+        Column(Modifier.weight(1f, fill = false).verticalScroll(scroll).padding(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(if (fixed) R.string.settings_fixed else R.string.settings_reflowable).uppercase(), Modifier.fillMaxWidth().padding(4.dp),
                 style = Glass.type.caption.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold), color = ReadEra.Link, textAlign = TextAlign.Center)
             val horizontal = stringResource(R.string.flip_horizontal); val vertical = stringResource(R.string.flip_vertical)
@@ -106,14 +107,19 @@ fun ReaderSettingsCard(h: ReaderHost, modifier: Modifier = Modifier, onGeneral: 
                 }
             }
         }
-        HorizontalDividerLine()
+        // Sticky footer: a visible rule (stronger while content continues underneath, e.g. at 200 % font) so rows never
+        // look like they slide into the footer actions.
+        FooterDivider(strong = scroll.canScrollForward)
         if (rb != null) GlassTextAction(stringResource(R.string.b_more_tools), { rb.b.sheet.value = true }, ReadEra.Link) // [track-b]
         GlassTextAction(stringResource(R.string.general_settings).uppercase(), onGeneral, Glass.colors.text)
     }
 }
 
 @Composable
-private fun HorizontalDividerLine() = androidx.compose.material3.HorizontalDivider(color = Glass.colors.separator)
+private fun FooterDivider(strong: Boolean) = androidx.compose.material3.HorizontalDivider(
+    thickness = 1.dp,
+    color = if (strong) Glass.colors.text.copy(alpha = 0.28f) else Glass.colors.separator,
+)
 
 @Composable
 private fun Stepper(label: String, value: String, minus: () -> Unit, plus: () -> Unit) {

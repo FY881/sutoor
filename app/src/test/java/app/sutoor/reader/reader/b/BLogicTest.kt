@@ -131,6 +131,49 @@ class NotesExportTest {
         assertTrue(document.contains("<w:bidi/>")); assertTrue(document.contains("Second &lt;quote&gt;"))
     }
 
+    @Test fun localizedLabels() {
+        val fr = NotesExport.Labels("fr", false, "Signets", "Note : %1\$s", "Auteur", "Ouvrir dans Sutoor", "p. %1\$d")
+        val txt = NotesExport.txt(doc, fr)
+        assertTrue(txt.contains("Note : فكرة")); assertTrue(txt.contains("Signets")); assertTrue(txt.contains("p. 12"))
+        assertTrue(!txt.contains("Bookmarks"))
+        val zh = NotesExport.Labels("zh-CN", false, "书签", "笔记：%1\$s", "作者", "在 Sutoor 中打开", "第 %1\$d 页")
+        assertEquals("第 12 页", NotesExport.ref(notes[0], zh))
+        assertTrue(NotesExport.html(doc, zh).contains("lang=\"zh-CN\" dir=\"ltr\""))
+        assertTrue(NotesExport.notion(doc, zh).contains("**作者:** ابن خلدون"))
+        assertTrue(NotesExport.obsidian(doc, zh).contains("[在 Sutoor 中打开](sutoor://open?book=7&ann=1)"))
+        assertTrue(NotesExport.markdown(doc, zh).contains("## 书签"))
+        val he = NotesExport.Labels("he", true, "סימניות", "הערה: %1\$s", "מחבר", "פתיחה ב-Sutoor", "עמ' %1\$d")
+        var document = ""
+        ZipInputStream(ByteArrayInputStream(NotesExport.docx(doc, he))).use { z ->
+            while (true) { val e = z.nextEntry ?: break; if (e.name == "word/document.xml") document = z.readBytes().toString(Charsets.UTF_8) }
+        }
+        assertTrue(document.contains("<w:bidi/>")); assertTrue(document.contains("עמ&apos; 12"))
+        assertTrue(NotesExport.html(doc, he).contains("dir=\"rtl\""))
+        // a broken template never crashes the export
+        val bad = NotesExport.Labels("xx", false, "B", "N", "A", "O", "page")
+        assertEquals("page 12", NotesExport.ref(notes[0], bad)); assertTrue(NotesExport.txt(doc, bad).contains("N فكرة"))
+    }
+
+    /** The in-code AR/EN defaults equal the string resources, and every locale has every b_nx_* key with the right placeholder. */
+    @Test fun labelResourcesInAllLocales() {
+        val res = listOf(java.io.File("src/main/res"), java.io.File("app/src/main/res")).first { it.isDirectory }
+        fun read(dir: String): Map<String, String> {
+            val f = java.io.File(res, "$dir/strings_b.xml"); if (!f.exists()) return emptyMap()
+            return Regex("<string name=\"(b_nx_[a-z]+)\">(.*?)</string>").findAll(f.readText()).associate { it.groupValues[1] to it.groupValues[2].replace("\\'", "'") }
+        }
+        val ar = read("values"); val en = read("values-en")
+        assertEquals(NotesExport.Labels.AR.bookmarks, ar["b_nx_bookmarks"]); assertEquals(NotesExport.Labels.AR.page, ar["b_nx_page"])
+        assertEquals(NotesExport.Labels.AR.note, ar["b_nx_note"]); assertEquals(NotesExport.Labels.EN.openIn, en["b_nx_open"])
+        assertEquals(NotesExport.Labels.EN.author, en["b_nx_author"])
+        val dirs = res.listFiles()!!.map { it.name }.filter { it == "values" || (it.startsWith("values-") && java.io.File(res, "$it/strings_b.xml").exists()) }
+        assertEquals(17, dirs.size)
+        dirs.forEach { d ->
+            val m = read(d)
+            assertEquals(d, setOf("b_nx_bookmarks", "b_nx_note", "b_nx_author", "b_nx_open", "b_nx_page"), m.keys)
+            assertTrue(d, m["b_nx_page"]!!.contains("%1\$d")); assertTrue(d, m["b_nx_note"]!!.contains("%1\$s"))
+        }
+    }
+
     @Test fun fileNames() {
         assertEquals("a b.md", NotesExport.fileName("a/b", NotesExport.Format.MD))
         assertEquals("Book (Anki).csv", NotesExport.fileName("Book", NotesExport.Format.ANKI))

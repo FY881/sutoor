@@ -11,10 +11,13 @@ import androidx.compose.material.icons.filled.Replay30
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.sutoor.reader.R
 import app.sutoor.reader.ui.glass.*
@@ -70,18 +73,23 @@ fun AudiobookContent(m: AudiobookModel, a: AudiobookActions) {
                 val chTitle = if (m.chapters.isNotEmpty()) m.chapters.getOrNull(m.currentChapter)?.title else m.fileNames.getOrNull(m.index)?.substringBeforeLast('.')
                 chTitle?.let { Text(it, style = Glass.type.callout, color = c.textSecondary, maxLines = 1) }
                 Spacer(Modifier.height(12.dp))
-                val frac = if (m.durationMs > 0) (m.positionMs.toFloat() / m.durationMs).coerceIn(0f, 1f) else 0f
-                GlassSlider(frac, { a.seekTo((it * m.durationMs).toLong()) }, Modifier.fillMaxWidth())
-                Row {
-                    Text(formatDuration(m.positionMs), style = Glass.type.caption, color = c.textSecondary, modifier = Modifier.weight(1f))
-                    Text(formatDuration(m.durationMs), style = Glass.type.caption, color = c.textSecondary)
-                }
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    GlassIconButton({ a.seekBy(-30_000) }, contentDescription = stringResource(R.string.d_ab_back30)) { Icon(Icons.Default.Replay30, null, tint = c.text) }
-                    Spacer(Modifier.width(18.dp))
-                    GlassIconButton({ a.toggle() }, size = 64.dp, tint = c.accent.copy(alpha = 0.85f)) { Icon(if (m.playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, tint = c.onAccent, modifier = Modifier.size(34.dp)) }
-                    Spacer(Modifier.width(18.dp))
-                    GlassIconButton({ a.seekBy(30_000) }, contentDescription = stringResource(R.string.d_ab_fwd30)) { Icon(Icons.Default.Forward30, null, tint = c.text) }
+                // Material bidi guidance: media timelines and transport controls are not mirrored — time runs left→right in RTL too.
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Column {
+                        val frac = if (m.durationMs > 0) (m.positionMs.toFloat() / m.durationMs).coerceIn(0f, 1f) else 0f
+                        GlassSlider(frac, { a.seekTo((it * m.durationMs).toLong()) }, Modifier.fillMaxWidth())
+                        Row {
+                            Text(formatDuration(m.positionMs), style = Glass.type.caption, color = c.textSecondary, modifier = Modifier.weight(1f))
+                            Text(formatDuration(m.durationMs), style = Glass.type.caption, color = c.textSecondary)
+                        }
+                        Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                            GlassIconButton({ a.seekBy(-30_000) }, contentDescription = stringResource(R.string.d_ab_back30)) { Icon(Icons.Default.Replay30, null, tint = c.text) }
+                            Spacer(Modifier.width(18.dp))
+                            GlassIconButton({ a.toggle() }, size = 64.dp, tint = c.accent.copy(alpha = 0.85f)) { Icon(if (m.playing) Icons.Default.Pause else Icons.Default.PlayArrow, null, tint = c.onAccent, modifier = Modifier.size(34.dp)) }
+                            Spacer(Modifier.width(18.dp))
+                            GlassIconButton({ a.seekBy(30_000) }, contentDescription = stringResource(R.string.d_ab_fwd30)) { Icon(Icons.Default.Forward30, null, tint = c.text) }
+                        }
+                    }
                 }
             }
             SectionTitle(stringResource(R.string.d_speed))

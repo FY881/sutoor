@@ -153,4 +153,9 @@
     <string name="b_motion_system">Как в системе</string>
     <string name="b_motion_on">Вкл. (только простые затухания)</string>
     <string name="b_motion_off">Выкл.</string>
+    <string name="b_nx_bookmarks">Закладки</string>
+    <string name="b_nx_note">Заметка: %1$s</string>
+    <string name="b_nx_author">Автор</string>
+    <string name="b_nx_open">Открыть в Sutoor</string>
+    <string name="b_nx_page">с. %1$d</string>
 </resources>

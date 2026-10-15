@@ -153,4 +153,9 @@
     <string name="b_motion_system">Sistemi izle</string>
     <string name="b_motion_on">Açık (yalnızca basit geçişler)</string>
     <string name="b_motion_off">Kapalı</string>
+    <string name="b_nx_bookmarks">Yer imleri</string>
+    <string name="b_nx_note">Not: %1$s</string>
+    <string name="b_nx_author">Yazar</string>
+    <string name="b_nx_open">Sutoor\'da aç</string>
+    <string name="b_nx_page">s. %1$d</string>
 </resources>

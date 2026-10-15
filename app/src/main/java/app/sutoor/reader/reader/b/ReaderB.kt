@@ -103,7 +103,6 @@ class ReaderB(
     private val camera = act.registerForActivityResult(ActivityResultContracts.TakePicture()) { ok -> if (ok) photoFile?.let { recogniseCamera(it) } }
 
     private fun toast(res: Int) = Toast.makeText(act, res, Toast.LENGTH_SHORT).show()
-    private fun isAr() = act.resources.configuration.locales[0].language == "ar"
 
     override fun updateB(f: (ReaderBSettings) -> ReaderBSettings) {
         val before = prefs.settings.value
@@ -415,20 +414,32 @@ class ReaderB(
         return NotesExport.Doc(bk.id, bk.title, bk.author, repo.annotations(bk.id), runCatching { repo.words().filter { it.bookId == bk.id } }.getOrDefault(emptyList()))
     }
 
+    /** Export headings in the UI language (b_nx_* in all 17 locales), not just Arabic/English. */
+    private fun exportLabels(): NotesExport.Labels {
+        val r = act.resources
+        val loc = r.configuration.locales[0]
+        return NotesExport.Labels(
+            lang = loc.toLanguageTag(),
+            rtl = r.configuration.layoutDirection == android.view.View.LAYOUT_DIRECTION_RTL,
+            bookmarks = r.getString(R.string.b_nx_bookmarks), note = r.getString(R.string.b_nx_note),
+            author = r.getString(R.string.b_nx_author), openIn = r.getString(R.string.b_nx_open), page = r.getString(R.string.b_nx_page),
+        )
+    }
+
     override fun export(format: NotesExport.Format) {
         if (format.plus && !requirePlus(act.getString(R.string.b_export_plus))) return
         b.exportOpen.value = false
         scope.launch {
-            val ar = isAr()
+            val l = exportLabels()
             val d = doc()
             val file = File(act.filesDir, "exports/" + NotesExport.fileName(d.title, format))
             val ok = withContext(Dispatchers.IO) {
                 runCatching {
                     file.parentFile?.mkdirs()
                     when (format) {
-                        NotesExport.Format.PDF -> NotesPdf.write(act, d, ar, file)
-                        NotesExport.Format.DOCX -> file.writeBytes(NotesExport.docx(d, ar))
-                        else -> file.writeText(NotesExport.text(format, d, ar).orEmpty())
+                        NotesExport.Format.PDF -> NotesPdf.write(act, d, l, file)
+                        NotesExport.Format.DOCX -> file.writeBytes(NotesExport.docx(d, l))
+                        else -> file.writeText(NotesExport.text(format, d, l).orEmpty())
                     }
                     true
                 }.getOrDefault(false)
