@@ -11,8 +11,9 @@ import java.security.spec.X509EncodedKeySpec
 
 /**
  * Every backend request of the reader goes through here, and here through Track A's NetGuard (privacy/Privacy.kt)
- * so the "full offline mode" switch (#132) cuts the backend too. NetGuard lives on another branch until the
- * integrator merges; it is found by reflection so this package compiles and behaves identically before and after.
+ * so the "full offline mode" switch (#132) cuts the backend too. Called directly (it used to be looked up by reflection
+ * while the tracks lived on separate branches; that lookup silently fell back to a raw connection once R8 renamed
+ * NetGuard in the minified release, bypassing offline mode).
  */
 object RemoteNet {
     /** Tests / integrator can replace the opener (e.g. `{ url, purpose, method -> NetGuard.open(url, purpose, method) }`). */
@@ -20,25 +21,11 @@ object RemoteNet {
 
     class Offline : IOException("offline mode")
 
-    private val guard: Any? by lazy { runCatching { Class.forName("app.sutoor.reader.privacy.NetGuard").getField("INSTANCE").get(null) }.getOrNull() }
-
     fun open(url: String, purpose: String, method: String): HttpURLConnection {
         opener?.let { return it(url, purpose, method) }
-        val g = guard
-        if (g != null) {
-            val offline = runCatching { g.javaClass.getMethod("getOffline").invoke(g) as Boolean }.getOrDefault(false)
-            if (offline) throw Offline()
-            runCatching {
-                val m = g.javaClass.getMethod("open", String::class.java, String::class.java, String::class.java, Int::class.javaPrimitiveType)
-                return m.invoke(g, url, purpose, method, 15_000) as HttpURLConnection
-            }
-        }
-        val u = URL(url)
-        if (u.protocol != "https") throw IOException("https only")
-        return (u.openConnection() as HttpURLConnection).apply {
-            requestMethod = method; connectTimeout = 10_000; readTimeout = 20_000
-            setRequestProperty("User-Agent", "Sutoor/1.0 (Android; +offline-first)")
-        }
+        if (app.sutoor.reader.privacy.NetGuard.offline) throw Offline()
+        if (URL(url).protocol != "https") throw IOException("https only")
+        return app.sutoor.reader.privacy.NetGuard.open(url, purpose, method, 15_000)
     }
 
     /** Returns (status, body). Never throws for HTTP errors; throws IOException for network/offline. */

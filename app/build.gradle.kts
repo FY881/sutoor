@@ -4,6 +4,9 @@ plugins {
 }
 
 val readium = "3.4.0"
+// Release key lives OUTSIDE the repo (work/keys/sutoor.jks; password in env SUTOOR_KS_PASS). Path overridable with env SUTOOR_KS.
+// When the file is missing (CI, other checkouts) the release variant is simply left unsigned.
+val releaseKs = rootProject.file(System.getenv("SUTOOR_KS") ?: "../../keys/sutoor.jks")
 val screenshots = providers.gradleProperty("screenshots").isPresent
 
 android {
@@ -14,8 +17,8 @@ android {
         applicationId = "app.sutoor.reader"
         minSdk = 26
         targetSdk = 36
-        versionCode = 100 // [integrator] 1.0
-        versionName = "1.0.0-rc1"
+        versionCode = 103 // 1.0.0-rcN => 100 + N (ReleaseHardeningTest); final 1.0.0 >= 110
+        versionName = "1.0.0-rc3"
         vectorDrawables.useSupportLibrary = true
     }
     signingConfigs {
@@ -27,7 +30,7 @@ android {
             keyPassword = "android"
         }
         create("sutoor") {
-            storeFile = file("../../keys/sutoor.jks")
+            storeFile = releaseKs
             storePassword = System.getenv("SUTOOR_KS_PASS") ?: ""
             keyAlias = "sutoor"
             keyPassword = System.getenv("SUTOOR_KS_PASS") ?: ""
@@ -36,8 +39,11 @@ android {
     buildTypes {
         debug { applicationIdSuffix = ".dev"; versionNameSuffix = "-dev"; isPseudoLocalesEnabled = true /* [track-c] en-XA, ar-XB */ }
         release {
-            isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("sutoor")
+            // R8 full mode + resource shrinking; JNI/reflection users are kept in proguard-rules.pro (see docs/RELEASE.md).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            if (releaseKs.exists()) signingConfig = signingConfigs.getByName("sutoor")
         }
     }
     compileOptions {
@@ -46,6 +52,13 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures { compose = true; buildConfig = true }
+    bundle {
+        // Lossless splits only: ABI + density. Language splits stay OFF because the in-app language picker (17 languages,
+        // per-app locales) must find every translation on the device without Play Core on-demand downloads.
+        abi { enableSplit = true }
+        density { enableSplit = true }
+        language { enableSplit = false }
+    }
     packaging { resources.excludes += setOf("META-INF/*.kotlin_module", "META-INF/AL2.0", "META-INF/LGPL2.1") }
     testOptions {
         unitTests.isReturnDefaultValues = true

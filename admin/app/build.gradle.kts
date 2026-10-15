@@ -6,7 +6,7 @@ plugins {
 // Release: own key, never the reader's / Sorati's / Kadr's. It lives OUTSIDE the repo (work/keys/sutoor-admin.jks, password in
 // work/keys/admin-pass or env SUTOOR_ADMIN_KS_PASS). Debug: the repo's committed debug-only key (signing/debug.jks) so CI can build.
 val adminKs = rootProject.file(System.getenv("SUTOOR_ADMIN_KS") ?: "../../keys/sutoor-admin.jks")
-val adminPassFile = rootProject.file("../../keys/admin-pass")
+val adminPassFile = rootProject.file(System.getenv("SUTOOR_ADMIN_KS_PASSFILE") ?: "../../keys/admin-pass")
 val adminPass = System.getenv("SUTOOR_ADMIN_KS_PASS") ?: (if (adminPassFile.exists()) adminPassFile.readText().trim() else "")
 val screenshots = providers.gradleProperty("screenshots").isPresent
 
@@ -18,8 +18,8 @@ android {
         applicationId = "app.sutoor.admin"
         minSdk = 26
         targetSdk = 36
-        versionCode = 100 // 1.0 rc1
-        versionName = "1.0.0-rc1"
+        versionCode = 103 // 1.0.0-rcN => 100 + N (same rule as the reader)
+        versionName = "1.0.0-rc3"
         vectorDrawables.useSupportLibrary = true
     }
     signingConfigs {
@@ -39,7 +39,10 @@ android {
     buildTypes {
         debug { signingConfig = signingConfigs.getByName("debug"); applicationIdSuffix = ".dev"; versionNameSuffix = "-dev" }
         release {
-            isMinifyEnabled = false
+            // R8 + resource shrinking; Tink/protobuf-lite keep rules in proguard-rules.pro.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (adminKs.exists()) signingConfig = signingConfigs.getByName("admin")
         }
     }
