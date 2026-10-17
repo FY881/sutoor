@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.util.Base64
 import app.sutoor.reader.BuildConfig
+import app.sutoor.reader.ai.AiReports
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -238,8 +239,11 @@ object Remote {
      * Server side of "delete all my data": forgets this install's anonymous counters and, for a signed-in Plus
      * account, deletes the account and its sync/membership data (signed session). Call BEFORE clearing local data
      * (Track A's PrivacyScreens). Returns true when there was nothing to delete or the server confirmed.
+     * rc3: also deletes the local copies of "report this AI answer" ([AiReports]) first, always — offline, with no
+     * backend, or when the server call fails — so they never outlive "delete all my data".
      */
     suspend fun forgetMe(ctx: Context): Boolean = withContext(Dispatchers.IO) {
+        runCatching { AiReports.clear(ctx) }
         if (!configured(ctx)) return@withContext true
         runCatching {
             val install = installId(ctx)

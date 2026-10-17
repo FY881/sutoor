@@ -54,3 +54,16 @@ debug-only key `signing/debug.jks`. Built by build 38386028085 / admin 383839006
 - Notes export (`reader/b/NotesExport.kt`) writes Arabic or English headings only ("Bookmarks", "Note:", "Author") — fine for rc1, localize later.
 - Delete the draft release 411554328 once the artifact quota recovers (or keep it as the internal rc1 drop).
 - Optional: keep the media seek bar LTR in RTL; divider above the reader settings footer.
+
+## rc3 (1.0.0-rc3, versionCode 103)
+- Polish: notes-export headings in 17 locales; audiobook seek bar and transport buttons LTR in RTL; settings-card footer divider.
+- New: report an AI answer (flag on every AI result, offensive/wrong/other + note), stored locally and sent fail-open to `/v1/feedback` (`ai_report`). "Delete all my data" also clears the stored reports.
+- Release hardening: R8 + resource shrinking, keep rules, `RemoteNet` → `NetGuard` called directly, keystore env vars, AAB ABI+density splits.
+- Tests: reader 222/222, admin 8/8 (debug), backend 24/24.
+- Outputs (work/out, not in git):
+  - `Sutoor-v1.0.0-rc3-release.apk` 66,814,663 B, sha256 1b360d00…7420, signer CN=Sutoor (50ee11fc…7e18), vc 103. Rebuilt per RELEASE.md quirk.
+  - `Sutoor-v1.0.0-rc3.aab` 48,810,195 B, sha256 7958c417…2822, signed SUTOOR.
+  - `Sutoor-v1.0.0-rc3-debug.apk` 97,265,989 B, sha256 52da3817…8e25, debug cert a78e2cb8… (= rc2).
+  - `SutoorAdmin-v1.0.0-rc3-debug.apk` 16,583,765 B, sha256 93c7a264…d4e0, debug cert a78e2cb8… (= rc2).
+- R8 mapping check (reader): org.readium kept (1560/1598 unrenamed), com.shockwave.pdfium 9/9, tesseract 11/11, pdfbox 731/731, NetGuard kept.
+- Play publishing deferred by Omar (2026-10-15); docs/PLAY are drafts only.
