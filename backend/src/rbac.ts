@@ -284,8 +284,9 @@ export function dangerOf(core: Core, p: Principal, M: string, path: string, body
     if (amt > large || amt > lim) return { kind: "refund_large", summary: `refund ${amt} ${cur} to ${m[1]}`, approver: "owner_or_gm" };
     return null;
   }
-  if (M === "POST" && path === "/admin/invites" && body.role === "gm") return { kind: "role_gm", summary: "invite a general manager", approver: "owner_or_gm" };
-  if (M === "PUT" && (m = path.match(/^\/admin\/members\/([^/]+)$/)) && body.role === "gm") {
+  // role_gm only when the actor may manage a GM at all: otherwise the route answers 403 instead of queueing a doomed approval.
+  if (M === "POST" && path === "/admin/invites" && body.role === "gm" && canManageRole(p.role, "gm")) return { kind: "role_gm", summary: "invite a general manager", approver: "owner_or_gm" };
+  if (M === "PUT" && (m = path.match(/^\/admin\/members\/([^/]+)$/)) && body.role === "gm" && canManageRole(p.role, "gm")) {
     const cur = core.getDoc<Json>("members", m[1]);
     if (cur && cur.role !== "gm") return { kind: "role_gm", summary: "promote " + m[1] + " to general manager", approver: "owner_or_gm" };
   }
