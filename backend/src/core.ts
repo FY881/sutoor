@@ -5,6 +5,7 @@
 import { SCHEMA, type Sql } from "./sql";
 import { b64, canonicalJson, randomToken, safeEqual, sha256hex, verifyEd25519, bucket, unb64 } from "./crypto";
 import { adminExtra, publicExtra, cronRun, gateRequest, localize, assignExperiments, L10N_LOCALES, runL10nAgent, TokenBuckets } from "./extra";
+import { acceptInvite, actorName, allowed, dangerOf, hasSecondApprover, maskEmail, newId, permFor, publicContent, rbacRoutes, resolvePrincipal, settings as rbacSettings, APPROVAL_TTL_MS, type Ctx, type Envelope, type Principal } from "./rbac";
 
 export interface Env {
   OWNER_PAIR_CODE?: string;      // wrangler secret: one-time pairing code for the first owner device
@@ -15,7 +16,7 @@ export interface Env {
   AI_MODEL?: string;
 }
 
-export const API_VERSION = "2026-10-12.1";
+export const API_VERSION = "2026-11-14.v2-1";
 const SKEW_MS = 5 * 60_000;
 const REAUTH_MS = 5 * 60_000;
 const MAX_GRANT_MS = 30 * 24 * 3600_000;
@@ -31,7 +32,13 @@ const DRAFT_KIND_SCOPE: Record<string, string> = {
   "broadcast": "draft:broadcast", "version-rule": "draft:version-rule", "flag": "draft:flag",
   "support-reply": "draft:support-reply", "promo": "draft:promo", "translation": "draft:translation",
 };
-const ROLLBACKABLE = new Set(["config", "versions", "broadcasts", "memberships", "promos", "plus", "users", "experiments", "packs", "releases", "feedback"]);
+const ROLLBACKABLE = new Set(["config", "versions", "broadcasts", "memberships", "promos", "plus", "users", "experiments", "packs", "releases", "feedback", "content"]);
+/** V2-1: rolling back an entry needs the write permission of its collection (members/grants/devices/approvals are never rolled back: a revocation must not be undone). */
+const ROLLBACK_PERM: Record<string, string> = {
+  config: "config.write", versions: "versions.write", broadcasts: "broadcasts.write", memberships: "memberships.write", promos: "promos.write", plus: "prices.propose",
+  users: "users.suspend", experiments: "experiments.write", packs: "packs.write", releases: "releases.write", feedback: "feedback.write", content: "content.write",
+};
+const DRAFT_DECIDE_PERM: Record<string, string> = { broadcast: "broadcasts.write", "version-rule": "versions.write", flag: "config.write", promo: "promos.write", translation: "broadcasts.write", "support-reply": "feedback.reply" };
 const SEVERITY: Record<string, number> = { allow: 0, warn: 1, force: 2, block: 3 };
 
 export const DEFAULT_CONFIG = {
@@ -45,6 +52,10 @@ export const DEFAULT_CONFIG = {
 };
 
 export type Json = Record<string, any>;
+/** Who caused an audit entry: a plain name (legacy / system) or a name plus the signed request envelope of the actor's device. */
+export type Actor = string | { name: string; sig?: Json | null };
+const actorStr = (a: Actor) => (typeof a === "string" ? a : a.name);
+const actorSig = (a: Actor) => (typeof a === "string" ? null : a.sig ?? null);
 
 export function json(data: unknown, status = 200, extra: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...extra } });
@@ -58,6 +69,10 @@ export class Core {
   constructor(readonly sql: Sql, readonly env: Env, readonly now: () => number = () => Date.now()) {
     this.buckets = new TokenBuckets(now);
     for (const s of SCHEMA) this.sql.run(s);
+    // V2-1 migration (in place, no new resources): every new audit entry carries the actor device's signed envelope.
+    let hasSig = false;
+    try { hasSig = this.sql.all<{ name: string }>("PRAGMA table_info(audit)").some((c) => c.name === "sig"); } catch { hasSig = false; }
+    if (!hasSig) { try { this.sql.run("ALTER TABLE audit ADD COLUMN sig TEXT"); } catch { /* already there */ } }
   }
 
   // ------------------------------------------------------------------ docs
@@ -78,24 +93,26 @@ export class Core {
   }
 
   // ------------------------------------------------------------------ audit (append-only, hash-chained)
-  async appendAudit(e: { actor: string; action: string; coll?: string | null; docId?: string | null; reason: string; before?: unknown; after?: unknown; ref?: number | null }) {
+  async appendAudit(e: { actor: Actor; action: string; coll?: string | null; docId?: string | null; reason: string; before?: unknown; after?: unknown; ref?: number | null }) {
     const last = this.sql.all<{ seq: number; hash: string }>("SELECT seq, hash FROM audit ORDER BY seq DESC LIMIT 1")[0];
     const seq = (last?.seq ?? 0) + 1;
     const prev = last?.hash ?? "GENESIS";
     const ts = this.now();
     const before = e.before === undefined || e.before === null ? null : canonicalJson(e.before);
     const after = e.after === undefined || e.after === null ? null : canonicalJson(e.after);
-    const body = { seq, ts, actor: e.actor, action: e.action, coll: e.coll ?? null, docId: e.docId ?? null, reason: e.reason, before, after, ref: e.ref ?? null };
+    const sigObj = actorSig(e.actor);
+    const sig = sigObj ? canonicalJson(sigObj) : undefined; // undefined is dropped by canonicalJson: legacy rows hash exactly as before
+    const body = { seq, ts, actor: actorStr(e.actor), action: e.action, coll: e.coll ?? null, docId: e.docId ?? null, reason: e.reason, before, after, ref: e.ref ?? null, sig };
     const hash = await sha256hex(prev + "|" + canonicalJson(body));
-    this.sql.run("INSERT INTO audit (seq, ts, actor, action, coll, doc_id, reason, before, after, ref, prev, hash) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-      seq, ts, e.actor, e.action, body.coll, body.docId, e.reason, before, after, body.ref, prev, hash);
+    this.sql.run("INSERT INTO audit (seq, ts, actor, action, coll, doc_id, reason, before, after, ref, prev, hash, sig) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+      seq, ts, body.actor, e.action, body.coll, body.docId, e.reason, before, after, body.ref, prev, hash, sig ?? null);
     return { seq, hash };
   }
   async verifyChain(): Promise<{ ok: boolean; count: number; brokenAt?: number; head?: string }> {
     const rows = this.sql.all<any>("SELECT * FROM audit ORDER BY seq ASC");
     let prev = "GENESIS";
     for (const r of rows) {
-      const body = { seq: r.seq, ts: r.ts, actor: r.actor, action: r.action, coll: r.coll ?? null, docId: r.doc_id ?? null, reason: r.reason, before: r.before ?? null, after: r.after ?? null, ref: r.ref ?? null };
+      const body = { seq: r.seq, ts: r.ts, actor: r.actor, action: r.action, coll: r.coll ?? null, docId: r.doc_id ?? null, reason: r.reason, before: r.before ?? null, after: r.after ?? null, ref: r.ref ?? null, sig: r.sig ?? undefined };
       const h = await sha256hex(prev + "|" + canonicalJson(body));
       if (r.prev !== prev || r.hash !== h) return { ok: false, count: rows.length, brokenAt: r.seq };
       prev = r.hash;
@@ -103,7 +120,7 @@ export class Core {
     return { ok: true, count: rows.length, head: prev };
   }
   /** Change one document and record it in the audit log, atomically from the caller's point of view. */
-  async mutate(actor: string, action: string, coll: string, id: string, after: unknown | null, reason: string, ref: number | null = null) {
+  async mutate(actor: Actor, action: string, coll: string, id: string, after: unknown | null, reason: string, ref: number | null = null) {
     const before = this.getDoc(coll, id);
     this.writeDoc(coll, id, after);
     const a = await this.appendAudit({ actor, action, coll, docId: id, reason, before, after, ref });
@@ -149,6 +166,7 @@ export class Core {
       const body = (await req.json().catch(() => ({}))) as Json;
       return json(this.ingestMetrics(body));
     }
+    if (p === "/v1/content" && req.method === "GET") return publicContent(this);
     const extra = await publicExtra(this, req, url, p);
     if (extra) return extra;
     const m = p.match(/^\/v1\/broadcasts\/([\w-]{1,64})\/(seen|clicked|dismissed)$/);
@@ -235,7 +253,7 @@ export class Core {
   }
 
   // ------------------------------------------------------------------ admin auth
-  private async adminAuth(req: Request, url: URL, body: string): Promise<{ deviceId: string } | Response> {
+  private async adminAuth(req: Request, url: URL, body: string): Promise<{ deviceId: string; dev: Json; envelope: Envelope } | Response> {
     const deviceId = req.headers.get("x-sutoor-device") ?? "";
     const ts = Number(req.headers.get("x-sutoor-ts") ?? 0);
     const nonce = req.headers.get("x-sutoor-nonce") ?? "";
@@ -246,7 +264,8 @@ export class Core {
     if (Math.abs(this.now() - ts) > SKEW_MS) return err(401, "clock_skew");
     const dev = this.getDoc<Json>("devices", deviceId);
     if (!dev || dev.revoked) return err(403, "device_not_paired");
-    const msg = canonicalRequest(req.method, url.pathname + url.search, ts, nonce, reauth, await sha256hex(body));
+    const bodySha = await sha256hex(body);
+    const msg = canonicalRequest(req.method, url.pathname + url.search, ts, nonce, reauth, bodySha);
     if (!(await verifyEd25519(dev.publicKey, msg, sig))) return err(401, "bad_signature");
     this.sql.run("DELETE FROM nonces WHERE ts < ?", this.now() - 2 * SKEW_MS);
     if (this.sql.all("SELECT 1 FROM nonces WHERE nonce = ?", nonce).length) return err(401, "replay");
@@ -255,7 +274,7 @@ export class Core {
       const ra = Number(reauth || 0);
       if (!ra || this.now() - ra > REAUTH_MS || ra - this.now() > SKEW_MS) return err(401, "reauth_required", "Biometric/PIN re-auth within 5 minutes is required for changes.");
     }
-    return { deviceId };
+    return { deviceId, dev, envelope: { deviceId, m: req.method.toUpperCase(), p: url.pathname + url.search, ts, nonce, reauth, bodySha, sig } };
   }
 
   private async pair(req: Request): Promise<Response> {
@@ -285,18 +304,76 @@ export class Core {
   // ------------------------------------------------------------------ admin routes
   private async adminRoute(req: Request, url: URL, p: string): Promise<Response> {
     if (p === "/admin/pair" && req.method === "POST") return this.pair(req);
+    if (p === "/admin/invites/accept" && req.method === "POST") return acceptInvite(this, req);
     const raw = req.method === "GET" ? "" : await req.text();
     const auth = await this.adminAuth(req, url, raw);
     if (auth instanceof Response) return auth;
+    // V2-1 RBAC: who signed (owner or a role member), then the endpoint's permission (default deny for members).
+    const principal = resolvePrincipal(this, auth.dev);
+    if (principal instanceof Response) return principal;
+    const perm = permFor(req.method, p);
+    if (!allowed(principal, perm)) return json({ ok: false, error: "forbidden", message: "Your role does not allow this.", perm, role: principal.role }, 403);
     const body: Json = raw ? JSON.parse(raw) : {};
-    const actor = "owner:" + auth.deviceId.slice(0, 8);
     const reason = decodeReason(req.headers.get("x-sutoor-reason")) || String(body.reason ?? "").trim();
+    return this.dispatch({ p: principal, actor: { name: actorName(principal), sig: auth.envelope as unknown as Json }, reason, body }, req.method, url, p);
+  }
+
+  /** Two-person rule: a dangerous action becomes a pending approval (202) unless it is already the approved execution. */
+  private async requestApproval(c: Ctx, M: string, url: URL, d: { kind: string; summary: string; approver: string }): Promise<Response> {
+    if (c.reason.length < 3) return err(400, "reason_required", "Every change needs a reason (audit log).");
+    const now = this.now();
+    const ap = {
+      id: newId("ap_"), kind: d.kind, summary: d.summary, approver: d.approver, method: M, path: url.pathname + url.search, body: c.body, reason: c.reason,
+      requester: { principalId: c.p.id, role: c.p.role, actor: c.actor.name, deviceId: c.p.deviceId }, envelope: c.actor.sig, status: "pending", createdAt: now, exp: now + APPROVAL_TTL_MS,
+    };
+    const out = await this.mutate(c.actor, "approval.request", "approvals", ap.id, ap, c.reason);
+    const { body: _b, envelope: _e, ...pub } = ap;
+    return json({ ok: true, pending: true, approval: pub, seq: out.seq, message: "Two-person rule: waiting for the owner or المدير العام to approve from another device." }, 202);
+  }
+
+  private async approveAndRun(id: string, c: Ctx): Promise<Response> {
+    const ap = this.getDoc<Json>("approvals", id)!;
+    const finish = async (status: string, result: Json, http: number) => {
+      const next: Json = { ...ap, status, decidedAt: this.now(), decidedBy: c.actor.name, decisionReason: c.reason, result };
+      await this.mutate(c.actor, "approval." + (status === "executed" ? "approve" : "fail"), "approvals", id, next, c.reason);
+      const { body: _b, envelope: _e, ...pub } = next;
+      return json({ ok: status === "executed", approval: pub, result: result.body ?? null, ...(status === "executed" ? {} : { error: result.error ?? "execution_failed" }) }, http);
+    };
+    const dev = this.getDoc<Json>("devices", ap.requester.deviceId);
+    const rp = dev && !dev.revoked ? resolvePrincipal(this, dev) : null;
+    if (!rp || rp instanceof Response) return finish("failed", { error: "requester_inactive" }, 409);
+    const path = String(ap.path);
+    if (!allowed(rp, permFor(ap.method, path.split("?")[0]))) return finish("failed", { error: "requester_lost_permission" }, 409);
+    const exec: Ctx = { p: rp, actor: { name: ap.requester.actor + " ✓ " + c.actor.name, sig: { ...(ap.envelope ?? {}), approval: c.actor.sig, approvalId: ap.id } }, reason: ap.reason + " · approved: " + c.reason, body: ap.body ?? {}, approval: ap };
+    const res = await this.dispatch(exec, ap.method, new URL("https://internal" + path), path.split("?")[0]);
+    const out = (await res.json().catch(() => ({}))) as Json;
+    return res.status < 300 ? finish("executed", { status: res.status, body: out }, 200) : finish("failed", { status: res.status, error: out.error ?? "execution_failed", body: out }, res.status);
+  }
+
+  async dispatch(c: Ctx, M: string, url: URL, p: string): Promise<Response> {
+    if (!c.approval) {
+      const d = dangerOf(this, c.p, M, p, c.body);
+      if (d) {
+        // "auto" (default): the owner alone (no second owner device, no active المدير العام) is never locked out of an emergency;
+        // the entry is marked as waived. Everyone else, and the owner once a second approver exists, goes through approval.
+        const waive = c.p.kind === "owner" && rbacSettings(this).twoPerson === "auto" && !hasSecondApprover(this, c.p, d.approver as "owner" | "owner_or_gm");
+        if (!waive) return this.requestApproval(c, M, url, d);
+        c = { ...c, actor: { name: c.actor.name, sig: { ...(c.actor.sig ?? {}), twoPerson: "waived:no_second_approver" } } };
+      }
+    }
+    const rb = await rbacRoutes(this, M, url, p, c);
+    if (rb) return rb;
+    let am: RegExpMatchArray | null;
+    if ((am = p.match(/^\/admin\/approvals\/([\w-]{4,64})\/approve$/)) && M === "POST") return this.approveAndRun(am[1], c);
+    const body = c.body; const actor = c.actor; const reason = c.reason;
+    const auth = { deviceId: c.p.deviceId };
+    const fullUsers = c.p.perms.has("users.read_full");
+    const userOut = (u: Json) => (fullUsers || !u ? u : { ...u, email: maskEmail(u.email), emailMasked: true });
     const needReason = () => (reason.length < 3 ? err(400, "reason_required", "Every change needs a reason (audit log).") : null);
-    const M = req.method;
     let m: RegExpMatchArray | null;
 
     if (p === "/admin/dashboard" && M === "GET") return json({ ok: true, ...(await this.dashboard()) });
-    const extra = await adminExtra(this, req, url, p, { actor, reason, body, deviceId: auth.deviceId });
+    const extra = await adminExtra(this, { method: M }, url, p, { actor, reason, body, deviceId: auth.deviceId });
     if (extra) return extra;
     if (p === "/admin/config" && M === "GET") return json({ ok: true, config: this.config(), plus: this.getDoc("plus", "global") ?? defaultPlus() });
     if (p === "/admin/config" && M === "PUT") {
@@ -343,14 +420,14 @@ export class Core {
     if (p === "/admin/users" && M === "GET") {
       const q = (url.searchParams.get("q") ?? "").toLowerCase();
       const users = this.listDocs<Json>("users").filter((u) => !q || u.id.toLowerCase().includes(q) || String(u.email ?? "").toLowerCase().includes(q)).slice(0, 100)
-        .map((u) => ({ ...u, membership: this.getDoc("memberships", u.id) }));
+        .map((u) => ({ ...userOut(u), membership: this.getDoc("memberships", u.id) }));
       return json({ ok: true, users });
     }
     if ((m = p.match(/^\/admin\/users\/([\w@.+-]{1,96})(?:\/(suspend|signout-all|reset-sync))?$/))) {
       const id = m[1]; const op = m[2];
       const u = this.getDoc<Json>("users", id);
       if (!u) return err(404, "user_not_found");
-      if (M === "GET" && !op) return json({ ok: true, user: u, membership: this.getDoc("memberships", id) });
+      if (M === "GET" && !op) return json({ ok: true, user: userOut(u), membership: this.getDoc("memberships", id) });
       const r = needReason(); if (r) return r;
       if (op === "suspend" && M === "POST") return json({ ok: true, seq: (await this.mutate(actor, body.suspended === false ? "user.unsuspend" : "user.suspend", "users", id, { ...u, suspended: body.suspended !== false, suspendReason: body.suspended === false ? null : reason }, reason)).seq });
       if (op === "signout-all" && M === "POST") return json({ ok: true, seq: (await this.mutate(actor, "user.signout_all", "users", id, { ...u, sessionsEpoch: (u.sessionsEpoch ?? 0) + 1 }, reason)).seq });
@@ -410,6 +487,9 @@ export class Core {
     }
     if ((m = p.match(/^\/admin\/audit\/(\d+)\/rollback$/)) && M === "POST") {
       const r = needReason(); if (r) return r;
+      const ent = this.sql.all<{ coll: string | null }>("SELECT coll FROM audit WHERE seq = ?", Number(m[1]))[0];
+      const need = ent?.coll ? ROLLBACK_PERM[ent.coll] : undefined;
+      if (ent && need && !allowed(c.p, need as Parameters<typeof allowed>[1])) return json({ ok: false, error: "forbidden", message: "Rolling this back needs " + need, perm: need }, 403);
       return this.rollback(Number(m[1]), actor, reason, body.force === true);
     }
     // agents: grants + drafts
@@ -425,6 +505,9 @@ export class Core {
     if (p === "/admin/drafts" && M === "GET") return json({ ok: true, drafts: this.listDocs("drafts") });
     if ((m = p.match(/^\/admin\/drafts\/([\w-]{8,64})\/(approve|reject)$/)) && M === "POST") {
       const r = needReason(); if (r) return r;
+      const dk = this.getDoc<Json>("drafts", m[1])?.kind;
+      const need = dk ? DRAFT_DECIDE_PERM[dk] : undefined;
+      if (need && !allowed(c.p, need as Parameters<typeof allowed>[1])) return json({ ok: false, error: "forbidden", message: "Deciding this draft needs " + need, perm: need }, 403);
       return this.decideDraft(m[1], m[2] as "approve" | "reject", actor, reason);
     }
     if (p === "/admin/agents/l10n/run" && M === "POST") return runL10nAgent(this, body);
@@ -437,7 +520,7 @@ export class Core {
     return Object.fromEntries(rows.map((r) => [r.kind, Number(r.n)]));
   }
 
-  async rollback(seq: number, actor: string, reason: string, force: boolean): Promise<Response> {
+  async rollback(seq: number, actor: Actor, reason: string, force: boolean): Promise<Response> {
     const e = this.sql.all<any>("SELECT * FROM audit WHERE seq = ?", seq)[0];
     if (!e) return err(404, "entry_not_found");
     if (!e.coll || !ROLLBACKABLE.has(e.coll) || e.action === "user.delete") return err(400, "not_rollbackable");
@@ -450,7 +533,7 @@ export class Core {
   }
 
   // ------------------------------------------------------------------ grants & agents
-  private async createGrant(body: Json, deviceId: string, actor: string, reason: string): Promise<Response> {
+  private async createGrant(body: Json, deviceId: string, actor: Actor, reason: string): Promise<Response> {
     const g = body.grant as Json; const ownerSig = String(body.ownerSig ?? "");
     if (!g || typeof g !== "object") return err(400, "bad_grant");
     if (!AGENTS.includes(g.agent)) return err(400, "unknown_agent");
@@ -520,13 +603,13 @@ export class Core {
     return d;
   }
 
-  private async decideDraft(id: string, decision: "approve" | "reject", actor: string, reason: string): Promise<Response> {
+  private async decideDraft(id: string, decision: "approve" | "reject", actor: Actor, reason: string): Promise<Response> {
     const d = this.getDoc<Json>("drafts", id);
     if (!d) return err(404, "not_found");
     if (d.status !== "pending") return err(409, "already_decided");
     let applied: Json | null = null;
     if (decision === "approve") {
-      const by = actor + " (draft " + id + " by " + d.agent + ")";
+      const by: Actor = { name: actorStr(actor) + " (draft " + id + " by " + d.agent + ")", sig: actorSig(actor) };
       if (d.kind === "broadcast") {
         const b = sanitizeBroadcast({ ...d.payload, id: d.payload.id ?? "b_" + id.slice(2) });
         if (!b) return err(400, "bad_draft_payload");
@@ -652,7 +735,8 @@ export function sanitizeOverride(o: Json) {
 }
 export function pick(o: Json, keys: string[]) { const r: Json = {}; for (const k of keys) if (o[k] !== undefined) r[k] = o[k]; return r; }
 export function defaultPlus() { return { trialDays: 7, prices: { EG: { monthly: 49, yearly: 349, lifetime: 699, currency: "EGP" }, US: { monthly: 2.99, yearly: 19.99, lifetime: 39.99, currency: "USD" } }, billingLive: false }; }
-export function auditOut(r: any) { return { seq: r.seq, ts: r.ts, actor: r.actor, action: r.action, coll: r.coll, docId: r.doc_id, reason: r.reason, before: r.before ? JSON.parse(r.before) : null, after: r.after ? JSON.parse(r.after) : null, ref: r.ref, hash: r.hash, prev: r.prev }; }
+/** before/after parsed for display, plus the exact stored strings (beforeJson/afterJson/sigJson) so a client can recompute the hash chain. */
+export function auditOut(r: any) { return { seq: r.seq, ts: r.ts, actor: r.actor, action: r.action, coll: r.coll, docId: r.doc_id, reason: r.reason, before: r.before ? JSON.parse(r.before) : null, after: r.after ? JSON.parse(r.after) : null, ref: r.ref, hash: r.hash, prev: r.prev, beforeJson: r.before ?? null, afterJson: r.after ?? null, sigJson: r.sig ?? null, sig: r.sig ? JSON.parse(r.sig) : null }; }
 export const s = (v: unknown, n: number) => (v == null ? "" : String(v).slice(0, n));
 export const optNum = (v: unknown) => (v === null || v === undefined || v === "" ? null : Number.isFinite(Number(v)) ? Math.floor(Number(v)) : null);
 export function sanitizeRule(r: Json) {

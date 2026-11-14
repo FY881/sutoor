@@ -2,7 +2,7 @@
 // catalog (#194), feedback inbox (#195), cron (#196), localized what's-new (#197), public API protection (#198),
 // self-service account deletion (#199), signed server snapshot (#200), crash breakdown (#180), A/B experiments (#183),
 // translation coverage (#184), localisation agent (#185), owner-phone alert polling (#186).
-import type { Core, Json } from "./core";
+import type { Actor, Core, Json } from "./core";
 import { auditOut, dayOf, err, json, optNum, s, sanitizeI18n, verifyGoogleIdToken } from "./core";
 import { bucket, canonicalJson, randomToken, safeEqual, sha256hex, verifyEd25519 } from "./crypto";
 
@@ -359,7 +359,7 @@ export async function cronRun(core: Core) {
 }
 
 // ------------------------------------------------------------------ admin routes
-export async function adminExtra(core: Core, req: Request, url: URL, p: string, c: { actor: string; reason: string; body: Json; deviceId: string }): Promise<Response | null> {
+export async function adminExtra(core: Core, req: { method: string }, url: URL, p: string, c: { actor: Actor; reason: string; body: Json; deviceId: string }): Promise<Response | null> {
   const M = req.method; const body = c.body;
   const needReason = () => (c.reason.length < 3 ? err(400, "reason_required", "Every change needs a reason (audit log).") : null);
   let m: RegExpMatchArray | null;
@@ -437,7 +437,7 @@ export async function adminExtra(core: Core, req: Request, url: URL, p: string, 
   }
   // #200 full server snapshot (the admin app signs it with the device key and stores it on the phone; no R2 needed)
   if (p === "/admin/backup" && M === "GET") {
-    const docs = core.sql.all<any>("SELECT coll, id, json, updated FROM docs WHERE coll NOT IN ('sessions', 'security', 'grant_tokens') ORDER BY coll, id")
+    const docs = core.sql.all<any>("SELECT coll, id, json, updated FROM docs WHERE coll NOT IN ('sessions', 'security', 'grant_tokens', 'invite_codes') ORDER BY coll, id")
       .map((r) => { const v = JSON.parse(r.json); if (r.coll === "grants") delete v.tokenHash; return { coll: r.coll, id: r.id, updated: r.updated, v }; });
     const audit = core.sql.all<any>("SELECT * FROM audit ORDER BY seq ASC").map(auditOut);
     const metrics = core.sql.all<any>("SELECT day, key, n FROM metrics ORDER BY day, key");
