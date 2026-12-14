@@ -63,8 +63,10 @@ object GlassLight {
 @Composable
 fun GlassTiltEffect(enabled: Boolean) {
     val ctx = LocalContext.current.applicationContext
-    DisposableEffect(enabled) {
-        if (enabled) GlassLight.start(ctx)
-        onDispose { if (enabled) GlassLight.stop(ctx) }
+    // perf-reading-2026-12: every sensor tick redraws every rim (and any live blur under it) — capable devices only.
+    val on = enabled && GlassEffects.of(ctx).tilt
+    DisposableEffect(on) {
+        if (on) GlassLight.start(ctx)
+        onDispose { if (on) GlassLight.stop(ctx) }
     }
 }

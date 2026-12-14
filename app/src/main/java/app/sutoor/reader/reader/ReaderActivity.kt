@@ -379,9 +379,11 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
         scroll = s.pdfScroll, scrollAxis = if (s.pdfScroll) Axis.VERTICAL else Axis.HORIZONTAL, pageSpacing = 8.0,
     )
 
+    private var lastEpubPrefs: EpubPreferences? = null
+
     private fun submit(s: ReaderSettings) {
         when (val n = navigator) {
-            is EpubNavigatorFragment -> n.submitPreferences(epubPrefs(s))
+            is EpubNavigatorFragment -> epubPrefs(s).let { p -> if (p != lastEpubPrefs) { lastEpubPrefs = p; n.submitPreferences(p) } } // only on change: a re-submit re-paginates the WebView
             is SutoorPdfFragment -> n.applyConfig() // [track-b]
             is PdfNavigatorFragment<*, *> -> (n as PdfiumNavigatorFragment).submitPreferences(pdfPrefs(s))
             else -> {}
@@ -391,8 +393,8 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
     /** PDFs/comics have no text theming: apply the fixed-layout colour mode as a colour filter (invert for dark). */
     private fun applyThemeToContainer(s: ReaderSettings) {
         val t = ReaderThemes.byId(modeId(s))
-        container.setBackgroundColor(t.bg.toInt())
-        if (kind == Kind.EPUB) { container.setLayerType(View.LAYER_TYPE_NONE, null); return }
+        if (t.bg.toInt() != containerBg) { containerBg = t.bg.toInt(); container.setBackgroundColor(containerBg) }
+        if (kind == Kind.EPUB) { if (containerFilterKey != null) { containerFilterKey = null; container.setLayerType(View.LAYER_TYPE_NONE, null) }; return }
         val m = when {
             t.dark && s.pdfInvertImages -> ColorMatrix(floatArrayOf(-1f, 0f, 0f, 0f, 255f, 0f, -1f, 0f, 0f, 255f, 0f, 0f, -1f, 0f, 255f, 0f, 0f, 0f, 1f, 0f)).apply {
                 val fg = t.fg.toInt(); val k = (((fg shr 16) and 0xFF) + ((fg shr 8) and 0xFF) + (fg and 0xFF)) / 765f
@@ -401,9 +403,16 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
             t.id.startsWith("sepia") || t.id == "sand" || t.id == "paper" -> ColorMatrix(floatArrayOf(0.95f, 0f, 0f, 0f, 0f, 0f, 0.88f, 0f, 0f, 0f, 0f, 0f, 0.76f, 0f, 0f, 0f, 0f, 0f, 1f, 0f))
             else -> null
         }
+        // perf-reading-2026-12: this runs on EVERY reader-settings emission (e.g. each brightness-slider tick); re-setting
+        // the layer re-created/invalidated the full-screen hardware layer each time → flicker. Only touch it on change.
+        val key = m?.array?.contentToString()
+        if (key == containerFilterKey) return
+        containerFilterKey = key
         if (m == null) container.setLayerType(View.LAYER_TYPE_NONE, null)
         else container.setLayerType(View.LAYER_TYPE_HARDWARE, Paint().apply { colorFilter = ColorMatrixColorFilter(m) })
     }
+    private var containerFilterKey: String? = "unset"
+    private var containerBg = 0
 
     private fun applyWindow(s: ReaderSettings) {
         if (s.keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

@@ -147,10 +147,10 @@ object GlassTokens {
     val rimWidth: Dp = 1.dp
     val blurChrome: Dp = 28.dp     // top bar, tab bar, FAB
     val blurCard: Dp = 22.dp
-    /** True when Haze can render a real backdrop blur (RenderEffect, Android 12+). */
-    val liveBlur: Boolean get() = Build.VERSION.SDK_INT >= 31
-    /** True when the Liquid-Glass refraction shader (RuntimeShader, Android 13+) is available. */
-    val liquid: Boolean get() = Build.VERSION.SDK_INT >= 33
+    /** True when glass may render a real backdrop blur: Android 12+ AND a capable device (or the user forced it on). See [GlassEffects]. */
+    val liveBlur: Boolean get() = Build.VERSION.SDK_INT >= 31 && GlassEffects.config.liveBlur
+    /** True when the Liquid-Glass refraction shader may run (Android 13+, capable device). */
+    val liquid: Boolean get() = Build.VERSION.SDK_INT >= 33 && GlassEffects.config.refraction
     fun <T> springy() = spring<T>(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow)
     fun <T> settle() = spring<T>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = Spring.StiffnessMedium)
 }
@@ -168,5 +168,7 @@ object Glass {
 @Composable
 fun GlassTheme(dark: Boolean, family: FontFamily, colors: GlassColors = if (dark) DarkGlass else LightGlass, content: @Composable () -> Unit) {
     val type = androidx.compose.runtime.remember(family) { glassType(family) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.remember(ctx) { GlassEffects.init(ctx); true } // device tier × «تأثيرات زجاجية»
     CompositionLocalProvider(LocalGlassColors provides colors, LocalGlassType provides type, content = content)
 }

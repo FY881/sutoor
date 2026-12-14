@@ -83,13 +83,16 @@ fun GlassBackdrop(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val c = Glass.colors
-    val phase = if (animate) {
+    // Static by default; the 26 s drift only runs when the user forced effects on and the device is not low-tier.
+    val phase = if (animate && GlassEffects.config.animatedMesh) {
         val t = rememberInfiniteTransition(label = "mesh")
         t.animateFloat(0f, 1f, infiniteRepeatable(tween(26_000, easing = LinearEasing), RepeatMode.Reverse), label = "phase").value
     } else 0.35f
     CompositionLocalProvider(LocalGlassHaze provides state, LocalContentColor provides c.text) {
         Box(modifier.fillMaxSize()) {
-            Canvas(Modifier.fillMaxSize().hazeSource(state, zIndex = 0f)) { drawMesh(c, phase) }
+            // The mesh is a Haze source only when live blur can actually run; otherwise skip the extra layer.
+            val src = if (GlassTokens.liveBlur) Modifier.hazeSource(state, zIndex = 0f) else Modifier
+            Canvas(Modifier.fillMaxSize().then(src)) { drawMesh(c, phase) }
             content()
         }
     }
@@ -99,6 +102,7 @@ fun GlassBackdrop(
 @Composable
 fun Modifier.glassSource(zIndex: Float = 1f): Modifier {
     val s = LocalGlassHaze.current ?: return this
+    if (!GlassTokens.liveBlur) return this // no blur consumer → don't record the content into a Haze layer
     return this.hazeSource(s, zIndex = zIndex)
 }
 
@@ -116,7 +120,7 @@ fun DrawScope.drawMesh(c: GlassColors, phase: Float) {
     blob(c.meshD, w * (0.86f - 0.05f * p), h * (0.98f - 0.04f * p), r * 0.50f, a * 0.8f)
     // soft diagonal sheen, like light through a window
     drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (c.dark) 0.03f else 0.18f), Color.Transparent), start = Offset(0f, h * 0.15f), end = Offset(w, h * 0.55f)))
-    drawRect(GlassNoise.brush, alpha = c.noiseAlpha * 0.8f)
+    if (GlassEffects.config.grain) drawRect(GlassNoise.brush, alpha = c.noiseAlpha * 0.8f)
 }
 
 // ------------------------------------------------------------------------------------------------ material
@@ -164,7 +168,7 @@ fun Modifier.glass(
     val haze = LocalGlassHaze.current
     val live = blur && haze != null && GlassTokens.liveBlur
     val fill = when {
-        live && liquid -> (tint ?: c.tint).let { it.copy(alpha = it.alpha * 0.55f) }
+        live && liquid && GlassTokens.liquid -> (tint ?: c.tint).let { it.copy(alpha = it.alpha * 0.55f) }
         live -> tint ?: c.tint
         blur -> tint?.let { it.copy(alpha = max(it.alpha, 0.82f)) } ?: c.tintStrong
         else -> tint ?: c.tint
@@ -173,7 +177,7 @@ fun Modifier.glass(
     if (elevation > 0.dp) m = m.shadow(elevation, shape, clip = false, ambientColor = c.shadow, spotColor = c.shadow)
     m = m.clip(shape)
     if (live) {
-        m = if (liquid && shape is RoundedCornerShape) {
+        m = if (liquid && GlassTokens.liquid && shape is RoundedCornerShape) {
             val style = remember(shape, c.dark) {
                 GlassStyle.regular.then {
                     shape(shape)
@@ -204,7 +208,7 @@ fun Modifier.glass(
 fun DrawScope.drawGlassFill(shape: Shape, fill: Color, c: GlassColors, pressed: Boolean = false) {
     val o = shape.createOutline(size, layoutDirection, this)
     drawOutline(o, fill)
-    drawOutline(o, GlassNoise.brush, alpha = c.noiseAlpha)
+    if (c.noiseAlpha > 0f && GlassEffects.config.grain) drawOutline(o, GlassNoise.brush, alpha = c.noiseAlpha)
     // inner glow from the top, inner shade toward the bottom: the "thickness" of the glass
     drawOutline(o, Brush.verticalGradient(0f to c.innerGlow, 0.38f to Color.Transparent, 0.72f to Color.Transparent, 1f to c.innerShade))
     // specular hotspot near the light (top-start)

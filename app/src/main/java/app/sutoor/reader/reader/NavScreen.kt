@@ -47,12 +47,12 @@ fun NavScreen(h: ReaderHost, tab: Int, onTab: (Int) -> Unit, close: () -> Unit) 
     BackHandler(onBack = close)
     val ctx = LocalContext.current
     val anns = ui.annotations.value
-    val bookmarks = anns.filter { it.kind == AnnKind.BOOKMARK }
-    val quotes = anns.filter { it.kind != AnnKind.BOOKMARK }
+    val bookmarks = remember(anns) { anns.filter { it.kind == AnnKind.BOOKMARK } }
+    val quotes = remember(anns) { anns.filter { it.kind != AnnKind.BOOKMARK } }
 
     GlassBackdrop {
         Column(Modifier.fillMaxSize()) {
-            GlassToolbar {
+            GlassToolbar(blur = false) { // opaque bar: nothing scrolls under it, a live blur here only re-blurred the static mesh
                 GlassToolbarRow(
                     navigation = { GlassBarIcon(onClick = close, contentDescription = stringResource(R.string.back)) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = c.text) } },
                     title = { Text(ui.title.value, maxLines = 1, overflow = TextOverflow.Ellipsis, color = c.text) },

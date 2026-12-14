@@ -79,15 +79,17 @@ fun ReaderOverlay(h: ReaderHost, initialPanel: ReaderPanel = ReaderPanel.NONE, i
     val pageFg = Color(theme.fg)
     val gc = Glass.colors
     val tealBars = gc.barTint.isSpecified
-    val chromeTint = if (tealBars) gc.bar.copy(alpha = if (gc.flat) 1f else 0.94f) else Color(theme.bg).copy(alpha = 0.95f)
+    // perf-reading-2026-12: chrome over the page is SOLID. A 94 % tint + film grain let the text underneath bleed through
+    // and read as noise; nothing on the reading screen may blur, refract or grain the book content.
+    val chromeTint = if (tealBars) gc.bar.copy(alpha = 1f) else Color(theme.bg).copy(alpha = 1f)
     val fg = if (tealBars) Color.White else pageFg
-    val chromeColors = gc.copy(text = fg, textSecondary = fg.copy(alpha = 0.72f), textTertiary = fg.copy(alpha = 0.5f))
+    val chromeColors = gc.copy(text = fg, textSecondary = fg.copy(alpha = 0.72f), textTertiary = fg.copy(alpha = 0.5f), noiseAlpha = 0f, tintStrong = gc.tintStrong.copy(alpha = 1f))
     var topH by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
 
     LaunchedEffect(ui.openNavTab.intValue) { val t = ui.openNavTab.intValue; if (t >= 0) { navTab = t; panel = ReaderPanel.NAV; ui.openNavTab.intValue = -1 } }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize()) { CompositionLocalProvider(LocalGlassHaze provides null) { // no backdrop blur on the reading screen
         if (!ui.ready.value) Box(Modifier.fillMaxSize().background(Color(theme.bg)), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = pageFg) }
 
         // below-minimum brightness veil (never intercepts touches)
@@ -133,7 +135,7 @@ fun ReaderOverlay(h: ReaderHost, initialPanel: ReaderPanel = ReaderPanel.NONE, i
         ReaderGLayer(h) // [integrator] letter from the past, finish celebration
 
         if (ui.hintStep.intValue >= 0 && ui.ready.value) HintsOverlay(ui.hintStep.intValue, onNext = { if (ui.hintStep.intValue >= 2) h.hintsDone() else ui.hintStep.intValue++ })
-    }
+    } }
 
     when (dialog) {
         "goto" -> GoToPageDialog(ui.totalPositions.intValue, ui.position.intValue, { dialog = null }) { h.goToPosition(it) }
@@ -214,7 +216,7 @@ private fun ReaderMenu(h: ReaderHost, open: Boolean, dismiss: () -> Unit, onDial
 private fun BrightnessStrip(h: ReaderHost, tint: Color, open: Boolean, setOpen: (Boolean) -> Unit) {
     val s by h.settings.collectAsState()
     val c = Glass.colors
-    Box(Modifier.fillMaxWidth().background(tint.copy(alpha = tint.alpha * 0.82f))) {
+    Box(Modifier.fillMaxWidth().background(tint)) { // solid (was 82 % of the bar tint → page text showed through)
         if (open) Row(Modifier.fillMaxWidth().height(44.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             GlassBarIcon(onClick = { h.updateSettings { it.copy(brightness = if (it.brightness < 0) 0.5f else -1f) } }, contentDescription = stringResource(R.string.brightness_system)) {
                 Icon(if (s.brightness < 0) Icons.Default.BrightnessAuto else Icons.Default.BrightnessMedium, null, tint = if (s.brightness < 0) c.accent else c.text)
@@ -337,7 +339,7 @@ private fun SearchPanel(h: ReaderHost, tint: Color, close: () -> Unit) {
             if (ui.searching.value) LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp), color = c.accent, trackColor = Color.Transparent)
         }
         if (list && ui.searchResults.value.isNotEmpty()) {
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).background(Glass.colors.tintStrong.copy(alpha = 0.97f))) {
+            LazyColumn(Modifier.fillMaxWidth().weight(1f).background(Glass.colors.tintStrong.copy(alpha = 1f))) {
                 itemsIndexed(ui.searchResults.value) { i, loc ->
                     val t = loc.text
                     Column(Modifier.fillMaxWidth().clickable { ui.searchIndex.intValue = i - 1; h.searchStep(1); list = false }.padding(horizontal = 16.dp, vertical = 10.dp)) {

@@ -45,7 +45,7 @@ class PdfDoc private constructor(
      * Renders region [src] (page fractions) of [page] into a bitmap of [outW]×[outH] pixels, white paper underneath.
      */
     fun render(page: Int, src: FRect, outW: Int, outH: Int, annotations: Boolean = true): Bitmap? {
-        if (outW <= 0 || outH <= 0 || outW * outH > 40_000_000) return null
+        if (!PdfRenderMath.fits(outW, outH)) return null // ≤ 12 MP (≈48 MB): a 3 GB tablet OOMs well before the old 40 MP cap
         val bmp = Bitmap.createBitmap(outW, outH, Bitmap.Config.ARGB_8888)
         bmp.eraseColor(Color.WHITE)
         val fullW = (outW / src.width).toInt().coerceAtLeast(1)

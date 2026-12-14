@@ -86,10 +86,24 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
     // rendering
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val renderDispatcher = Dispatchers.IO.limitedParallelism(1)
-    private val cache = object : LruCache<String, Bitmap>(((Runtime.getRuntime().maxMemory() / 6).coerceAtMost(160L shl 20)).toInt()) {
+    // LRU by bytes (PdfRenderMath.cacheBytes; resized to the screen in onSizeChanged). [widths] indexes what is cached
+    // per virtual page so a frame can pick the sharpest fallback without copying the cache.
+    private val widths = HashMap<Int, java.util.TreeSet<Int>>()
+    private val cache = object : LruCache<String, Bitmap>(PdfRenderMath.cacheBytes(Runtime.getRuntime().maxMemory(), 0)) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
+        override fun entryRemoved(evicted: Boolean, key: String, oldValue: Bitmap, newValue: Bitmap?) {
+            if (newValue != null) return
+            val parts = key.split('@'); val vi = parts[0].toIntOrNull() ?: return; val w = parts.getOrNull(1)?.toIntOrNull() ?: return
+            widths[vi]?.let { it.remove(w); if (it.isEmpty()) widths.remove(vi) }
+        }
     }
     private val pending = HashSet<String>()
+    /** Virtual pages worth rendering right now (visible + the neighbours we prefetch); read by the render thread. */
+    @Volatile private var wanted: Set<Int> = emptySet()
+    /** True while a pinch or zoom animation runs: draw the best cached bitmap, render nothing new until it settles. */
+    private var zooming = false
+    /** Bumped whenever the layout/config changes, so an in-flight render of the old layout is dropped, not cached. */
+    private var gen = 0
     private var detail: Triple<Int, RectF, Bitmap>? = null // vpage, content rect it covers, bitmap
     private var detailJob: Job? = null
 
@@ -121,7 +135,7 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
         config = c
         vpages = PdfLayout.virtualPages(doc.pageCount, c.crop, c.split, c.rtl) { p -> runCatching { PdfLayout.looksDouble(doc.size(p).first, doc.size(p).second) }.getOrDefault(false) }
         spreads = PdfLayout.spreads(vpages.size, PdfLayout.useTwoUp(c.twoUp, width, height), c.rtl)
-        cache.evictAll(); detail = null
+        gen++; cache.evictAll(); widths.clear(); pending.clear(); detail = null
         zoom = if (c.lockZoom) PdfLayout.clampZoom(c.lockedZoom, true, c.lockedZoom) else 1f
         relayout()
         if (keepPage >= 0) goToPage(keepPage, false)
@@ -195,9 +209,10 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         if (w == 0 || h == 0) return
         val keep = if (vpages.isEmpty()) 0 else currentPhysicalPage()
+        cache.resize(PdfRenderMath.cacheBytes(Runtime.getRuntime().maxMemory(), PdfRenderMath.bitmapBytes(w, h)))
         if (vpages.isNotEmpty()) {
             spreads = PdfLayout.spreads(vpages.size, PdfLayout.useTwoUp(config.twoUp, w, h), config.rtl)
-            cache.evictAll(); detail = null
+            gen++; cache.evictAll(); widths.clear(); pending.clear(); detail = null
         }
         relayout(); goToPage(keep, false)
     }
@@ -268,6 +283,12 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
     override fun onDraw(canvas: Canvas) {
         if (vpages.isEmpty()) return
         val rows = visibleRows()
+        // what the render thread may still work on: visible pages + one spread/row either side (prefetch)
+        val want = HashSet<Int>()
+        rows.forEach { (ri, _) -> want += spreads[ri] }
+        val firstRow = rows.minOfOrNull { it.first } ?: 0; val lastRow = rows.maxOfOrNull { it.first } ?: 0
+        spreads.getOrNull(firstRow - 1)?.let { want += it }; spreads.getOrNull(lastRow + 1)?.let { want += it }
+        wanted = want
         paint.alpha = (fade * 255).toInt()
         for ((ri, dx) in rows) {
             for (vi in spreads[ri]) {
@@ -285,37 +306,51 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
             }
         }
         paint.alpha = 255
+        if (!zooming) prefetch(firstRow - 1, lastRow + 1)
     }
 
-    private fun baseWidth(screenW: Float): Int {
-        // render once at ~1.5× the unzoomed size (sharp at small zooms); deeper zoom uses the detail bitmap
-        val unzoomed = screenW / zoom
-        return (unzoomed * min(zoom, 1.5f)).roundToInt().coerceIn(64, 2600)
-    }
+    /** Base render width: the page's fit-size width × a quantised zoom step (crisp, and stable during a pinch). */
+    private fun baseWidth(screenW: Float): Int = PdfRenderMath.baseWidth(screenW / zoom, zoom)
 
     private fun key(vi: Int, w: Int) = "$vi@$w@${config.enhance}"
 
     private fun bitmapFor(vi: Int, w: Int): Bitmap? {
-        val k = key(vi, w)
-        cache.get(k)?.let { return it }
-        // fall back to any other resolution already rendered while the new one is coming
-        val fallback = cache.snapshot().entries.firstOrNull { it.key.startsWith("$vi@") && it.key.endsWith("@${config.enhance}") }?.value
-        request(vi, w)
-        return fallback
+        cache.get(key(vi, w))?.let { return it }
+        // keep showing the sharpest bitmap we already have (never a blank flash) while the exact one renders
+        val fb = widths[vi]?.let { PdfRenderMath.bestFallback(it, w) }?.let { cache.get(key(vi, it)) }
+        if (!zooming || fb == null) request(vi, w)
+        return fb
+    }
+
+    /** Neighbour rows/spreads, so a page turn or scroll reveals a rendered page instead of the grey placeholder. */
+    private fun prefetch(vararg rows: Int) {
+        for (ri in rows) {
+            val row = spreads.getOrNull(ri) ?: continue
+            for (vi in row) {
+                val s = slot[vi] ?: continue
+                val w = baseWidth(s.width() * zoom)
+                if (cache.get(key(vi, w)) == null) request(vi, w)
+            }
+        }
     }
 
     private fun request(vi: Int, w: Int) {
         val k = key(vi, w)
         if (!pending.add(k)) return
         val v = vpages[vi]
-        val h = (w / srcAspect(v)).roundToInt().coerceAtLeast(1)
+        val h = PdfRenderMath.heightFor(w, srcAspect(v))
+        if (!PdfRenderMath.fits(w, h)) { pending.remove(k); return }
         val enhance = config.enhance
+        val g = gen
         scope.launch {
             val bmp = withContext(renderDispatcher) {
-                doc.render(v.page, v.src, w, h)?.let { b -> if (enhance) enhanced(b) else b }
+                // stale request (the page scrolled away during a fast fling): skip, the render thread stays free
+                if (vi !in wanted) null
+                else doc.render(v.page, v.src, w, h)?.let { b -> if (enhance) enhanced(b) else b }
             }
+            if (g != gen) return@launch
             pending.remove(k)
-            if (bmp != null) { cache.put(k, bmp); invalidate() }
+            if (bmp != null) { cache.put(k, bmp); widths.getOrPut(vi) { java.util.TreeSet() } += w; invalidate() }
         }
     }
 
@@ -327,7 +362,8 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
     /** After zoom/scroll settles: render the visible part of the page under the centre at screen resolution. */
     private fun scheduleDetail() {
         detailJob?.cancel()
-        if (zoom <= 1.6f) { if (detail != null) { detail = null; invalidate() }; return }
+        if (!PdfRenderMath.needsDetail(zoom)) { if (detail != null) { detail = null; invalidate() }; return }
+        val g = gen
         detailJob = scope.launch {
             kotlinx.coroutines.delay(160)
             val rows = visibleRows().filter { it.second == 0f }
@@ -345,7 +381,10 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
             val v = vpages[vi]
             val src = v.src.inner(fx)
             val enhance = config.enhance
+            // exactly screen pixels for the visible region → 1:1 crisp text at any zoom; the previous detail stays on
+            // screen until this one is ready (no flicker)
             val bmp = withContext(renderDispatcher) { doc.render(v.page, src, vis.width().roundToInt(), vis.height().roundToInt())?.let { if (enhance) enhanced(it) else it } } ?: return@launch
+            if (g != gen) return@launch
             val s = slot[vi] ?: return@launch
             val cr = RectF(s.left + fx.left * s.width(), s.top + fx.top * s.height(), s.left + fx.right * s.width(), s.top + fx.bottom * s.height())
             detail = Triple(vi, cr, bmp); invalidate()
@@ -437,7 +476,8 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
             if (config.lockZoom) return true
             zoomAround(zoom * d.scaleFactor, d.focusX, d.focusY); return true
         }
-        override fun onScaleEnd(detector: ScaleGestureDetector) { listener?.onZoom(zoom); scheduleDetail() }
+        override fun onScaleBegin(detector: ScaleGestureDetector): Boolean { zooming = true; return true }
+        override fun onScaleEnd(detector: ScaleGestureDetector) { zooming = false; listener?.onZoom(zoom); scheduleDetail(); invalidate() }
     })
 
     private fun zoomAround(z: Float, fx: Float, fy: Float) {
@@ -563,10 +603,14 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
 
     private fun animateZoom(target: Float, fx: Float, fy: Float) {
         flingAnim?.cancel()
+        zooming = true
         flingAnim = ValueAnimator.ofFloat(zoom, target).apply {
             duration = 200
             addUpdateListener { zoomAround(it.animatedValue as Float, fx, fy) }
-            addListener(object : android.animation.AnimatorListenerAdapter() { override fun onAnimationEnd(a: android.animation.Animator) { listener?.onZoom(zoom); scheduleDetail() } })
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(a: android.animation.Animator) { zooming = false; listener?.onZoom(zoom); scheduleDetail(); invalidate() }
+                override fun onAnimationCancel(a: android.animation.Animator) { zooming = false }
+            })
             start()
         }
     }
