@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sutoor ink-teal; matches AppIcons "original" bgColor 0xFF0F4C5C -->
+    <color name="ic_launcher_background">#0F4C5C</color>
+</resources>
