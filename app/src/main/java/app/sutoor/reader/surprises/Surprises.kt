@@ -9,7 +9,7 @@ import kotlin.math.abs
 /**
  * FINAL_PLAN §7 — the 17 surprises. Fixed principles: everything local, every surprise can be switched off from one
  * place, no pressure ("you'll lose your streak!" never appears), no notification the user didn't enable,
- * and no Plus promotion inside a celebration. This file is pure logic (unit-tested); UI lives in SurpriseUi.kt.
+ * and no promotion inside a celebration. This file is pure logic (unit-tested); UI lives in SurpriseUi.kt.
  */
 enum class Surprise(val number: Int, val id: String, val emoji: String) {
     FINISH(1, "finish", "🎉"),

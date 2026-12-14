@@ -1,6 +1,5 @@
 package app.sutoor.reader.ai
 
-import app.sutoor.reader.plus.PlusFeature
 import app.sutoor.reader.plus.TrackDModes
 import app.sutoor.reader.remote.Remote
 
@@ -34,7 +33,7 @@ sealed class AiResult {
     data class Ok(val text: String, val pages: List<Int> = emptyList(), val offline: Boolean = false) : AiResult()
     data class Refused(val reason: Reason) : AiResult()
     data class Failed(val message: String) : AiResult()
-    enum class Reason { DISABLED, QURAN, NO_PROVIDER, PROXY_NOT_DEPLOYED, QUOTA, PLUS_ONLY, OFFLINE }
+    enum class Reason { DISABLED, QURAN, NO_PROVIDER, PROXY_NOT_DEPLOYED, QUOTA, OFFLINE }
 }
 
 data class AiPreset(val id: String, val label: String, val baseUrl: String, val model: String, val keyUrl: String)
@@ -51,11 +50,10 @@ object AiPresets {
 
 class AiClient(private val context: Context) {
     private val prefs = TrackD.prefs(context)
-    private val plus = TrackD.plus(context)
 
     val enabled get() = prefs.aiEnabled
     val ownKey get() = prefs.aiProvider == "key" && KeyVault.has(context)
-    fun limit(): Int? = AiQuota.limit(plus.has(PlusFeature.AI_PLUS_QUOTA), ownKey)
+    fun limit(): Int? = AiQuota.limit(ownKey)
     fun state() = AiQuota.State(prefs.quotaDay, prefs.quotaUsed)
     fun remaining(): Int? = AiQuota.remaining(state(), TrackD.today(), limit())
     fun usedToday(): Int = AiQuota.normalize(state(), TrackD.today()).used
@@ -73,10 +71,9 @@ class AiClient(private val context: Context) {
     fun model(): String = prefs.aiModel.ifBlank { AiPresets.byId(prefs.aiPreset).model }
 
     /** Pre-flight: everything that can refuse before any byte leaves the phone. */
-    fun gate(task: AiTask, text: String, feature: PlusFeature? = null): AiResult.Refused? {
+    fun gate(task: AiTask, text: String): AiResult.Refused? {
         if (!prefs.aiEnabled || !TrackDModes.aiAllowed()) return AiResult.Refused(AiResult.Reason.DISABLED)
         if (QuranGuard.check(text) == QuranGuard.Verdict.QURAN && task in setOf(AiTask.EXPLAIN, AiTask.SIMPLIFY, AiTask.SUMMARY, AiTask.PREVIOUSLY, AiTask.QUIZ)) return AiResult.Refused(AiResult.Reason.QURAN)
-        if (feature != null && !plus.has(feature)) return AiResult.Refused(AiResult.Reason.PLUS_ONLY)
         return null
     }
 

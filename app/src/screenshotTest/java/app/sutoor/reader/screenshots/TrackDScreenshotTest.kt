@@ -104,21 +104,21 @@ class TrackDScreenshotTest {
     private val sel = "إن التاريخ في ظاهره لا يزيد على إخبار عن الأيام والدول، وفي باطنه نظر وتحقيق وتعليل للكائنات ومبادئها دقيق."
 
     @Test fun aiSheet() {
-        shot("d_ai_selection_teal") { Sheet("teal") { AiSheetContent(AiSheetModel(sel, "الباب الأول", 1, 3, false), { _, _ -> }) } }
+        shot("d_ai_selection_teal") { Sheet("teal") { AiSheetContent(AiSheetModel(sel, "الباب الأول", 1, 60, true), { _, _ -> }) } }
         shot("d_ai_explain_result_teal") {
             Sheet("teal") {
-                AiSheetContent(AiSheetModel(sel, "الباب الأول", 2, 3, false, task = AiTask.EXPLAIN, outcome = AiOutcome("يقصد ابن خلدون أن للتاريخ وجهين: ظاهرًا يروي الأحداث، وباطنًا يبحث في أسبابها وقوانينها. «التعليل» هنا هو تفسير الأسباب.")), { _, _ -> })
+                AiSheetContent(AiSheetModel(sel, "الباب الأول", 2, 60, true, task = AiTask.EXPLAIN, outcome = AiOutcome("يقصد ابن خلدون أن للتاريخ وجهين: ظاهرًا يروي الأحداث، وباطنًا يبحث في أسبابها وقوانينها. «التعليل» هنا هو تفسير الأسباب.")), { _, _ -> })
             }
         }
         shot("d_ai_summary_offline_light") {
             Sheet("light") {
-                AiSheetContent(AiSheetModel(null, "الباب الأول", 3, 3, false, task = AiTask.SUMMARY, outcome = AiOutcome(
+                AiSheetContent(AiSheetModel(null, "الباب الأول", 3, 60, true, task = AiTask.SUMMARY, outcome = AiOutcome(
                     "• التاريخ في ظاهره إخبار عن الأيام والدول. [p.12]\n• وفي باطنه نظر وتحقيق وتعليل للكائنات. [p.13]\n• الخطأ في الأخبار يأتي من التشيع للآراء والثقة بالناقلين. [p.15]",
                     listOf(12, 13, 15), offline = true)), { _, _ -> })
             }
         }
-        shot("d_ai_quota_teal") { Sheet("teal") { AiSheetContent(AiSheetModel(sel, null, 3, 3, false, task = AiTask.EXPLAIN, outcome = AiOutcome("", refused = AiResult.Reason.QUOTA)), { _, _ -> }) } }
-        shot("d_ai_quran_teal") { Sheet("teal") { AiSheetContent(AiSheetModel("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", null, 0, 3, true, task = AiTask.EXPLAIN, outcome = AiOutcome("", refused = AiResult.Reason.QURAN)), { _, _ -> }) } }
+        shot("d_ai_quota_teal") { Sheet("teal") { AiSheetContent(AiSheetModel(sel, null, 60, 60, true, task = AiTask.EXPLAIN, outcome = AiOutcome("", refused = AiResult.Reason.QUOTA)), { _, _ -> }) } }
+        shot("d_ai_quran_teal") { Sheet("teal") { AiSheetContent(AiSheetModel("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ", null, 0, 60, true, task = AiTask.EXPLAIN, outcome = AiOutcome("", refused = AiResult.Reason.QURAN)), { _, _ -> }) } }
         shot("d_ai_ask_plus_teal") {
             Sheet("teal") { AiSheetContent(AiSheetModel(null, null, 5, 60, true, task = AiTask.ASK, outcome = AiOutcome("يرى المؤلف أن العصبية هي أساس قيام الدول، وأنها تضعف مع الترف [E1][E2].", listOf(120, 134))), { _, _ -> }) }
         }
@@ -129,7 +129,7 @@ class TrackDScreenshotTest {
 
     @Test @Config(qualifiers = "ar-w411dp-h1800dp-xhdpi")
     fun aiSettings() {
-        val m = AiSettingsModel(true, "proxy", "", "openrouter", "meta-llama/llama-3.3-70b-instruct:free", null, "msa", 3, 1, 3, false, true)
+        val m = AiSettingsModel(true, "proxy", "", "openrouter", "meta-llama/llama-3.3-70b-instruct:free", null, "msa", 3, 1, 60, true, false)
         shot("d_ai_settings_proxy_teal") { Page("teal") { AiSettingsContent(m, object : AiSettingsActions {}) } }
         shot("d_ai_settings_key_light") { Page("light") { AiSettingsContent(m.copy(provider = "key", keyPreview = "sk-…9f3a", plus = true, limit = null), object : AiSettingsActions {}) } }
         shot("d_ai_settings_off_teal") { Page("teal") { AiSettingsContent(m.copy(enabled = false), object : AiSettingsActions {}) } }

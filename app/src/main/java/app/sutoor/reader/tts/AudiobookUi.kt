@@ -54,7 +54,6 @@ interface AudiobookActions {
     fun addAnchor() {}
     fun openText() {}
     fun jumpToText() {}
-    fun plusInfo() {}
 }
 
 @Composable
@@ -108,10 +107,8 @@ fun AudiobookContent(m: AudiobookModel, a: AudiobookActions) {
                     GlassListRow(n, subtitle = sub, onClick = { a.chapter(i) }, trailing = if (i == m.currentChapter) ({ Text("●", color = c.accent) }) else null)
                 }
             }
-            // #96 sync with the ebook (Plus, experimental)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SectionTitle(stringResource(R.string.d_ab_link)); if (!m.plus) PlusBadge(Modifier.padding(start = 8.dp, top = 10.dp))
-            }
+            // #96 sync with the ebook (experimental)
+            SectionTitle(stringResource(R.string.d_ab_link))
             GlassCard(Modifier.fillMaxWidth()) {
                 Text(m.linkedTitle?.let { stringResource(R.string.d_ab_linked, it) } ?: stringResource(R.string.d_ab_sync_note), style = Glass.type.callout, color = c.text)
                 if (m.linkedTitle != null) {
@@ -125,7 +122,6 @@ fun AudiobookContent(m: AudiobookModel, a: AudiobookActions) {
                 }
                 GlassTextAction(stringResource(R.string.d_ab_link), { a.link() })
             }
-            if (!m.plus) Text(stringResource(R.string.d_ab_bg_plus), style = Glass.type.caption, color = c.textTertiary, modifier = Modifier.padding(top = 10.dp), textAlign = TextAlign.Start)
         }
         if (m.recent.isNotEmpty()) {
             SectionTitle(stringResource(R.string.d_ab_recent))

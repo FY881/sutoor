@@ -14,8 +14,7 @@ import java.net.URL
  *   TrackDModes.aiAllowed = { ModeController.flags.value.aiAllowed }              // Track E modes (Quran / kids)
  *   TrackDModes.onTtsStarted = { Ambience.onTtsStarted() }                        // Track E #147
  *   TrackDModes.backgroundAudio = { on -> SutoorHaptics.backgroundAudio = on }    // Track E
- *   PlusAccess.source = PlusSource { Plus.of(app).isPlus.value }                  // Track E themes gate ← Entitlements
- *   ReaderB.isPlus = { Plus.of(app).isPlus.value }                                // Track B (when it becomes a lambda)
+ *   (Sutoor is fully free since 2026-12-14: the former Plus seams always answer yes, see plus/Entitlements.kt.)
  */
 object TrackDNet {
     /** Returns false when the request must not leave the phone (offline mode). Default: allowed. */

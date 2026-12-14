@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">ページの文字をお使いのフォントとテーマで再レイアウト</string>
     <string name="b_reflow_scanned">OCR 後にスキャンした本を再レイアウト</string>
     <string name="b_ocr_page">このページを OCR</string>
-    <string name="b_ocr_sub">アラビア語と英語を端末上で認識。1 日 %1$d ページまで無料</string>
+    <string name="b_ocr_sub">アラビア語と英語、端末上で、無制限</string>
     <string name="b_ocr_book">本全体を OCR</string>
     <string name="b_ocr_book_sub">すべてのページに検索・閲読できるテキストレイヤーを作成</string>
     <string name="b_ocr_running">文字を認識中…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">色覚に配慮した配色</string>
     <string name="b_safe_palette_sub">Okabe–Ito パレット。色ごとに記号があり、色だけに頼らず意味が伝わります</string>
     <string name="b_export_title">メモをエクスポート</string>
-    <string name="b_export_sub">TXT、Markdown、HTML は無料。PDF、DOCX、Obsidian、Notion、Anki は Plus</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">PDF/DOCX/Obsidian/Notion/Anki へのエクスポート</string>
     <string name="b_export_failed">エクスポートに失敗しました</string>
     <string name="b_fmt_txt">プレーンテキスト（TXT）</string>

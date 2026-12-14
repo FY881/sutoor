@@ -12,8 +12,8 @@
     <string name="e_custom_sub">צבעים משלכם עם בדיקת ניגודיות אוטומטית</string>
     <string name="e_motion_sub">הפיכת דפים, הפחתת תנועה, רטט</string>
     <string name="e_modes_sub">ריכוז, לילה, ילדים, קוראן ועוד</string>
-    <string name="e_section_free">חינם</string>
-    <string name="e_section_plus">עם Plus</string>
+    <string name="e_section_free">בסיסיות</string>
+    <string name="e_section_plus">ערכות נוספות</string>
     <string name="e_section_seasonal">עונות וימים מיוחדים (אוטומטי)</string>
     <string name="e_accent">צבע הדגשה</string>
     <string name="e_accent_auto">הצבע של ערכת הנושא</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">עמעום</string>
     <string name="e_turn_curl">קיפול ✦</string>
     <string name="e_turn_none">ללא</string>
-    <string name="e_motion_pageturn_sub">קיפול הנייר (Plus) מתחיל מהקצה השמאלי בספרים בערבית, כמו בספר אמיתי.</string>
+    <string name="e_motion_pageturn_sub">קיפול הנייר מתחיל מהקצה השמאלי בספרים בערבית, כמו בספר אמיתי.</string>
     <string name="e_mode_restore_note">כל מצב הוא חבילת הגדרות זמנית; ההגדרות שלכם חוזרות בדיוק כשאתם יוצאים ממנו.</string>
     <string name="e_mode_exit_all">סיום כל המצבים</string>
     <string name="e_focus_minutes">%1$d דק׳</string>

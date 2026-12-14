@@ -83,7 +83,7 @@
     <string name="d_ai_ask_hint">Kitapla ilgili bir şey sorun…</string>
     <string name="d_ai_who_hint">Bir karakter veya terim</string>
     <string name="d_ai_send">Gönder</string>
-    <string name="d_ai_quota_free">Bugün %1$d / %2$d</string>
+    <string name="d_ai_quota_free">Günlük adil kullanım sınırı: %1$d / %2$d</string>
     <string name="d_ai_quota_unlimited">Kendi anahtarınız — Sutoor sınırı yok</string>
     <string name="d_ai_working">Düşünüyor…</string>
     <string name="d_ai_offline_label">Cihaz üzerinde sonuç (internet yok)</string>

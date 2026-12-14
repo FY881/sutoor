@@ -83,7 +83,7 @@
     <string name="d_ai_ask_hint">שאלו משהו על הספר…</string>
     <string name="d_ai_who_hint">דמות או מונח</string>
     <string name="d_ai_send">שליחה</string>
-    <string name="d_ai_quota_free">%1$d מתוך %2$d היום</string>
+    <string name="d_ai_quota_free">מגבלת שימוש הוגן יומית: %1$d מתוך %2$d</string>
     <string name="d_ai_quota_unlimited">המפתח שלך — ללא מגבלה של Sutoor</string>
     <string name="d_ai_working">חושב…</string>
     <string name="d_ai_offline_label">תוצאה מהמכשיר (ללא אינטרנט)</string>

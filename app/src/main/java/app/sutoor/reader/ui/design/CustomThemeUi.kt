@@ -30,7 +30,7 @@ import app.sutoor.reader.R
 import app.sutoor.reader.app
 import app.sutoor.reader.ui.glass.*
 
-/** #137 / §5.4 — custom theme builder (Plus): 8 colours + 3 mesh, live WCAG gate, auto-fix, dark/light counterpart, JSON export/import. */
+/** #137 / §5.4 — custom theme builder (free): 8 colours + 3 mesh, live WCAG gate, auto-fix, dark/light counterpart, JSON export/import. */
 @Composable
 fun CustomThemePage() {
     val ctx = LocalContext.current
@@ -39,7 +39,6 @@ fun CustomThemePage() {
     var t by remember { mutableStateOf(saved) }
     var field by remember { mutableStateOf("pageBg") }
     var msg by remember { mutableStateOf<Int?>(null) }
-    val plus = PlusAccess.isPlus()
 
     CustomPreview(t)
     Spacer(Modifier.height(10.dp))
@@ -80,13 +79,12 @@ fun CustomThemePage() {
         GlassButton(onClick = { t = t.counterpart() }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.e_custom_counterpart), style = Glass.type.subhead, maxLines = 1) }
     }
     GlassButton(onClick = {
-        if (!plus) { msg = R.string.e_plus_locked; return@GlassButton }
         if (!t.isValid) { msg = R.string.e_custom_fail; return@GlassButton }
         design.update { it.copy(customThemeJson = t.toJson()) }
         ctx.app.prefs.setApp(ctx.app.prefs.app.value.copy(appTheme = CustomTheme.ID))
         msg = R.string.e_custom_saved
     }, modifier = Modifier.fillMaxWidth(), prominent = true, enabled = t.isValid) {
-        Text(stringResource(R.string.e_custom_save), style = Glass.type.headline); Spacer(Modifier.width(8.dp)); PlusBadge()
+        Text(stringResource(R.string.e_custom_save), style = Glass.type.headline)
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         GlassButton(onClick = { shareTheme(ctx, t) }, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.e_custom_export), style = Glass.type.subhead) }

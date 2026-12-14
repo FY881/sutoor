@@ -12,7 +12,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * #88 #89 Notes export (pure, unit-tested). Free: TXT, Markdown, HTML. Plus: DOCX (built here as a real OOXML zip),
+ * #88 #89 Notes export (pure, unit-tested). All free: TXT, Markdown, HTML, DOCX (built here as a real OOXML zip),
  * PDF (rendered on device by NotesPdf), Obsidian / Notion Markdown and Anki CSV.
  * Every quote carries its page reference ("p. 12" for fixed layout, "42%" otherwise) and, for Obsidian, a deep link
  * back into Sutoor (sutoor://open?book=<id>&ann=<id>).

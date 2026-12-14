@@ -22,7 +22,7 @@ import app.sutoor.reader.R
 import app.sutoor.reader.plus.TrackDModes
 
 /**
- * #94 Read aloud in the background and on the lock screen (Plus). A foreground service of type mediaPlayback with a
+ * #94 Read aloud in the background and on the lock screen (free for everyone). A foreground service of type mediaPlayback with a
  * framework [MediaSession] (lock-screen controls, Bluetooth/headset buttons, Android Auto-style media controls) and a
  * MediaStyle notification. The speech itself stays in [app.sutoor.reader.reader.ReaderTts]; this service only keeps the
  * process alive and forwards transport controls through [TtsBridge.controls]. No extra dependency (framework APIs only).

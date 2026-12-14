@@ -24,7 +24,7 @@ import java.nio.ByteBuffer
 /**
  * #98 Audiobook player (MP3/M4B/M4A/OGG/OPUS/FLAC by chapter) on Media3 ExoPlayer (Apache-2.0).
  * The player lives in [AudiobookService] (a MediaSessionService: lock screen, headset, notification). Free users play
- * while the screen is open (the screen pauses on stop); Plus keeps playing in the background (AUDIOBOOK_BACKGROUND).
+ * while the screen is open (the screen pauses on stop); it keeps playing in the background for everyone (fully free).
  */
 class AudiobookService : MediaSessionService() {
     private var session: MediaSession? = null

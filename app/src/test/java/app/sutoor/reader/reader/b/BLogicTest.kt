@@ -82,7 +82,8 @@ class BLogicTest {
         var carry = 0f; var total = 0
         repeat(100) { val (px, c) = AutoScroll.step(1, 16, carry); total += px; carry = c }
         assertEquals((AutoScroll.pxPerSecond(1) * 1.6f).toInt(), total)
-        assertEquals(10, OcrQuota.remaining(0, false)); assertEquals(0, OcrQuota.remaining(12, false)); assertEquals(Int.MAX_VALUE, OcrQuota.remaining(99, true))
+        // on-device OCR is free and unlimited for everyone
+        assertEquals(Int.MAX_VALUE, OcrQuota.remaining(0)); assertEquals(Int.MAX_VALUE, OcrQuota.remaining(99))
     }
 }
 

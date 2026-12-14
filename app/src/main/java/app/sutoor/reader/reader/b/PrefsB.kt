@@ -105,11 +105,6 @@ class PrefsB(context: Context) {
     fun ocrUsed(day: String): Int = if (sp.getString("ocr_day", "") == day) sp.getInt("ocr_used", 0) else 0
     fun addOcrUse(day: String, n: Int = 1) { val used = ocrUsed(day); sp.edit().putString("ocr_day", day).putInt("ocr_used", used + n).apply() }
 
-    /** Sutoor Plus switch for Track-B features until the integrator wires real entitlements (debug builds: always on). */
-    var plusOverride: Boolean
-        get() = sp.getBoolean("plus_override", false)
-        set(v) { sp.edit().putBoolean("plus_override", v).apply() }
-
     companion object {
         @Volatile private var inst: PrefsB? = null
         fun get(c: Context): PrefsB = inst ?: synchronized(this) { inst ?: PrefsB(c).also { inst = it } }

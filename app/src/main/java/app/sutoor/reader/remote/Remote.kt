@@ -40,9 +40,9 @@ object Remote {
     val state: StateFlow<RemoteState> = _state
     /** In-app feedback sheet request (#195), shown by [RemoteOverlay]. */
     val feedbackOpen = MutableStateFlow(false)
-    /** Tier sent to the server; the integrator wires Track D's entitlement (Plus.of(ctx).isPlus). */
+    /** Tier sent to the server. Sutoor is fully free (2026-12-14): always "free"; no membership exists. */
     @Volatile var tierProvider: () -> String = { "free" }
-    /** Plus account session token once sign-in exists (needed for #193 redeem and #199 server deletion). */
+    /** Account session token once sign-in exists (needed for #193 redeem and #199 server deletion). */
     @Volatile var sessionProvider: () -> String? = { null }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -236,8 +236,8 @@ object Remote {
 
     // ------------------------------------------------------------------ delete my data (#133 / #199)
     /**
-     * Server side of "delete all my data": forgets this install's anonymous counters and, for a signed-in Plus
-     * account, deletes the account and its sync/membership data (signed session). Call BEFORE clearing local data
+     * Server side of "delete all my data": forgets this install's anonymous counters and, for a signed-in
+     * account, deletes the account and its sync data (signed session). Call BEFORE clearing local data
      * (Track A's PrivacyScreens). Returns true when there was nothing to delete or the server confirmed.
      * rc3: also deletes the local copies of "report this AI answer" ([AiReports]) first, always — offline, with no
      * backend, or when the server call fails — so they never outlive "delete all my data".

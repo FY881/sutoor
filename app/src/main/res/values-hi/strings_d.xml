@@ -83,7 +83,7 @@
     <string name="d_ai_ask_hint">किताब के बारे में कुछ पूछें…</string>
     <string name="d_ai_who_hint">कोई पात्र या शब्द</string>
     <string name="d_ai_send">भेजें</string>
-    <string name="d_ai_quota_free">आज %2$d में से %1$d</string>
+    <string name="d_ai_quota_free">दैनिक उचित उपयोग सीमा: %2$d में से %1$d</string>
     <string name="d_ai_quota_unlimited">आपकी अपनी कुंजी — Sutoor की कोई सीमा नहीं</string>
     <string name="d_ai_working">सोच रहा है…</string>
     <string name="d_ai_offline_label">डिवाइस पर नतीजा (बिना इंटरनेट)</string>

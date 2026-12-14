@@ -12,8 +12,8 @@
     <string name="e_custom_sub">Vos propres couleurs avec vérification automatique du contraste</string>
     <string name="e_motion_sub">Tournage des pages, animations réduites, vibrations</string>
     <string name="e_modes_sub">Concentration, nuit, enfants, Coran et plus</string>
-    <string name="e_section_free">Gratuit</string>
-    <string name="e_section_plus">Avec Plus</string>
+    <string name="e_section_free">Essentiels</string>
+    <string name="e_section_plus">Autres thèmes</string>
     <string name="e_section_seasonal">Saisons et jours spéciaux (automatique)</string>
     <string name="e_accent">Couleur d\'accent</string>
     <string name="e_accent_auto">La couleur propre au thème</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">Fondu</string>
     <string name="e_turn_curl">Page cornée ✦</string>
     <string name="e_turn_none">Aucune</string>
-    <string name="e_motion_pageturn_sub">La page cornée (Plus) part du bord gauche dans les livres arabes, comme un vrai livre.</string>
+    <string name="e_motion_pageturn_sub">La page cornée part du bord gauche dans les livres arabes, comme un vrai livre.</string>
     <string name="e_mode_restore_note">Chaque mode est un ensemble temporaire de réglages ; les vôtres reviennent à l\'identique quand vous le quittez.</string>
     <string name="e_mode_exit_all">Quitter tous les modes</string>
     <string name="e_focus_minutes">%1$d min</string>

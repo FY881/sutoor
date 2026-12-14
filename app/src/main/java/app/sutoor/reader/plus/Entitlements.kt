@@ -5,11 +5,10 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * Free vs Sutoor Plus — the ONE place the app asks "may the user use this?" (docs/MEMBERSHIP.md).
- * There is no billing in 1.0-dev: the only source of Plus is a debug toggle (Settings ▸ Listening, AI & stats ▸ Plus),
- * so every gate can be exercised and screenshot. When Play Billing is approved, a BillingEntitlements implementation
- * replaces [DebugEntitlements] behind the same interface — callers never change.
- * Rule: nothing that is free today is ever moved behind Plus; gates only cover features born as Plus.
+ * Sutoor is fully free (decision 2026-12-14, docs/MEMBERSHIP.md): there are no memberships and every feature is
+ * available to everyone. This file used to be the Free-vs-Plus gate; it is kept as the single "may the user use this?"
+ * seam so call sites stay unchanged, but the answer is now always yes.
+ * [PlusFeature] remains as a catalogue of the features that were once planned as paid — all of them are free.
  */
 enum class PlusFeature {
     BACKGROUND_TTS,        // #94 read aloud with the screen locked / app in background
@@ -21,11 +20,11 @@ enum class PlusFeature {
     AI_WHO_IS,             // #102
     AI_QUIZ,               // #103
     AI_PREVIOUSLY,         // #104
-    AI_OUTLINE,            // #105 (AI chapter lines; the plain Markdown outline stays free)
-    AI_PLUS_QUOTA,         // fair-use quota instead of 3/day
+    AI_OUTLINE,            // #105 AI chapter lines
+    AI_PLUS_QUOTA,         // the generous fair-use daily AI quota (everyone)
     STATS_HEATMAP,         // #111 heatmap + year card
-    LIGHT_DIACRITICS,      // [integrator] #59 Track C light diacritics (FINAL_PLAN: Plus)
-    VOCAB_SRS,             // [integrator] #72 Track C vocabulary review with spaced repetition (FINAL_PLAN: Plus)
+    LIGHT_DIACRITICS,      // #59 light diacritics
+    VOCAB_SRS,             // #72 vocabulary review with spaced repetition
 }
 
 interface Entitlements {
@@ -33,22 +32,15 @@ interface Entitlements {
     fun has(feature: PlusFeature): Boolean = isPlus.value
 }
 
-/** Debug-only source of truth: a persisted toggle. Never ships a purchase path. */
-class DebugEntitlements(context: Context) : Entitlements {
-    private val sp = context.applicationContext.getSharedPreferences("sutoor_plus", Context.MODE_PRIVATE)
-    private val _plus = MutableStateFlow(sp.getBoolean("debug_plus", false))
-    override val isPlus: StateFlow<Boolean> = _plus
-    fun setDebugPlus(on: Boolean) { sp.edit().putBoolean("debug_plus", on).apply(); _plus.value = on }
-}
-
-/** Fixed entitlement for tests and screenshots. */
-class FixedEntitlements(plus: Boolean) : Entitlements {
-    override val isPlus: StateFlow<Boolean> = MutableStateFlow(plus)
+/** Everything is free for everyone: [isPlus] is a constant true and [has] answers true for every feature. */
+object FreeEntitlements : Entitlements {
+    override val isPlus: StateFlow<Boolean> = MutableStateFlow(true)
+    override fun has(feature: PlusFeature): Boolean = true
 }
 
 object Plus {
-    @Volatile private var instance: Entitlements? = null
-    fun of(context: Context): Entitlements = instance ?: synchronized(this) { instance ?: DebugEntitlements(context).also { instance = it } }
-    /** Tests / screenshots only. */
-    fun override(e: Entitlements?) { instance = e }
+    @Suppress("UNUSED_PARAMETER")
+    fun of(context: Context): Entitlements = FreeEntitlements
+    /** True: every feature is available to everyone. */
+    const val ALL_FREE: Boolean = true
 }

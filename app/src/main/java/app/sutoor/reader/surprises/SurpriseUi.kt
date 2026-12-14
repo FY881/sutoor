@@ -34,7 +34,6 @@ import app.sutoor.reader.ui.design.DesignStrings
 import app.sutoor.reader.ui.design.HapticEvent
 import app.sutoor.reader.ui.design.Motion
 import app.sutoor.reader.ui.design.PlusAccess
-import app.sutoor.reader.ui.design.PlusBadge
 import app.sutoor.reader.ui.design.SutoorHaptics
 import app.sutoor.reader.ui.design.rememberReducedMotion
 import app.sutoor.reader.ui.glass.*
@@ -109,7 +108,6 @@ fun AmbiencePanel() {
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(s.emoji, style = Glass.type.title3)
                     Text(stringResource(DesignStrings.ambient(s.id)), style = Glass.type.caption, color = Glass.colors.text, maxLines = 1)
-                    if (s.plus) PlusBadge()
                 }
             }
         }
@@ -353,7 +351,6 @@ fun TappableLogo(content: @Composable () -> Unit) {
 }
 
 @Suppress("unused") private fun polar(r: Float, a: Float) = Offset(r * cos(a), r * sin(a))
-@Suppress("unused") private fun plusOk() = PlusAccess.isPlus()
 
 /** #15 shown in the library when the search box holds «سطور» / "Sutoor" (only if easter eggs are on). */
 @Composable

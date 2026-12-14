@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">O texto da página refluído na sua fonte e no seu tema</string>
     <string name="b_reflow_scanned">Refluir um livro digitalizado após o OCR</string>
     <string name="b_ocr_page">Fazer OCR desta página</string>
-    <string name="b_ocr_sub">Árabe e inglês no seu aparelho; %1$d páginas por dia grátis</string>
+    <string name="b_ocr_sub">Árabe e inglês, no seu aparelho, sem limites</string>
     <string name="b_ocr_book">Fazer OCR do livro inteiro</string>
     <string name="b_ocr_book_sub">Uma camada de texto pesquisável e legível em todas as páginas</string>
     <string name="b_ocr_running">Reconhecendo texto…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">Cores seguras para daltonismo</string>
     <string name="b_safe_palette_sub">Paleta Okabe–Ito com um símbolo por cor, para que o significado nunca dependa só da cor</string>
     <string name="b_export_title">Exportar notas</string>
-    <string name="b_export_sub">TXT, Markdown e HTML grátis; PDF, DOCX, Obsidian, Notion e Anki com o Plus</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">Exportação em PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">Falha na exportação</string>
     <string name="b_fmt_txt">Texto simples (TXT)</string>

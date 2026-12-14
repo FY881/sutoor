@@ -83,7 +83,7 @@
     <string name="d_ai_ask_hint">问一个关于这本书的问题…</string>
     <string name="d_ai_who_hint">人物或术语</string>
     <string name="d_ai_send">发送</string>
-    <string name="d_ai_quota_free">今天 %1$d / %2$d</string>
+    <string name="d_ai_quota_free">每日合理使用上限：%1$d / %2$d</string>
     <string name="d_ai_quota_unlimited">使用你自己的密钥，不受 Sutoor 限制</string>
     <string name="d_ai_working">正在思考…</string>
     <string name="d_ai_offline_label">设备端结果（无网络）</string>

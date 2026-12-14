@@ -15,7 +15,7 @@ import android.text.TextPaint
 
 /**
  * #85 Quote card maker: renders a shareable square image of a quote with beautiful Arabic type (Amiri / Scheherazade /
- * Noto Naskh, all OFL). Three templates are free, the rest are Sutoor Plus.
+ * Noto Naskh, all OFL). Every template is free.
  */
 object QuoteCard {
 

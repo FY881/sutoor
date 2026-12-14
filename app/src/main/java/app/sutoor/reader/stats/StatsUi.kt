@@ -22,7 +22,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.sutoor.reader.R
-import app.sutoor.reader.tts.PlusBadge
 import app.sutoor.reader.tts.SectionTitle
 import app.sutoor.reader.ui.glass.*
 import java.time.LocalDate
@@ -74,7 +73,6 @@ interface StatsActions {
     fun addPlan(type: String) {}
     fun deletePlan(p: Plan) {}
     fun shareYear(hijri: Boolean) {}
-    fun plusInfo() {}
     fun deleteAll() {}
 }
 
@@ -126,16 +124,12 @@ fun StatsContent(m: StatsModel, a: StatsActions, modifier: Modifier = Modifier) 
         }
         GlassChip(selected = false, onClick = { a.addPlan("book_by_date") }, label = "+ " + stringResource(R.string.d_plan_add_book), modifier = Modifier.padding(top = 8.dp))
 
-        // Heatmap + year (Plus)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle(stringResource(R.string.d_heatmap)); if (!m.plus) PlusBadge(Modifier.padding(start = 8.dp, top = 10.dp))
-        }
-        GlassCard(Modifier.fillMaxWidth(), onClick = if (m.plus) null else ({ a.plusInfo() })) { HeatGrid(m.heat, locked = !m.plus) }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionTitle(stringResource(R.string.d_year_card)); if (!m.plus) PlusBadge(Modifier.padding(start = 8.dp, top = 10.dp))
-        }
-        YearCard(m.year, false, locked = !m.plus, onShare = { if (m.plus) a.shareYear(false) else a.plusInfo() })
-        m.hijriYear?.let { Spacer(Modifier.height(10.dp)); YearCard(it, true, locked = !m.plus, onShare = { if (m.plus) a.shareYear(true) else a.plusInfo() }) }
+        // Heatmap + year (free for everyone)
+        SectionTitle(stringResource(R.string.d_heatmap))
+        GlassCard(Modifier.fillMaxWidth()) { HeatGrid(m.heat) }
+        SectionTitle(stringResource(R.string.d_year_card))
+        YearCard(m.year, false, onShare = { a.shareYear(false) })
+        m.hijriYear?.let { Spacer(Modifier.height(10.dp)); YearCard(it, true, onShare = { a.shareYear(true) }) }
 
         // Sessions
         SectionTitle(stringResource(R.string.d_sessions))
@@ -203,7 +197,7 @@ private fun WeekBars(week: List<Pair<Long, Int>>, today: Long) {
 
 /** 26 weeks × 7 days, newest column at the reading-direction end (mirrored for RTL). */
 @Composable
-fun HeatGrid(heat: List<Pair<Long, Int>>, locked: Boolean) {
+fun HeatGrid(heat: List<Pair<Long, Int>>) {
     val c = Glass.colors
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box {
@@ -214,16 +208,15 @@ fun HeatGrid(heat: List<Pair<Long, Int>>, locked: Boolean) {
             heat.forEachIndexed { i, (_, lvl) ->
                 val col = i / 7; val row = i % 7
                 val x = if (rtl) size.width - (col + 1) * (cell + gap) + gap else col * (cell + gap)
-                val alpha = if (locked) 0.08f + 0.04f * (i % 3) else when (lvl) { 0 -> 0.08f; 1 -> 0.3f; 2 -> 0.5f; 3 -> 0.72f; else -> 1f }
-                drawRoundRect(if (lvl == 0 || locked) c.text.copy(alpha = alpha) else c.accent.copy(alpha = alpha), Offset(x, row * (cell + gap)), Size(cell, cell), CornerRadius(cell * 0.25f))
+                val alpha = when (lvl) { 0 -> 0.08f; 1 -> 0.3f; 2 -> 0.5f; 3 -> 0.72f; else -> 1f }
+                drawRoundRect(if (lvl == 0) c.text.copy(alpha = alpha) else c.accent.copy(alpha = alpha), Offset(x, row * (cell + gap)), Size(cell, cell), CornerRadius(cell * 0.25f))
             }
         }
-        if (locked) Text(stringResource(R.string.d_plus_only), style = Glass.type.callout, color = c.text, modifier = Modifier.align(Alignment.Center).clip(RoundedCornerShape(50)).background(c.tintStrong).padding(horizontal = 14.dp, vertical = 6.dp))
     }
 }
 
 @Composable
-fun YearCard(y: YearSummary, hijri: Boolean, locked: Boolean, onShare: () -> Unit) {
+fun YearCard(y: YearSummary, hijri: Boolean, onShare: () -> Unit) {
     val c = Glass.colors
     GlassCard(Modifier.fillMaxWidth(), tint = c.accent.copy(alpha = if (c.dark) 0.30f else 0.16f)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -243,7 +236,7 @@ fun YearCard(y: YearSummary, hijri: Boolean, locked: Boolean, onShare: () -> Uni
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 row.forEach { (v, l) ->
                     Column(Modifier.weight(1f)) {
-                        Text(if (locked) "—" else v.loc(), style = Glass.type.title3, color = c.accent)
+                        Text(v.loc(), style = Glass.type.title3, color = c.accent)
                         Text(stringResource(l), style = Glass.type.caption, color = c.textSecondary)
                     }
                 }

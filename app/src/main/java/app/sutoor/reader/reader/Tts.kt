@@ -26,7 +26,7 @@ import kotlin.coroutines.resume
  * Read aloud: system TextToSpeech voices over Readium's content iterator.
  * [track-d] 1.0: sentence-level highlighting (#92), user pronunciation lexicon (#93), voice per book / per paragraph
  * language (#91, #97), skipping footnotes and headings (#90), speeds up to 3×, and background playback through
- * ReadAloudService for Plus (#94; free stays foreground-only like ReadEra). Public API is unchanged for the reader.
+ * ReadAloudService (#94) when background reading is on — free for everyone. Public API is unchanged for the reader.
  */
 class ReaderTts(
     private val context: Context,

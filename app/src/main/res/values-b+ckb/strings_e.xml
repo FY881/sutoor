@@ -12,8 +12,8 @@
     <string name="e_custom_sub">ڕەنگەکانی خۆت لەگەڵ پشکنینی خۆکاری جیاوازی ڕەنگ</string>
     <string name="e_motion_sub">وەرگێڕانی پەڕە، کەمکردنەوەی جووڵە، لەرینەوە</string>
     <string name="e_modes_sub">سەرنج، شەو، منداڵان، قورئان و زیاتر</string>
-    <string name="e_section_free">بەخۆڕایی</string>
-    <string name="e_section_plus">لەگەڵ Plus</string>
+    <string name="e_section_free">بنەڕەتی</string>
+    <string name="e_section_plus">ڕووکاری زیاتر</string>
     <string name="e_section_seasonal">وەرز و ڕۆژە تایبەتەکان (خۆکار)</string>
     <string name="e_accent">ڕەنگی سەرەکی</string>
     <string name="e_accent_auto">ڕەنگی خودی ڕووکارەکە</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">کاڵبوونەوە</string>
     <string name="e_turn_curl">پێچانەوە ✦</string>
     <string name="e_turn_none">هیچ</string>
-    <string name="e_motion_pageturn_sub">پێچانەوەی کاغەز (Plus) لە کتێبە عەرەبییەکاندا لە لێواری چەپەوە دەست پێدەکات، وەک کتێبێکی ڕاستەقینە.</string>
+    <string name="e_motion_pageturn_sub">پێچانەوەی کاغەز لە کتێبە عەرەبییەکاندا لە لێواری چەپەوە دەست پێدەکات، وەک کتێبێکی ڕاستەقینە.</string>
     <string name="e_mode_restore_note">هەر دۆخێک کۆمەڵە ڕێکخستنێکی کاتییە؛ کاتێک دەردەچیت ڕێکخستنەکانی خۆت وەک خۆیان دەگەڕێنەوە.</string>
     <string name="e_mode_exit_all">کۆتاییهێنان بە هەموو دۆخەکان</string>
     <string name="e_focus_minutes">%1$d خولەک</string>

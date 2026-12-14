@@ -12,8 +12,8 @@
     <string name="e_custom_sub">Tus propios colores con comprobación automática de contraste</string>
     <string name="e_motion_sub">Paso de página, menos animación, vibración</string>
     <string name="e_modes_sub">Concentración, noche, niños, Corán y más</string>
-    <string name="e_section_free">Gratis</string>
-    <string name="e_section_plus">Con Plus</string>
+    <string name="e_section_free">Esenciales</string>
+    <string name="e_section_plus">Más temas</string>
     <string name="e_section_seasonal">Temporadas y días especiales (automático)</string>
     <string name="e_accent">Color de acento</string>
     <string name="e_accent_auto">El color propio del tema</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">Fundido</string>
     <string name="e_turn_curl">Curvatura ✦</string>
     <string name="e_turn_none">Ninguna</string>
-    <string name="e_motion_pageturn_sub">La curvatura de papel (Plus) empieza desde el borde izquierdo en los libros árabes, como un libro real.</string>
+    <string name="e_motion_pageturn_sub">La curvatura de papel empieza desde el borde izquierdo en los libros árabes, como un libro real.</string>
     <string name="e_mode_restore_note">Cada modo es un conjunto temporal de ajustes; los tuyos vuelven tal cual al salir.</string>
     <string name="e_mode_exit_all">Salir de todos los modos</string>
     <string name="e_focus_minutes">%1$d min</string>

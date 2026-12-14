@@ -26,6 +26,7 @@ import app.sutoor.reader.R
 import app.sutoor.reader.SutoorApp
 import app.sutoor.reader.ai.AiEngine
 import app.sutoor.reader.ai.AiOutcome
+import app.sutoor.reader.ai.AiQuota
 import app.sutoor.reader.ai.AiSheetContent
 import app.sutoor.reader.ai.AiSheetModel
 import app.sutoor.reader.ai.AiTask
@@ -33,8 +34,6 @@ import app.sutoor.reader.ai.BookText
 import app.sutoor.reader.ai.Outline
 import app.sutoor.reader.data.AnnKind
 import app.sutoor.reader.data.Book
-import app.sutoor.reader.plus.Plus
-import app.sutoor.reader.plus.PlusFeature
 import app.sutoor.reader.plus.TrackDModes
 import app.sutoor.reader.reader.ReaderHost
 import app.sutoor.reader.reader.ReaderThemes
@@ -73,7 +72,6 @@ class TrackDReader(
 ) : ListenActions {
     private val app = activity.application as SutoorApp
     private val prefs = TrackD.prefs(activity)
-    private val plus = Plus.of(activity)
     private val lang: String? = book.language ?: pub.metadata.languages.firstOrNull()
     private val arabicUi = activity.resources.configuration.locales[0].language == "ar"
     private val recorder = SessionRecorder(book.id, lang, fixed)
@@ -82,7 +80,7 @@ class TrackDReader(
 
     enum class Sheet { NONE, AI, LISTEN, STATS }
     private val sheet = mutableStateOf(Sheet.NONE)
-    private val ai = mutableStateOf(AiSheetModel(null, null, 0, 3, false))
+    private val ai = mutableStateOf(AiSheetModel(null, null, 0, AiQuota.FAIR_USE_PER_DAY, true))
     private val listenTick = mutableIntStateOf(0)
     private var sleepChapterHref: String? = null
     private val exportProgress = mutableStateOf<Float?>(null)
@@ -121,8 +119,8 @@ class TrackDReader(
         TrackDWidgets.updateAll(activity)
     }
 
-    /** True when reading aloud should continue in the background (Plus + setting on): the reader then skips its pause. */
-    fun keepPlaying(): Boolean = ui.ttsActive.value && prefs.backgroundTts && plus.has(PlusFeature.BACKGROUND_TTS)
+    /** True when reading aloud should continue in the background (setting on, free for everyone): the reader then skips its pause. */
+    fun keepPlaying(): Boolean = ui.ttsActive.value && prefs.backgroundTts
 
     fun close() {
         onPause()
@@ -174,9 +172,9 @@ class TrackDReader(
             runCatching { TrackDModes.onTtsStarted() }
         }
         wasActive = active
-        // Free: foreground only, screen kept on while reading aloud. Plus: background service + lock screen.
+        // Background service + lock screen when the setting is on (free for everyone); otherwise foreground with the screen kept on.
         if (active && playing) activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else activity.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        if (active && prefs.backgroundTts && plus.has(PlusFeature.BACKGROUND_TTS)) { if (ReadAloudService.instance == null) ReadAloudService.start(activity) else ReadAloudService.update() }
+        if (active && prefs.backgroundTts) { if (ReadAloudService.instance == null) ReadAloudService.start(activity) else ReadAloudService.update() }
         else if (!active) { ReadAloudService.stop(activity); sleepChapterHref = null }
     }
 
@@ -227,10 +225,8 @@ class TrackDReader(
     override fun setFade(v: Boolean) { prefs.sleepFade = v; listenTick.intValue++ }
     override fun addLex(word: String, say: String) { prefs.setLexicon(prefs.lexicon.filter { it.word != word } + LexEntry(word, say)); listenTick.intValue++ }
     override fun removeLex(word: String) { prefs.setLexicon(prefs.lexicon.filter { it.word != word }); listenTick.intValue++ }
-    override fun plusInfo() { Toast.makeText(activity, R.string.d_plus_only, Toast.LENGTH_SHORT).show() }
     override fun cancelExport() { exportJob?.cancel(); exportProgress.value = null }
     override fun export() {
-        if (!plus.has(PlusFeature.AUDIO_EXPORT)) { plusInfo(); return }
         val t = text ?: return
         val href = ui.locator.value?.href?.toString()?.substringBefore('#') ?: return
         exportResult.value = null; exportProgress.value = 0f
@@ -249,7 +245,7 @@ class TrackDReader(
     // ------------------------------------------------------------------------------------------------ AI
     private fun baseAi(selection: String?): AiSheetModel = AiSheetModel(
         selection = selection, chapter = ui.chapter.value, used = engine.client.usedToday(), limit = engine.client.limit(),
-        plus = plus.isPlus.value, targetLang = targetFor(selection),
+        plus = true, targetLang = targetFor(selection),
     )
 
     private fun targetFor(sel: String?): String = when {
@@ -292,7 +288,7 @@ class TrackDReader(
         TextActions.share(activity, md, book.title)
     }
 
-    /** #104 after N days away, a short recap (on-device for free users, AI for Plus). */
+    /** #104 after N days away, a short recap (on-device offline, AI when a provider is set). */
     private fun maybePreviously() {
         val last = prefs.lastOpenedBook(book.id)
         if (last <= 0 || !prefs.aiEnabled || fixed || book.progression < 0.02) return
@@ -335,7 +331,7 @@ class TrackDReader(
                     lang = lang ?: "ar", voices = voices.value, defaultVoice = prefs.defaultArabicVoice, bookVoice = prefs.bookVoice(book.id),
                     bookRate = prefs.bookRate(book.id).takeIf { it > 0 } ?: (tts?.rate ?: 1f),
                     langSwitch = prefs.langSwitch, skipNotes = prefs.skipFootnotes, skipHeadings = prefs.skipHeadings, sentenceHl = prefs.sentenceHighlight,
-                    background = prefs.backgroundTts, plus = plus.isPlus.collectAsState().value, sleepEndAt = ui.ttsEndAt.longValue, sleepChapter = sleepChapterHref != null,
+                    background = prefs.backgroundTts, plus = true, sleepEndAt = ui.ttsEndAt.longValue, sleepChapter = sleepChapterHref != null,
                     sleepFade = prefs.sleepFade, lexicon = prefs.lexicon, exportProgress = exportProgress.value, exportResult = exportResult.value,
                 )
                 Column(Modifier.verticalScroll(rememberScrollState())) { ListenContent(m, this@TrackDReader, inBook = true) }

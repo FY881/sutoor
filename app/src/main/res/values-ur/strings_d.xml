@@ -83,7 +83,7 @@
     <string name="d_ai_ask_hint">کتاب کے بارے میں کچھ پوچھیں…</string>
     <string name="d_ai_who_hint">کوئی کردار یا اصطلاح</string>
     <string name="d_ai_send">بھیجیں</string>
-    <string name="d_ai_quota_free">آج %2$d میں سے %1$d</string>
+    <string name="d_ai_quota_free">روزانہ منصفانہ استعمال کی حد: %2$d میں سے %1$d</string>
     <string name="d_ai_quota_unlimited">آپ کی اپنی کلید — سطور کی کوئی حد نہیں</string>
     <string name="d_ai_working">سوچ رہا ہے…</string>
     <string name="d_ai_offline_label">آلے پر حاصل نتیجہ (انٹرنیٹ کے بغیر)</string>

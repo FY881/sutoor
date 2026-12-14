@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">Le texte de la page remis en forme dans votre police et votre thème</string>
     <string name="b_reflow_scanned">Remettre en forme un livre scanné après l\'OCR</string>
     <string name="b_ocr_page">OCR de cette page</string>
-    <string name="b_ocr_sub">Arabe et anglais sur votre appareil ; %1$d pages par jour gratuites</string>
+    <string name="b_ocr_sub">Arabe et anglais, sur votre appareil, sans limite</string>
     <string name="b_ocr_book">OCR du livre entier</string>
     <string name="b_ocr_book_sub">Une couche de texte lisible et consultable pour chaque page</string>
     <string name="b_ocr_running">Reconnaissance du texte…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">Couleurs adaptées au daltonisme</string>
     <string name="b_safe_palette_sub">Palette Okabe–Ito avec un symbole par couleur, pour que le sens ne repose jamais sur la couleur seule</string>
     <string name="b_export_title">Exporter les notes</string>
-    <string name="b_export_sub">TXT, Markdown, HTML gratuits ; PDF, DOCX, Obsidian, Notion, Anki avec Plus</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">Export PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">Échec de l\'export</string>
     <string name="b_fmt_txt">Texte brut (TXT)</string>

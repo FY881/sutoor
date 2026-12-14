@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">Sayfa metni, yazı tipinize ve temanıza göre yeniden akıtılmış hâlde</string>
     <string name="b_reflow_scanned">OCR sonrası taranmış kitabı yeniden akıt</string>
     <string name="b_ocr_page">Bu sayfaya OCR uygula</string>
-    <string name="b_ocr_sub">Arapça ve İngilizce, cihazınızda; günde %1$d sayfa ücretsiz</string>
+    <string name="b_ocr_sub">Arapça ve İngilizce, cihazınızda, sınırsız</string>
     <string name="b_ocr_book">Tüm kitaba OCR uygula</string>
     <string name="b_ocr_book_sub">Her sayfa için aranabilir ve okunabilir bir metin katmanı</string>
     <string name="b_ocr_running">Metin tanınıyor…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">Renk körlüğüne uygun renkler</string>
     <string name="b_safe_palette_sub">Her renk için bir simge içeren Okabe–Ito paleti; böylece anlam asla yalnızca renge bağlı kalmaz</string>
     <string name="b_export_title">Notları dışa aktar</string>
-    <string name="b_export_sub">TXT, Markdown, HTML ücretsiz; PDF, DOCX, Obsidian, Notion, Anki Plus ile</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">PDF/DOCX/Obsidian/Notion/Anki dışa aktarma</string>
     <string name="b_export_failed">Dışa aktarma başarısız oldu</string>
     <string name="b_fmt_txt">Düz metin (TXT)</string>

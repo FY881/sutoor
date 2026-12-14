@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">The page text reflowed in your font and theme</string>
     <string name="b_reflow_scanned">Reflow a scanned book after OCR</string>
     <string name="b_ocr_page">OCR this page</string>
-    <string name="b_ocr_sub">Arabic &amp; English on your device; %1$d pages a day free</string>
+    <string name="b_ocr_sub">Arabic &amp; English, on your device, no limits</string>
     <string name="b_ocr_book">OCR the whole book</string>
     <string name="b_ocr_book_sub">A searchable, readable text layer for every page</string>
     <string name="b_ocr_running">Recognising text…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">Colour-blind-safe colours</string>
     <string name="b_safe_palette_sub">Okabe–Ito palette with a symbol per colour, so meaning never relies on colour alone</string>
     <string name="b_export_title">Export notes</string>
-    <string name="b_export_sub">TXT, Markdown, HTML free; PDF, DOCX, Obsidian, Notion, Anki with Plus</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">PDF/DOCX/Obsidian/Notion/Anki export</string>
     <string name="b_export_failed">Export failed</string>
     <string name="b_fmt_txt">Plain text (TXT)</string>

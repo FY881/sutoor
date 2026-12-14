@@ -22,7 +22,6 @@ import app.sutoor.reader.ui.design.DesignGroup
 import app.sutoor.reader.ui.design.DesignStrings
 import app.sutoor.reader.ui.design.HapticEvent
 import app.sutoor.reader.ui.design.PlusAccess
-import app.sutoor.reader.ui.design.PlusBadge
 import app.sutoor.reader.ui.design.SeasonalCalendar
 import app.sutoor.reader.ui.design.SutoorHaptics
 import app.sutoor.reader.ui.design.Tier
@@ -38,7 +37,6 @@ fun ModesPage() {
     val active by ModeController.active.collectAsState()
     val focusEnd by ModeController.focusEndsAt.collectAsState()
     var kidsExit by remember { mutableStateOf(false) }
-    var plusMsg by remember { mutableStateOf(false) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(focusEnd) { while (focusEnd > 0) { now = System.currentTimeMillis(); ModeController.tick(ctx, now); delay(1000) } }
 
@@ -47,12 +45,11 @@ fun ModesPage() {
         ModeCard(m, m in active, extra = { ModeExtra(m, m in active, focusEnd, now) }) { on ->
             when {
                 !on && m == ReadingMode.KIDS -> kidsExit = true
-                on -> if (!ModeController.enter(ctx, m)) plusMsg = true else SutoorHaptics.perform(ctx, HapticEvent.TOGGLE)
+                on -> if (ModeController.enter(ctx, m)) SutoorHaptics.perform(ctx, HapticEvent.TOGGLE)
                 else -> ModeController.exit(ctx, m)
             }
         }
     }
-    if (plusMsg) Text(stringResource(R.string.e_plus_locked), style = Glass.type.footnote, color = Glass.colors.accent)
     if (active.isNotEmpty() && ReadingMode.KIDS !in active) {
         Spacer(Modifier.height(8.dp))
         GlassButton(onClick = { ModeController.exitAll(ctx) }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.e_mode_exit_all), style = Glass.type.headline) }
@@ -74,7 +71,6 @@ fun ModeCard(m: ReadingMode, on: Boolean, extra: @Composable () -> Unit = {}, on
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(DesignStrings.mode(m.id)), style = Glass.type.headline, color = c.text)
-                    if (m.tier == Tier.PLUS) { Spacer(Modifier.width(6.dp)); PlusBadge() }
                 }
                 Text(stringResource(DesignStrings.modeDesc(m.id)), style = Glass.type.footnote, color = c.textSecondary)
             }

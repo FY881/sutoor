@@ -35,9 +35,7 @@ import app.sutoor.reader.ai.AiClient
 import app.sutoor.reader.ai.AiPresets
 import app.sutoor.reader.ai.KeyVault
 import app.sutoor.reader.app
-import app.sutoor.reader.plus.DebugEntitlements
 import app.sutoor.reader.plus.Plus
-import app.sutoor.reader.plus.PlusFeature
 import app.sutoor.reader.reader.ReaderActivity
 import app.sutoor.reader.tts.*
 import app.sutoor.reader.ui.SutoorTheme
@@ -71,12 +69,8 @@ class TrackDActivity : AppCompatActivity() {
 
     private fun ensureAudio() { if (audio == null) audio = AudiobookController(this) { controller.value = it } }
 
-    override fun onStop() {
-        super.onStop()
-        val c = controller.value
-        // Free: audiobooks play while the screen is open; Plus keeps playing in the background (lock screen, headset).
-        if (c != null && c.isPlaying && !Plus.of(this).has(PlusFeature.AUDIOBOOK_BACKGROUND)) c.pause()
-    }
+    // Sutoor is fully free: audiobooks keep playing in the background (lock screen, headset) for everyone,
+    // so onStop no longer pauses them.
 
     override fun onDestroy() { audio?.release(); super.onDestroy() }
 
@@ -132,7 +126,6 @@ class TrackDActivity : AppCompatActivity() {
             override fun addPlan(type: String) { planDialog = type }
             override fun deletePlan(p: Plan) { prefs.plans = prefs.plans.filter { it.id != p.id } }
             override fun shareYear(hijri: Boolean) { YearShare.share(this@TrackDActivity, if (hijri) model.hijriYear ?: model.year else model.year, hijri) }
-            override fun plusInfo() { Toast.makeText(ctx, R.string.d_plus_only, Toast.LENGTH_SHORT).show() }
             override fun deleteAll() { db.clear(); prefs.frozenDays = emptySet() }
         })
         if (goalDialog) GoalDialog(prefs.goal, { prefs.goal = it; goalDialog = false }, { goalDialog = false })
@@ -175,7 +168,6 @@ class TrackDActivity : AppCompatActivity() {
         override fun setBackground(v: Boolean) { p.backgroundTts = v; TrackDPermissions.askNotifications(this@TrackDActivity) }
         override fun addLex(word: String, say: String) { p.setLexicon(p.lexicon.filter { it.word != word } + LexEntry(word, say)) }
         override fun removeLex(word: String) { p.setLexicon(p.lexicon.filter { it.word != word }) }
-        override fun plusInfo() { Toast.makeText(this@TrackDActivity, R.string.d_plus_only, Toast.LENGTH_SHORT).show() }
     }
 
     // ------------------------------------------------------------------------------------------------ AI settings
@@ -203,7 +195,6 @@ class TrackDActivity : AppCompatActivity() {
             override fun getKey() { AiPresets.byId(prefs.aiPreset).keyUrl.takeIf { it.isNotBlank() }?.let { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) } } }
             override fun setDialect(v: String) { prefs.aiDialect = v }
             override fun setPreviouslyDays(v: Int) { prefs.previouslyDays = v }
-            override fun setDebugPlus(v: Boolean) { (Plus.of(ctx) as? DebugEntitlements)?.setDebugPlus(v) }
         })
     }
 
@@ -259,7 +250,7 @@ class TrackDActivity : AppCompatActivity() {
             override fun chapter(i: Int) { if (chapters.isNotEmpty()) c?.seekTo(chapters[i].startMs) else c?.seekTo(i, 0) }
             override fun speed(v: Float) { prefs.audioSpeed = v; c?.setPlaybackSpeed(v) }
             override fun sleep(min: Int) { AudioSleep.set(c, min) }
-            override fun link() { if (plus) linkDialog = true else plusInfo() }
+            override fun link() { linkDialog = true }
             override fun addAnchor() {
                 val bk = b ?: return; val lk = linked ?: return; val p = c ?: return
                 prefs.setAudioAnchors(bk.key, AudioSyncMap(anchors.anchors + (AudiobookController.globalMs(p) to lk.progression)).encode())
@@ -274,7 +265,6 @@ class TrackDActivity : AppCompatActivity() {
                 val lk = linked ?: return; val p = c ?: return
                 anchors.msAt(lk.progression)?.let { g -> val (i, ms) = AudiobookController.split(g); p.seekTo(i, ms) }
             }
-            override fun plusInfo() { Toast.makeText(ctx, R.string.d_ab_bg_plus, Toast.LENGTH_SHORT).show() }
         })
         if (linkDialog && b != null) {
             val books = app.repo.books.value.filter { !it.inTrash }

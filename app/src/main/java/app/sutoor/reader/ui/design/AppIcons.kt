@@ -6,7 +6,7 @@ import android.content.pm.PackageManager
 import app.sutoor.reader.R
 
 /**
- * #139 / §3.5 — 10 launcher icons via activity-alias (4 Free, 6 Plus). All adaptive, with a monochrome layer for
+ * #139 / §3.5 — 10 launcher icons via activity-alias (all free; Tier is kept only as a catalogue grouping). All adaptive, with a monochrome layer for
  * Android 13 themed icons, drawn as original vectors for Sutoor (res/drawable/ic_e_*). Exactly one alias is enabled.
  * [bgColor]/[bgRes] + [fgRes] let Compose draw an in-app preview (painterResource can't load adaptive-icon XML).
  */
@@ -42,10 +42,9 @@ object AppIcons {
     /** Which aliases to enable/disable for [id] (pure → unit-tested). */
     fun states(id: String): Map<String, Boolean> { val chosen = byId(id); return all.associate { it.alias to (it.alias == chosen.alias) } }
 
-    /** Switches the launcher icon. Plus icons need Plus; returns false when refused. The launcher may take a moment to refresh. */
+    /** Switches the launcher icon (every icon is free). The launcher may take a moment to refresh. */
     fun apply(context: Context, id: String): Boolean {
         val spec = byId(id)
-        if (spec.tier == Tier.PLUS && !PlusAccess.isPlus()) return false
         val pm = context.packageManager
         // enable the new one first so the app is never without a launcher entry
         val ordered = states(spec.id).entries.sortedByDescending { it.value }

@@ -12,8 +12,8 @@
     <string name="e_custom_sub">Ваши собственные цвета с автоматической проверкой контраста</string>
     <string name="e_motion_sub">Перелистывание, меньше анимации, вибрация</string>
     <string name="e_modes_sub">Фокус, ночь, дети, Коран и другое</string>
-    <string name="e_section_free">Бесплатно</string>
-    <string name="e_section_plus">С Plus</string>
+    <string name="e_section_free">Основные</string>
+    <string name="e_section_plus">Другие темы</string>
     <string name="e_section_seasonal">Сезонные и особые дни (автоматически)</string>
     <string name="e_accent">Акцентный цвет</string>
     <string name="e_accent_auto">Собственный цвет темы</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">Затухание</string>
     <string name="e_turn_curl">Загиб ✦</string>
     <string name="e_turn_none">Нет</string>
-    <string name="e_motion_pageturn_sub">Загиб страницы (Plus) в арабских книгах начинается с левого края, как в настоящей книге.</string>
+    <string name="e_motion_pageturn_sub">Загиб страницы в арабских книгах начинается с левого края, как в настоящей книге.</string>
     <string name="e_mode_restore_note">Каждый режим — временный набор настроек; ваши настройки вернутся в точности, когда вы из него выйдете.</string>
     <string name="e_mode_exit_all">Завершить все режимы</string>
     <string name="e_focus_minutes">%1$d мин</string>

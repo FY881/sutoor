@@ -155,15 +155,15 @@ object QuranGuard {
 }
 
 /**
- * Honest daily quota (#99): free = [FREE_PER_DAY] AI actions per local day; Plus fair use = [PLUS_PER_DAY];
- * own-key users are counted but not limited. Offline fallbacks never consume quota.
+ * Honest daily fair-use limit (#99): one generous limit for everyone — Sutoor is fully free (2026-12-14) —
+ * of [FAIR_USE_PER_DAY] AI actions per local day on the shared provider; own-key users are counted but not limited.
+ * Offline fallbacks never consume quota.
  */
 object AiQuota {
-    const val FREE_PER_DAY = 3
-    const val PLUS_PER_DAY = 60
+    const val FAIR_USE_PER_DAY = 60
     data class State(val day: Long, val used: Int)
 
-    fun limit(plus: Boolean, ownKey: Boolean): Int? = when { ownKey -> null; plus -> PLUS_PER_DAY; else -> FREE_PER_DAY }
+    fun limit(ownKey: Boolean): Int? = if (ownKey) null else FAIR_USE_PER_DAY
     fun normalize(s: State, today: Long): State = if (s.day == today) s else State(today, 0)
     fun remaining(s: State, today: Long, limit: Int?): Int? = limit?.let { max(0, it - normalize(s, today).used) }
     fun canUse(s: State, today: Long, limit: Int?): Boolean = limit == null || normalize(s, today).used < limit

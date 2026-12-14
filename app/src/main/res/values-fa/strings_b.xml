@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">متن صفحه با قلم و پوستهٔ شما بازچینی می‌شود</string>
     <string name="b_reflow_scanned">بازچینی کتاب اسکن‌شده پس از OCR</string>
     <string name="b_ocr_page">OCR این صفحه</string>
-    <string name="b_ocr_sub">عربی و انگلیسی روی دستگاه شما؛ روزانه %1$d صفحه رایگان</string>
+    <string name="b_ocr_sub">عربی و انگلیسی، روی دستگاه شما، بدون محدودیت</string>
     <string name="b_ocr_book">OCR کل کتاب</string>
     <string name="b_ocr_book_sub">لایهٔ متنی قابل جست‌وجو و خواندن برای هر صفحه</string>
     <string name="b_ocr_running">در حال شناسایی متن…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">رنگ‌های مناسب کوررنگی</string>
     <string name="b_safe_palette_sub">پالت Okabe–Ito با یک نماد برای هر رنگ، تا معنا هرگز فقط به رنگ وابسته نباشد</string>
     <string name="b_export_title">برون‌بری یادداشت‌ها</string>
-    <string name="b_export_sub">TXT، Markdown و HTML رایگان؛ PDF، DOCX، Obsidian، Notion و Anki با Plus</string>
+    <string name="b_export_sub">TXT، Markdown، HTML، PDF، DOCX، Obsidian، Notion، Anki</string>
     <string name="b_export_plus">برون‌بری PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">برون‌بری ناموفق بود</string>
     <string name="b_fmt_txt">متن ساده (TXT)</string>

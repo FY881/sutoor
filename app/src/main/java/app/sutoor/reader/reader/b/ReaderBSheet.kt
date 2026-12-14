@@ -78,7 +78,7 @@ private fun NavRow(icon: ImageVector, title: Int, sub: Int, onClick: () -> Unit)
 }
 
 @Composable
-private fun ActionRow(icon: ImageVector, title: String, sub: String? = null, plus: Boolean = false, unlocked: Boolean = true, onClick: () -> Unit) {
+private fun ActionRow(icon: ImageVector, title: String, sub: String? = null, onClick: () -> Unit) {
     val c = Glass.colors
     Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = c.text.copy(alpha = 0.85f))
@@ -87,7 +87,6 @@ private fun ActionRow(icon: ImageVector, title: String, sub: String? = null, plu
             Text(title, style = Glass.type.body, color = c.text)
             sub?.let { Text(it, style = Glass.type.footnote, color = c.textSecondary) }
         }
-        if (plus) PlusBadge(unlocked)
     }
 }
 
@@ -121,8 +120,8 @@ private fun ReadingPage(rb: ReaderBActions) {
         val noteLabels = mapOf("popup" to stringResource(R.string.b_fn_popup), "follow" to stringResource(R.string.b_fn_follow))
         GlassDropdown(stringResource(R.string.b_footnotes), s.footnotes, notes, { noteLabels.getValue(it) }, { v -> rb.updateB { it.copy(footnotes = v) } })
         val anims = listOf("slide", "fade", "curl", "none")
-        val animLabels = mapOf("slide" to stringResource(R.string.b_anim_slide), "fade" to stringResource(R.string.b_anim_fade), "curl" to stringResource(R.string.b_anim_curl) + if (!rb.isPlus) " ✦" else "", "none" to stringResource(R.string.b_anim_none))
-        GlassDropdown(stringResource(R.string.b_page_anim), s.pageAnim, anims, { animLabels.getValue(it) }, { v -> if (v != "curl" || rb.requirePlus(animLabels.getValue("curl"))) rb.updateB { it.copy(pageAnim = v) } })
+        val animLabels = mapOf("slide" to stringResource(R.string.b_anim_slide), "fade" to stringResource(R.string.b_anim_fade), "curl" to stringResource(R.string.b_anim_curl), "none" to stringResource(R.string.b_anim_none))
+        GlassDropdown(stringResource(R.string.b_page_anim), s.pageAnim, anims, { animLabels.getValue(it) }, { v -> rb.updateB { it.copy(pageAnim = v) } })
         GlassBox(null) {
             GlassSwitchRow(stringResource(R.string.b_key_flip), s.keyFlip, { v -> rb.updateB { it.copy(keyFlip = v) } }, subtitle = stringResource(R.string.b_key_flip_sub))
             GlassSwitchRow(stringResource(R.string.b_image_viewer), s.imageViewer, { v -> rb.updateB { it.copy(imageViewer = v) } }, subtitle = stringResource(R.string.b_image_viewer_sub))
@@ -142,7 +141,7 @@ private fun ReadingPage(rb: ReaderBActions) {
                     GlassBarIcon(onClick = { rb.removeUserFont(f) }, contentDescription = stringResource(R.string.delete)) { Icon(Icons.Outlined.DeleteOutline, null, tint = Glass.colors.textSecondary) }
                 }
             }
-            ActionRow(Icons.Default.Add, stringResource(R.string.b_add_font), stringResource(R.string.b_add_font_sub), plus = true, unlocked = rb.isPlus) { rb.pickUserFont() }
+            ActionRow(Icons.Default.Add, stringResource(R.string.b_add_font), stringResource(R.string.b_add_font_sub)) { rb.pickUserFont() }
         }
     }
 }
@@ -165,7 +164,6 @@ private fun PdfPage(rb: ReaderBActions, h: ReaderHost) {
     val rs by h.settings.collectAsState()
     val b = rb.b
     PageHeader(rb, R.string.b_page_pdf)
-    val tThumbs = stringResource(R.string.b_thumbnails); val tOcrBook = stringResource(R.string.b_ocr_book)
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         val engines = listOf("sutoor", "readium")
         val engineLabels = mapOf("sutoor" to stringResource(R.string.b_engine_sutoor), "readium" to stringResource(R.string.b_engine_basic))
@@ -181,19 +179,19 @@ private fun PdfPage(rb: ReaderBActions, h: ReaderHost) {
                 GlassSwitchRow(stringResource(R.string.b_enhance), s.pdfEnhance, { v -> rb.updateB { it.copy(pdfEnhance = v) } }, subtitle = stringResource(R.string.b_enhance_sub))
             }
             GlassBox(null) {
-                ActionRow(Icons.Outlined.GridView, stringResource(R.string.b_thumbnails), stringResource(R.string.b_thumbnails_sub), plus = true, unlocked = rb.isPlus) {
-                    if (rb.requirePlus(tThumbs)) { b.sheet.value = false; b.thumbnails.value = true }
+                ActionRow(Icons.Outlined.GridView, stringResource(R.string.b_thumbnails), stringResource(R.string.b_thumbnails_sub)) {
+                    b.sheet.value = false; b.thumbnails.value = true
                 }
-                ActionRow(Icons.AutoMirrored.Outlined.ChromeReaderMode, stringResource(R.string.b_mobile_view), stringResource(if (b.pdfHasText.value) R.string.b_mobile_view_sub else R.string.b_reflow_scanned), plus = !b.pdfHasText.value, unlocked = rb.isPlus) {
+                ActionRow(Icons.AutoMirrored.Outlined.ChromeReaderMode, stringResource(R.string.b_mobile_view), stringResource(if (b.pdfHasText.value) R.string.b_mobile_view_sub else R.string.b_reflow_scanned)) {
                     b.sheet.value = false; rb.openReflow()
                 }
-                ActionRow(Icons.Outlined.DocumentScanner, stringResource(R.string.b_ocr_page), stringResource(R.string.b_ocr_sub, OcrQuota.FREE_PER_DAY), plus = false) {
+                ActionRow(Icons.Outlined.DocumentScanner, stringResource(R.string.b_ocr_page), stringResource(R.string.b_ocr_sub)) {
                     b.sheet.value = false; rb.pdfOcr(b.pdfPage.intValue..b.pdfPage.intValue)
                 }
-                ActionRow(Icons.AutoMirrored.Outlined.LibraryBooks, stringResource(R.string.b_ocr_book), stringResource(R.string.b_ocr_book_sub), plus = true, unlocked = rb.isPlus) {
-                    if (rb.requirePlus(tOcrBook)) { b.sheet.value = false; rb.pdfOcr(0 until b.pdfPages.intValue) }
+                ActionRow(Icons.AutoMirrored.Outlined.LibraryBooks, stringResource(R.string.b_ocr_book), stringResource(R.string.b_ocr_book_sub)) {
+                    b.sheet.value = false; rb.pdfOcr(0 until b.pdfPages.intValue)
                 }
-                ActionRow(Icons.Outlined.Draw, stringResource(R.string.b_ink), stringResource(R.string.b_ink_sub), plus = true, unlocked = rb.isPlus) { rb.setInkMode(true) }
+                ActionRow(Icons.Outlined.Draw, stringResource(R.string.b_ink), stringResource(R.string.b_ink_sub)) { rb.setInkMode(true) }
             }
         }
     }

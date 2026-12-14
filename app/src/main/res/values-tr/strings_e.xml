@@ -12,8 +12,8 @@
     <string name="e_custom_sub">Otomatik kontrast denetimiyle kendi renkleriniz</string>
     <string name="e_motion_sub">Sayfa çevirme, hareketi azaltma, titreşim</string>
     <string name="e_modes_sub">Odak, gece, çocuk, Kuran ve daha fazlası</string>
-    <string name="e_section_free">Ücretsiz</string>
-    <string name="e_section_plus">Plus ile</string>
+    <string name="e_section_free">Temel</string>
+    <string name="e_section_plus">Daha fazla tema</string>
     <string name="e_section_seasonal">Mevsimsel ve özel günler (otomatik)</string>
     <string name="e_accent">Vurgu rengi</string>
     <string name="e_accent_auto">Temanın kendi rengi</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">Solma</string>
     <string name="e_turn_curl">Kıvrılma ✦</string>
     <string name="e_turn_none">Yok</string>
-    <string name="e_motion_pageturn_sub">Kâğıt kıvrılması (Plus) Arapça kitaplarda, gerçek bir kitaptaki gibi sol kenardan başlar.</string>
+    <string name="e_motion_pageturn_sub">Kâğıt kıvrılması Arapça kitaplarda, gerçek bir kitaptaki gibi sol kenardan başlar.</string>
     <string name="e_mode_restore_note">Her mod geçici bir ayar paketidir; moddan çıktığınızda kendi ayarlarınız aynen geri gelir.</string>
     <string name="e_mode_exit_all">Tüm modları sonlandır</string>
     <string name="e_focus_minutes">%1$d dk</string>

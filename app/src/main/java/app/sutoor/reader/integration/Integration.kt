@@ -4,7 +4,6 @@ import app.sutoor.reader.SutoorApp
 import app.sutoor.reader.library.TrackA
 import app.sutoor.reader.modes.ModeController
 import app.sutoor.reader.modes.ReadingMode
-import app.sutoor.reader.plus.Plus
 import app.sutoor.reader.plus.TrackDModes
 import app.sutoor.reader.plus.TrackDNet
 import app.sutoor.reader.plus.TrackDProfile
@@ -31,12 +30,11 @@ object Integration {
     fun wire(app: SutoorApp) {
         if (wired) return
         wired = true
-        val plus: () -> Boolean = { runCatching { Plus.of(app).isPlus.value }.getOrDefault(false) }
-
-        // Plus: Track D's Entitlements is the single source (Track E themes/modes, Track B reader, Track F tier).
-        PlusAccess.source = PlusSource { plus() }
-        PlusGate.isPlus = plus
-        Remote.tierProvider = { if (plus()) "plus" else "free" }
+        // Sutoor is fully free (2026-12-14): every feature is open to everyone, so every former Plus seam answers yes
+        // and the server only ever sees the single "free" tier (no memberships exist).
+        PlusAccess.source = PlusSource { true }
+        PlusGate.isPlus = { true }
+        Remote.tierProvider = { "free" }
 
         // Track A #132 full offline mode + #131 network log for every other track's requests.
         TrackDNet.guard = { _, _ -> !NetGuard.offline }
@@ -58,10 +56,10 @@ object Integration {
     }
 }
 
-/** Plus status for code that cannot reach a Context (Track B reader). */
+/** Former Plus status for code that cannot reach a Context (Track B reader). Sutoor is fully free: always true. */
 object PlusGate {
-    @Volatile var isPlus: () -> Boolean = { false }
-    fun plus(): Boolean = runCatching { isPlus() }.getOrDefault(false)
+    @Volatile var isPlus: () -> Boolean = { true }
+    fun plus(): Boolean = true
 }
 
 /** Track F remote kill switches (fail-open: true until a backend says otherwise). */

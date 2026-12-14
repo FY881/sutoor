@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">页面文字按你的字体和主题重新排版</string>
     <string name="b_reflow_scanned">OCR 后重新排版扫描图书</string>
     <string name="b_ocr_page">识别此页文字（OCR）</string>
-    <string name="b_ocr_sub">在设备上识别阿拉伯语和英语；每天免费 %1$d 页</string>
+    <string name="b_ocr_sub">阿拉伯语和英语，在设备上识别，不限次数</string>
     <string name="b_ocr_book">识别整本书（OCR）</string>
     <string name="b_ocr_book_sub">为每一页生成可搜索、可阅读的文本层</string>
     <string name="b_ocr_running">正在识别文字…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">色盲友好配色</string>
     <string name="b_safe_palette_sub">Okabe–Ito 配色，每种颜色配一个符号，含义不只依靠颜色区分</string>
     <string name="b_export_title">导出笔记</string>
-    <string name="b_export_sub">TXT、Markdown、HTML 免费；PDF、DOCX、Obsidian、Notion、Anki 需 Plus</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">导出为 PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">导出失败</string>
     <string name="b_fmt_txt">纯文本（TXT）</string>

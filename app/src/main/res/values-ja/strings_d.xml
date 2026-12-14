@@ -83,7 +83,7 @@
     <string name="d_ai_ask_hint">この本について質問する…</string>
     <string name="d_ai_who_hint">登場人物や用語</string>
     <string name="d_ai_send">送信</string>
-    <string name="d_ai_quota_free">今日 %1$d / %2$d</string>
+    <string name="d_ai_quota_free">1日の公正利用上限：%1$d / %2$d</string>
     <string name="d_ai_quota_unlimited">ご自身のキー — Sutoor の上限なし</string>
     <string name="d_ai_working">考え中…</string>
     <string name="d_ai_offline_label">端末上の結果（インターネットなし）</string>

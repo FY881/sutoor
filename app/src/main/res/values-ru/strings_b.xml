@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">Текст страницы, перекомпонованный под ваш шрифт и тему</string>
     <string name="b_reflow_scanned">Перекомпоновать отсканированную книгу после OCR</string>
     <string name="b_ocr_page">Распознать эту страницу (OCR)</string>
-    <string name="b_ocr_sub">Арабский и английский прямо на устройстве; %1$d стр. в день бесплатно</string>
+    <string name="b_ocr_sub">Арабский и английский, на устройстве, без ограничений</string>
     <string name="b_ocr_book">Распознать всю книгу (OCR)</string>
     <string name="b_ocr_book_sub">Текстовый слой для поиска и чтения на каждой странице</string>
     <string name="b_ocr_running">Распознавание текста…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">Цвета, безопасные для дальтоников</string>
     <string name="b_safe_palette_sub">Палитра Okabe–Ito с символом для каждого цвета, чтобы смысл никогда не зависел только от цвета</string>
     <string name="b_export_title">Экспорт заметок</string>
-    <string name="b_export_sub">TXT, Markdown, HTML бесплатно; PDF, DOCX, Obsidian, Notion, Anki с Plus</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">Экспорт в PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">Не удалось экспортировать</string>
     <string name="b_fmt_txt">Обычный текст (TXT)</string>

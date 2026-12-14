@@ -83,7 +83,7 @@
     <string name="d_ai_ask_hint">Frag etwas zum Buch…</string>
     <string name="d_ai_who_hint">Eine Figur oder ein Begriff</string>
     <string name="d_ai_send">Senden</string>
-    <string name="d_ai_quota_free">%1$d von %2$d heute</string>
+    <string name="d_ai_quota_free">Tägliches Fair-Use-Limit: %1$d von %2$d</string>
     <string name="d_ai_quota_unlimited">Eigener Schlüssel – kein Sutoor-Limit</string>
     <string name="d_ai_working">Denke nach…</string>
     <string name="d_ai_offline_label">Ergebnis auf dem Gerät (ohne Internet)</string>

@@ -40,10 +40,9 @@ object ModeController {
 
     fun isOn(mode: ReadingMode) = mode in _active.value
 
-    /** Returns false when the mode is Plus-only and the user has no Plus. Kids exit is gated by the UI (PIN/question). */
+    /** Every mode is free for everyone (Sutoor is fully free). Kids exit is gated by the UI (PIN/question). */
     fun enter(context: Context, mode: ReadingMode, focusMinutes: Int = 25): Boolean {
         init(context)
-        if (mode.tier == Tier.PLUS && !PlusAccess.isPlus()) return false
         val before = _active.value
         val after = ModeRules.enter(before, mode)
         val prefs = context.app.prefs

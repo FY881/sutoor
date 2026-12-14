@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">Der Seitentext in deiner Schrift und deinem Design neu umbrochen</string>
     <string name="b_reflow_scanned">Gescanntes Buch nach OCR neu umbrechen</string>
     <string name="b_ocr_page">OCR für diese Seite</string>
-    <string name="b_ocr_sub">Arabisch &amp; Englisch auf deinem Gerät; %1$d Seiten pro Tag kostenlos</string>
+    <string name="b_ocr_sub">Arabisch &amp; Englisch, auf deinem Gerät, unbegrenzt</string>
     <string name="b_ocr_book">OCR für das ganze Buch</string>
     <string name="b_ocr_book_sub">Eine durchsuchbare, lesbare Textebene für jede Seite</string>
     <string name="b_ocr_running">Text wird erkannt…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">Farbenblind-freundliche Farben</string>
     <string name="b_safe_palette_sub">Okabe–Ito-Palette mit einem Symbol pro Farbe, damit die Bedeutung nie nur an der Farbe hängt</string>
     <string name="b_export_title">Notizen exportieren</string>
-    <string name="b_export_sub">TXT, Markdown, HTML kostenlos; PDF, DOCX, Obsidian, Notion, Anki mit Plus</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">Export als PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">Export fehlgeschlagen</string>
     <string name="b_fmt_txt">Reiner Text (TXT)</string>

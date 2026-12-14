@@ -1,7 +1,7 @@
 package app.sutoor.reader.ui.design
 
 /**
- * FINAL_PLAN §5.1 — the 24 app themes (12 Free + 12 Plus), the 3 automatic seasonal themes (outside the count),
+ * FINAL_PLAN §5.1 — the 24 app themes (12 classic + 12 extra, all free; Tier is a catalogue grouping only), the 3 automatic seasonal themes (outside the count),
  * the one-day celebration themes (§7 #17) and §5.3's 8 accents. Pure data (ARGB ints) so it is unit-tested on the JVM;
  * [ThemeFactory] turns a spec into Glass + Material colours.
  *
@@ -114,7 +114,7 @@ object Accents {
     )
     fun byIdOrNull(id: String?): AccentSpec? = all.firstOrNull { it.id == id }
 
-    /** Free quote/highlight colours (§5.3) and the 7 Plus extras. */
+    /** Quote/highlight colours (§5.3) and the 7 extras — all free. */
     val quoteFree = listOf(c(0xFFB0BEC5), c(0xFFFF8A80), c(0xFFFFD54F), c(0xFFA5D6A7), c(0xFF81D4FA))
     val quotePlus = listOf(c(0xFFCE93D8), c(0xFFFFAB91), c(0xFF80CBC4), c(0xFFC5E1A5), c(0xFFF48FB1), c(0xFF9FA8DA), c(0xFFBCAAA4))
 }

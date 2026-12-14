@@ -12,8 +12,8 @@
     <string name="e_custom_sub">Eigene Farben mit automatischer Kontrastprüfung</string>
     <string name="e_motion_sub">Blättern, reduzierte Bewegung, Haptik</string>
     <string name="e_modes_sub">Fokus, Nacht, Kinder, Koran und mehr</string>
-    <string name="e_section_free">Kostenlos</string>
-    <string name="e_section_plus">Mit Plus</string>
+    <string name="e_section_free">Grundlegend</string>
+    <string name="e_section_plus">Weitere Designs</string>
     <string name="e_section_seasonal">Jahreszeiten &amp; besondere Tage (automatisch)</string>
     <string name="e_accent">Akzentfarbe</string>
     <string name="e_accent_auto">Die eigene Farbe des Designs</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">Überblenden</string>
     <string name="e_turn_curl">Umblättern ✦</string>
     <string name="e_turn_none">Keine</string>
-    <string name="e_motion_pageturn_sub">Das Papier-Umblättern (Plus) beginnt bei arabischen Büchern am linken Rand, wie bei einem echten Buch.</string>
+    <string name="e_motion_pageturn_sub">Das Papier-Umblättern beginnt bei arabischen Büchern am linken Rand, wie bei einem echten Buch.</string>
     <string name="e_mode_restore_note">Jeder Modus ist ein vorübergehendes Bündel von Einstellungen; deine eigenen kehren beim Verlassen exakt zurück.</string>
     <string name="e_mode_exit_all">Alle Modi beenden</string>
     <string name="e_focus_minutes">%1$d Min.</string>

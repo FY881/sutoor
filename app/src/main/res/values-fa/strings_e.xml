@@ -12,8 +12,8 @@
     <string name="e_custom_sub">رنگ‌های دلخواه شما با بررسی خودکار کنتراست</string>
     <string name="e_motion_sub">ورق زدن، کاهش حرکت، لرزش</string>
     <string name="e_modes_sub">تمرکز، شب، کودک، قرآن و موارد دیگر</string>
-    <string name="e_section_free">رایگان</string>
-    <string name="e_section_plus">با Plus</string>
+    <string name="e_section_free">پایه</string>
+    <string name="e_section_plus">پوسته‌های بیشتر</string>
     <string name="e_section_seasonal">فصلی و روزهای ویژه (خودکار)</string>
     <string name="e_accent">رنگ تأکیدی</string>
     <string name="e_accent_auto">رنگ خودِ پوسته</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">محوشدن</string>
     <string name="e_turn_curl">تاخوردن ✦</string>
     <string name="e_turn_none">هیچ</string>
-    <string name="e_motion_pageturn_sub">تاخوردن کاغذ (Plus) در کتاب‌های عربی از لبهٔ چپ آغاز می‌شود، درست مثل کتاب واقعی.</string>
+    <string name="e_motion_pageturn_sub">تاخوردن کاغذ در کتاب‌های عربی از لبهٔ چپ آغاز می‌شود، درست مثل کتاب واقعی.</string>
     <string name="e_mode_restore_note">هر حالت مجموعه‌ای موقت از تنظیمات است؛ وقتی خارج شوید، تنظیمات خودتان دقیقاً برمی‌گردد.</string>
     <string name="e_mode_exit_all">پایان همهٔ حالت‌ها</string>
     <string name="e_focus_minutes">%1$d دقیقه</string>

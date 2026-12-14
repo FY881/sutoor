@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">نص الصفحة مرنًا بخطك وثيمك</string>
     <string name="b_reflow_scanned">إعادة تدفق الكتاب الممسوح بعد OCR</string>
     <string name="b_ocr_page">OCR لهذه الصفحة</string>
-    <string name="b_ocr_sub">عربي وإنجليزي على جهازك؛ %1$d صفحات يوميًا مجانًا</string>
+    <string name="b_ocr_sub">عربي وإنجليزي على جهازك، بلا حدود</string>
     <string name="b_ocr_book">OCR للكتاب كله</string>
     <string name="b_ocr_book_sub">طبقة نص قابلة للبحث والقراءة لكل الصفحات</string>
     <string name="b_ocr_running">جارٍ التعرف على النص…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">ألوان آمنة لعمى الألوان</string>
     <string name="b_safe_palette_sub">لوحة Okabe–Ito مع رمز لكل لون حتى لا يعتمد المعنى على اللون وحده</string>
     <string name="b_export_title">تصدير الملاحظات</string>
-    <string name="b_export_sub">مجانًا: TXT، Markdown، HTML — مع بلس: PDF، DOCX، Obsidian، Notion، Anki</string>
+    <string name="b_export_sub">TXT، Markdown، HTML، PDF، DOCX، Obsidian، Notion، Anki</string>
     <string name="b_export_plus">التصدير المتقدم (PDF، DOCX، Obsidian، Notion، Anki)</string>
     <string name="b_export_failed">تعذّر التصدير</string>
     <string name="b_fmt_txt">نص عادي (TXT)</string>

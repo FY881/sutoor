@@ -12,8 +12,8 @@
     <string name="e_custom_sub">ألوانك أنت مع فحص تباين تلقائي</string>
     <string name="e_motion_sub">تقليب الصفحة، تقليل الحركة، الاهتزازات</string>
     <string name="e_modes_sub">التركيز، الليل، الأطفال، القرآن وغيرها</string>
-    <string name="e_section_free">مجانية</string>
-    <string name="e_section_plus">مع Plus</string>
+    <string name="e_section_free">الأساسية</string>
+    <string name="e_section_plus">مجموعة إضافية</string>
     <string name="e_section_seasonal">موسمية وأيام خاصة (تلقائية)</string>
     <string name="e_accent">لون التمييز</string>
     <string name="e_accent_auto">لون الثيم نفسه</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">تلاشٍ</string>
     <string name="e_turn_curl">التفاف ✦</string>
     <string name="e_turn_none">بلا</string>
-    <string name="e_motion_pageturn_sub">التفاف الورق (Plus) يبدأ من الحافة اليسرى في الكتب العربية كالكتاب الحقيقي.</string>
+    <string name="e_motion_pageturn_sub">التفاف الورق يبدأ من الحافة اليسرى في الكتب العربية كالكتاب الحقيقي.</string>
     <string name="e_mode_restore_note">كل وضع حزمة إعدادات مؤقتة؛ تعود إعداداتك كما كانت عند الخروج.</string>
     <string name="e_mode_exit_all">إنهاء كل الأوضاع</string>
     <string name="e_focus_minutes">%1$d دقيقة</string>

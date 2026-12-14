@@ -92,25 +92,24 @@ class TrackEDesignTest {
         assertEquals("winter_2026", SeasonalCalendar.seasonKey(LocalDate.of(2026, 12, 20)))
     }
 
-    @Test fun resolver_plusGate_seasonalOverlay_modeTheme() {
-        val prev = PlusAccess.debugUnlock
+    @Test fun resolver_allFree_seasonalOverlay_modeTheme() {
         try {
-            PlusAccess.debugUnlock = false
+            // Sutoor is fully free: even if a stale source says "no", every theme resolves.
             PlusAccess.source = PlusSource { false }
+            assertTrue(PlusAccess.isPlus())
             val s = DesignSettings(seasonal = true)
             val july = LocalDate.of(2026, 7, 10)
-            assertNull("plus theme locked", DesignResolver.resolve("lapis", s, july, { false }, null))
+            assertEquals("lapis", DesignResolver.resolve("lapis", s, july, { false }, null)?.id)
             assertEquals("nile", DesignResolver.resolve("nile", s, july, { false }, null)?.id)
             assertNull("legacy path", DesignResolver.resolve("teal", s, july, { false }, null))
-            PlusAccess.source = PlusSource { true }
-            assertEquals("lapis", DesignResolver.resolve("lapis", s, july, { false }, null)?.id)
+            for (spec in AppThemes.plus) assertEquals(spec.id, DesignResolver.resolve(spec.id, s, july, { false }, null)?.id)
             val ramadan = LocalDate.of(2026, 3, 1)
             assertNull("not accepted yet", DesignResolver.resolve("teal", s, ramadan, { false }, null))
             assertEquals("season_ramadan", DesignResolver.resolve("teal", s, ramadan, { true }, null)?.id)
             assertNull("switch off", DesignResolver.resolve("teal", s.copy(seasonal = false), ramadan, { true }, null))
             assertEquals("day_book", DesignResolver.resolve("teal", s, LocalDate.of(2026, 4, 23), { false }, null)?.id)
             assertEquals("kids", DesignResolver.resolve("lapis", s, july, { false }, true, modeTheme = "kids")?.id)
-        } finally { PlusAccess.debugUnlock = prev; PlusAccess.source = PlusSource { false } }
+        } finally { PlusAccess.source = PlusSource { true } }
     }
 
     @Test fun icons_tenPlusOriginal_oneEnabled() {
@@ -132,10 +131,10 @@ class TrackEDesignTest {
         assertEquals(HapticPlan.None, SutoorHaptics.plan(HapticEvent.QUOTE, 34, true, true, background = true))
         assertEquals("SEGMENT_TICK", (SutoorHaptics.plan(HapticEvent.CHAPTER_TICK, 34, true, false) as HapticPlan.Constant).name)
         assertEquals("CLOCK_TICK", (SutoorHaptics.plan(HapticEvent.CHAPTER_TICK, 30, true, false) as HapticPlan.Constant).name)
-        assertEquals(PageTurnStyle.NONE, PageTurnRules.effective(PageTurnStyle.CURL, scrolling = false, reducedMotion = false, quranMode = true, plus = true))
-        assertEquals(PageTurnStyle.FADE, PageTurnRules.effective(PageTurnStyle.SLIDE, false, true, false, true))
-        assertEquals(PageTurnStyle.SLIDE, PageTurnRules.effective(PageTurnStyle.CURL, false, false, false, plus = false))
-        assertEquals(PageTurnStyle.NONE, PageTurnRules.effective(PageTurnStyle.SLIDE, scrolling = true, reducedMotion = false, quranMode = false, plus = true))
+        assertEquals(PageTurnStyle.NONE, PageTurnRules.effective(PageTurnStyle.CURL, scrolling = false, reducedMotion = false, quranMode = true))
+        assertEquals(PageTurnStyle.FADE, PageTurnRules.effective(PageTurnStyle.SLIDE, false, true, false))
+        assertEquals(PageTurnStyle.CURL, PageTurnRules.effective(PageTurnStyle.CURL, false, false, false)) // curl is free for everyone
+        assertEquals(PageTurnStyle.NONE, PageTurnRules.effective(PageTurnStyle.SLIDE, scrolling = true, reducedMotion = false, quranMode = false))
         assertFalse(EmojiRules.allowed(EmojiPlacement.DESTRUCTIVE_ACTION))
         assertFalse(EmojiRules.allowed(EmojiPlacement.CARD, kidsMode = true, emojiName = "Skull"))
         assertTrue(EmojiRules.allowed(EmojiPlacement.CARD, kidsMode = true, emojiName = "Books"))

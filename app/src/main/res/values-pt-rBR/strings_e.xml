@@ -12,8 +12,8 @@
     <string name="e_custom_sub">Suas próprias cores com verificação automática de contraste</string>
     <string name="e_motion_sub">Virada de página, reduzir movimento, vibração</string>
     <string name="e_modes_sub">Foco, noite, crianças, Alcorão e mais</string>
-    <string name="e_section_free">Grátis</string>
-    <string name="e_section_plus">Com o Plus</string>
+    <string name="e_section_free">Essenciais</string>
+    <string name="e_section_plus">Mais temas</string>
     <string name="e_section_seasonal">Temporadas e datas especiais (automático)</string>
     <string name="e_accent">Cor de destaque</string>
     <string name="e_accent_auto">A cor do próprio tema</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">Esmaecer</string>
     <string name="e_turn_curl">Dobra ✦</string>
     <string name="e_turn_none">Nenhuma</string>
-    <string name="e_motion_pageturn_sub">A dobra de papel (Plus) começa pela borda esquerda em livros em árabe, como num livro de verdade.</string>
+    <string name="e_motion_pageturn_sub">A dobra de papel começa pela borda esquerda em livros em árabe, como num livro de verdade.</string>
     <string name="e_mode_restore_note">Cada modo é um pacote temporário de configurações; as suas voltam exatamente como estavam quando você sai.</string>
     <string name="e_mode_exit_all">Encerrar todos os modos</string>
     <string name="e_focus_minutes">%1$d min</string>

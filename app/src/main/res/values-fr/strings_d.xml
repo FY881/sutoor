@@ -83,7 +83,7 @@
     <string name="d_ai_ask_hint">Posez une question sur le livre…</string>
     <string name="d_ai_who_hint">Un personnage ou un terme</string>
     <string name="d_ai_send">Envoyer</string>
-    <string name="d_ai_quota_free">%1$d sur %2$d aujourd\'hui</string>
+    <string name="d_ai_quota_free">Limite d\'usage équitable du jour : %1$d sur %2$d</string>
     <string name="d_ai_quota_unlimited">Votre propre clé : aucune limite Sutoor</string>
     <string name="d_ai_working">Réflexion…</string>
     <string name="d_ai_offline_label">Résultat sur l\'appareil (sans Internet)</string>

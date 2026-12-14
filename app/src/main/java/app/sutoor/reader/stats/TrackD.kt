@@ -67,7 +67,7 @@ class PrefsD(context: Context) {
     fun totalPositions(bookId: Long): Int = sp.getInt("positions_$bookId", 0)
     fun setTotalPositions(bookId: Long, n: Int) { if (n > 0 && n != totalPositions(bookId)) sp.edit().putInt("positions_$bookId", n).apply() }
     var sentenceHighlight: Boolean get() = sp.getBoolean("tts_sentence", true); set(v) = edit { putBoolean("tts_sentence", v) }
-    /** Plus: keep reading when the app goes to the background / screen locks (#94). */
+    /** Keep reading when the app goes to the background / screen locks (#94), free for everyone. */
     var backgroundTts: Boolean get() = sp.getBoolean("tts_background", true); set(v) = edit { putBoolean("tts_background", v) }
     var defaultArabicVoice: String get() = sp.getString("tts_voice_ar", "") ?: ""; set(v) = edit { putString("tts_voice_ar", v) }
     fun bookVoice(bookId: Long): String = sp.getString("tts_voice_$bookId", "") ?: ""

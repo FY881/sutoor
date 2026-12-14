@@ -12,8 +12,8 @@
     <string name="e_custom_sub">خودکار کنٹراسٹ جانچ کے ساتھ آپ کے اپنے رنگ</string>
     <string name="e_motion_sub">صفحہ پلٹنا، کم حرکت، ارتعاش</string>
     <string name="e_modes_sub">فوکس، رات، بچے، قرآن اور مزید</string>
-    <string name="e_section_free">مفت</string>
-    <string name="e_section_plus">Plus کے ساتھ</string>
+    <string name="e_section_free">بنیادی</string>
+    <string name="e_section_plus">مزید تھیمز</string>
     <string name="e_section_seasonal">موسمی اور خاص دن (خودکار)</string>
     <string name="e_accent">نمایاں رنگ</string>
     <string name="e_accent_auto">تھیم کا اپنا رنگ</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">مدھم</string>
     <string name="e_turn_curl">مڑنا ✦</string>
     <string name="e_turn_none">کوئی نہیں</string>
-    <string name="e_motion_pageturn_sub">کاغذ کا مڑنا (Plus) عربی کتابوں میں بائیں کنارے سے شروع ہوتا ہے، بالکل اصلی کتاب کی طرح۔</string>
+    <string name="e_motion_pageturn_sub">کاغذ کا مڑنا عربی کتابوں میں بائیں کنارے سے شروع ہوتا ہے، بالکل اصلی کتاب کی طرح۔</string>
     <string name="e_mode_restore_note">ہر موڈ ترتیبات کا ایک عارضی مجموعہ ہے؛ باہر نکلتے ہی آپ کی ترتیبات بالکل ویسی ہی واپس آ جاتی ہیں۔</string>
     <string name="e_mode_exit_all">تمام موڈز ختم کریں</string>
     <string name="e_focus_minutes">%1$d منٹ</string>

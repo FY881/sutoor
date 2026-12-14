@@ -60,7 +60,6 @@ class TrackEScreenshotTest {
     }
 
     @Test fun designScreens() {
-        PlusAccess.debugUnlock = true
         theme("teal")
         shot("e_hub_teal") { Themed { DesignHub("root") {} } }
         shot("e_themes_teal") { Themed { DesignHub("themes") {} } }
@@ -73,9 +72,7 @@ class TrackEScreenshotTest {
         }
         theme("teal")
         shot("e_custom_teal") { Themed { DesignHub("custom") {} } }
-        PlusAccess.debugUnlock = false
-        shot("e_icons_free_user") { Themed { DesignHub("icons") {} } }
-        PlusAccess.debugUnlock = true
+        shot("e_icons_teal") { Themed { DesignHub("icons") {} } }
         shot("e_motion_teal") { Themed { DesignHub("motion") {} } }
         shot("e_modes_teal") { Themed { DesignHub("modes") {} } }
         shot("e_surprises_teal") { Themed { DesignHub("surprises") {} } }
@@ -84,7 +81,6 @@ class TrackEScreenshotTest {
     }
 
     @Test fun modesAndKidsTheme() {
-        PlusAccess.debugUnlock = true
         theme("teal")
         ModeController.enter(app, ReadingMode.KIDS)
         shot("e_mode_kids_theme") { Themed { DesignHub("modes") {} } }
@@ -99,7 +95,6 @@ class TrackEScreenshotTest {
         theme("teal")
         shot("e_cards_teal") { Themed { Cards() } }
         theme("polar")
-        PlusAccess.debugUnlock = true
         shot("e_cards_polar") { Themed { Cards() } }
     }
 
@@ -127,7 +122,6 @@ class TrackEScreenshotEnTest {
     private val app: SutoorApp get() = RuntimeEnvironment.getApplication() as SutoorApp
 
     @Test fun englishThemesAndModes() {
-        PlusAccess.debugUnlock = true
         app.prefs.setApp(app.prefs.app.value.copy(appTheme = "graphite"))
         var page by mutableStateOf("themes")
         compose.setContent { SutoorTheme(appTheme = "graphite") { key(page) { DesignHub(page) {} } } }

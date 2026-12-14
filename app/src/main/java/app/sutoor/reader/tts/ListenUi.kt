@@ -62,7 +62,6 @@ interface ListenActions {
     fun removeLex(word: String) {}
     fun export() {}
     fun cancelExport() {}
-    fun plusInfo() {}
 }
 
 val sleepPresets = listOf(0, 5, 15, 30, 45, 60, 90)
@@ -118,13 +117,12 @@ fun ListenContent(m: ListenModel, a: ListenActions, inBook: Boolean, modifier: M
         ToggleRow(stringResource(R.string.d_skip_notes), m.skipNotes, a::setSkipNotes)
         ToggleRow(stringResource(R.string.d_skip_headings), m.skipHeadings, a::setSkipHeadings)
         ToggleRow(stringResource(R.string.d_sentence_hl), m.sentenceHl, a::setSentenceHl)
-        ToggleRow(stringResource(R.string.d_background), m.background && m.plus, { if (m.plus) a.setBackground(it) else a.plusInfo() }, badge = !m.plus)
-        if (!m.plus) Text(stringResource(R.string.d_background_free), style = Glass.type.footnote, color = c.textSecondary)
+        ToggleRow(stringResource(R.string.d_background), m.background, a::setBackground)
 
         LexiconEditor(m.lexicon, a)
 
         if (inBook) {
-            SectionTitle(stringResource(R.string.d_export) + if (!m.plus) " · " + stringResource(R.string.d_plus_badge) else "")
+            SectionTitle(stringResource(R.string.d_export))
             Text(stringResource(R.string.d_export_desc), style = Glass.type.footnote, color = c.textSecondary)
             Spacer(Modifier.height(8.dp))
             when {
@@ -135,7 +133,7 @@ fun ListenContent(m: ListenModel, a: ListenActions, inBook: Boolean, modifier: M
                 }
                 else -> {
                     m.exportResult?.let { Text(it, style = Glass.type.footnote, color = c.accent, modifier = Modifier.padding(bottom = 6.dp)) }
-                    GlassButton({ if (m.plus) a.export() else a.plusInfo() }) { Text(stringResource(R.string.d_export)) }
+                    GlassButton({ a.export() }) { Text(stringResource(R.string.d_export)) }
                 }
             }
         }
@@ -149,26 +147,16 @@ fun SectionTitle(t: String) {
 }
 
 @Composable
-fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, badge: Boolean = false, subtitle: String? = null) {
+fun ToggleRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, subtitle: String? = null) {
     val c = Glass.colors
     Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(title, style = Glass.type.body, color = c.text, modifier = Modifier.weight(1f, fill = false))
-                if (badge) PlusBadge(Modifier.padding(start = 6.dp))
-            }
+            Text(title, style = Glass.type.body, color = c.text)
             subtitle?.let { Text(it, style = Glass.type.footnote, color = c.textSecondary) }
         }
         Spacer(Modifier.width(10.dp))
         GlassToggle(checked, onChange)
     }
-}
-
-@Composable
-fun PlusBadge(modifier: Modifier = Modifier) {
-    val c = Glass.colors
-    Text(stringResource(R.string.d_plus_badge), style = Glass.type.caption, color = c.onAccent,
-        modifier = modifier.clip(RoundedCornerShape(50)).background(c.accent).padding(horizontal = 7.dp, vertical = 2.dp))
 }
 
 @Composable

@@ -12,8 +12,8 @@
     <string name="e_custom_sub">अपने रंग, अपने-आप कंट्रास्ट जाँच के साथ</string>
     <string name="e_motion_sub">पेज पलटना, कम मोशन, हैप्टिक्स</string>
     <string name="e_modes_sub">फ़ोकस, रात, बच्चे, क़ुरआन और बहुत कुछ</string>
-    <string name="e_section_free">मुफ़्त</string>
-    <string name="e_section_plus">Plus के साथ</string>
+    <string name="e_section_free">मूल</string>
+    <string name="e_section_plus">और थीम</string>
     <string name="e_section_seasonal">मौसमी और ख़ास दिन (अपने-आप)</string>
     <string name="e_accent">एक्सेंट रंग</string>
     <string name="e_accent_auto">थीम का अपना रंग</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">फ़ेड</string>
     <string name="e_turn_curl">कर्ल ✦</string>
     <string name="e_turn_none">कोई नहीं</string>
-    <string name="e_motion_pageturn_sub">पेपर कर्ल (Plus) अरबी किताबों में बाएँ किनारे से शुरू होता है, बिल्कुल असली किताब की तरह।</string>
+    <string name="e_motion_pageturn_sub">पेपर कर्ल अरबी किताबों में बाएँ किनारे से शुरू होता है, बिल्कुल असली किताब की तरह।</string>
     <string name="e_mode_restore_note">हर मोड सेटिंग्स का एक अस्थायी सेट है; बाहर निकलते ही आपकी सेटिंग्स बिल्कुल वैसी ही लौट आती हैं।</string>
     <string name="e_mode_exit_all">सभी मोड बंद करें</string>
     <string name="e_focus_minutes">%1$d मिनट</string>

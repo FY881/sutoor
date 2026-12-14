@@ -142,7 +142,6 @@ class TrackBScreenshotTest {
     @Test fun dialogPassword() {
         for (t in listOf("teal", "light")) shot("password_$t") { SutoorTheme(appTheme = t) { Card(app.sutoor.reader.R.string.b_pdf_password) { PasswordBody(PasswordRequest("كتاب محمي.pdf", wrong = true) { _, _ -> }, "secret", {}, true, {}) } } }
     }
-    @Test fun dialogPlus() = dialog("plus_prompt") { _, rb -> rb.b.plusPrompt.value = "التفاف الورق" }
     @Test fun dialogCamera() {
         shot("camera_quote") { SutoorTheme(appTheme = "teal") { Card(app.sutoor.reader.R.string.b_camera_quote) { CameraQuoteBody("العلم في الصغر كالنقش على الحجر، والعلم في الكبر كالكتابة على الماء.", {}, "", {}) } } }
     }
@@ -204,10 +203,10 @@ class TrackBScreenshotTest {
 /** FakeHost from the shared screenshot test, plus Track B. */
 class BHost(val base: FakeHost, override val readerB: FakeReaderB) : ReaderHost by base, ReaderBHost
 
-class FakeReaderB(settings: ReaderBSettings, private val plus: Boolean) : ReaderBActions {
+@Suppress("UNUSED_PARAMETER")
+class FakeReaderB(settings: ReaderBSettings, plus: Boolean) : ReaderBActions {
     override val b = ReaderBState()
     override val bSettings = MutableStateFlow(settings)
-    override val isPlus get() = plus
     var warm = 0f
     private val styles = HashMap<Long, String>()
     override fun updateB(f: (ReaderBSettings) -> ReaderBSettings) { bSettings.value = f(bSettings.value) }
@@ -245,6 +244,5 @@ class FakeReaderB(settings: ReaderBSettings, private val plus: Boolean) : Reader
     override fun setStyle(a: Annotation, style: String) { styles[a.id] = style }
     override fun accessibilityPreset(on: Boolean) { updateB { it.copy(a11yPreset = on, highContrast = on) } }
     override fun warmLevel(): Float = warm
-    override fun requirePlus(feature: String): Boolean = plus.also { if (!it) b.plusPrompt.value = feature }
 }
 

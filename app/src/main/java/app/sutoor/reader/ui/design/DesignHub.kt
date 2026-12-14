@@ -108,18 +108,11 @@ fun DesignGroup(title: String? = null, content: @Composable ColumnScope.() -> Un
     GlassCard(Modifier.fillMaxWidth().padding(vertical = 4.dp), elevation = 2.dp, shape = RoundedCornerShape(18.dp), padding = PaddingValues(horizontal = 14.dp, vertical = 10.dp), content = content)
 }
 
-@Composable
-fun PlusBadge() {
-    val c = Glass.colors
-    Text("Plus", Modifier.clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(Color(0xFFE8C26A), Color(0xFFC9973A)))).padding(horizontal = 7.dp, vertical = 1.dp),
-        style = Glass.type.caption, color = Color(0xFF2B1A00), fontWeight = FontWeight.Bold)
-}
-
 // ------------------------------------------------------------------------------------------------ theme previews
 
 /** A miniature phone screen rendered with a theme's own colours: mesh, a glass card with two text lines, an accent pill. */
 @Composable
-fun ThemeSwatch(spec: AppThemeSpec, selected: Boolean, locked: Boolean, modifier: Modifier = Modifier, height: Dp = 112.dp, onClick: () -> Unit) {
+fun ThemeSwatch(spec: AppThemeSpec, selected: Boolean, modifier: Modifier = Modifier, height: Dp = 112.dp, onClick: () -> Unit) {
     val built = remember(spec.id, spec.bg) { ThemeFactory.build(spec) }
     val g = built.glass
     val ring = Glass.colors.accent
@@ -147,9 +140,6 @@ fun ThemeSwatch(spec: AppThemeSpec, selected: Boolean, locked: Boolean, modifier
             }
             // floating tab pill
             Box(Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp).width(46.dp).height(10.dp).clip(RoundedCornerShape(5.dp)).background(g.bar))
-            if (locked) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(18.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
-                Icon(Icons.Default.Lock, null, Modifier.size(11.dp), tint = Color.White)
-            }
             if (selected) Box(Modifier.align(Alignment.TopStart).padding(5.dp).size(18.dp).clip(CircleShape).background(ring), contentAlignment = Alignment.Center) {
                 Icon(Icons.Default.Check, null, Modifier.size(12.dp), tint = Glass.colors.onAccent)
             }
@@ -179,20 +169,14 @@ fun ThemesPage(onCustom: () -> Unit) {
     val app by prefs.app.collectAsState()
     val design = remember { DesignPrefs.get(ctx) }
     val d by design.state.collectAsState()
-    val plus = PlusAccess.isPlus()
-    var lockedMsg by remember { mutableStateOf(false) }
     fun pick(spec: AppThemeSpec) {
-        if (spec.isPlus && !plus) { lockedMsg = true; return }
         prefs.setApp(app.copy(appTheme = spec.id, dynamicColor = spec.kind == ThemeKind.DYNAMIC))
         SutoorHaptics.perform(ctx, HapticEvent.TOGGLE)
     }
     GlassSectionTitle(stringResource(R.string.e_section_free))
-    SwatchGrid(AppThemes.free, app.appTheme, plus) { pick(it) }
-    Row(Modifier.padding(top = 14.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        GlassSectionTitle(stringResource(R.string.e_section_plus), Modifier.padding(0.dp)); Spacer(Modifier.width(8.dp)); PlusBadge()
-    }
-    SwatchGrid(AppThemes.plus, app.appTheme, plus) { pick(it) }
-    if (lockedMsg) Text(stringResource(R.string.e_plus_locked), Modifier.padding(vertical = 6.dp), style = Glass.type.footnote, color = Glass.colors.accent)
+    SwatchGrid(AppThemes.free, app.appTheme) { pick(it) }
+    GlassSectionTitle(stringResource(R.string.e_section_plus))
+    SwatchGrid(AppThemes.plus, app.appTheme) { pick(it) }
     DesignGroup(stringResource(R.string.e_accent)) {
         Row(Modifier.fillMaxWidth().horizontalScrollCompat(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             AccentDot(null, d.accent == Accents.AUTO) { design.update { it.copy(accent = Accents.AUTO) } }
@@ -206,10 +190,10 @@ fun ThemesPage(onCustom: () -> Unit) {
         GlassSwitchRow(stringResource(R.string.e_seasonal_switch), d.seasonal, { v -> design.update { it.copy(seasonal = v) } }, subtitle = stringResource(R.string.e_seasonal_sub))
     }
     GlassSectionTitle(stringResource(R.string.e_section_seasonal))
-    SwatchGrid(AppThemes.seasonal + AppThemes.celebration, app.appTheme, true, preview = true) { }
+    SwatchGrid(AppThemes.seasonal + AppThemes.celebration, app.appTheme, preview = true) { }
     Spacer(Modifier.height(8.dp))
     GlassButton(onClick = onCustom, modifier = Modifier.fillMaxWidth(), prominent = true) {
-        Text(stringResource(R.string.e_page_custom), style = Glass.type.headline); Spacer(Modifier.width(8.dp)); PlusBadge()
+        Text(stringResource(R.string.e_page_custom), style = Glass.type.headline)
     }
 }
 
@@ -217,11 +201,11 @@ fun ThemesPage(onCustom: () -> Unit) {
 private fun Modifier.horizontalScrollCompat(): Modifier = this.then(Modifier.horizontalScroll(rememberScrollState()))
 
 @Composable
-private fun SwatchGrid(list: List<AppThemeSpec>, selected: String, plus: Boolean, preview: Boolean = false, onPick: (AppThemeSpec) -> Unit) {
+private fun SwatchGrid(list: List<AppThemeSpec>, selected: String, preview: Boolean = false, onPick: (AppThemeSpec) -> Unit) {
     list.chunked(3).forEach { row ->
         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             row.forEach { spec ->
-                ThemeSwatch(spec, selected = !preview && spec.id == selected, locked = spec.isPlus && !plus, modifier = Modifier.weight(1f), height = if (preview) 84.dp else 112.dp) { onPick(spec) }
+                ThemeSwatch(spec, selected = !preview && spec.id == selected, modifier = Modifier.weight(1f), height = if (preview) 84.dp else 112.dp) { onPick(spec) }
             }
             repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
         }
@@ -248,31 +232,25 @@ fun IconsPage() {
     val ctx = LocalContext.current
     val design = remember { DesignPrefs.get(ctx) }
     val d by design.state.collectAsState()
-    val plus = PlusAccess.isPlus()
-    var locked by remember { mutableStateOf(false) }
     Text(stringResource(R.string.e_icon_note), style = Glass.type.footnote, color = Glass.colors.textSecondary, modifier = Modifier.padding(vertical = 6.dp))
     AppIcons.all.chunked(3).forEach { row ->
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             row.forEach { spec ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    IconPreview(spec, d.appIcon == spec.id, spec.tier == Tier.PLUS && !plus) {
-                        if (spec.tier == Tier.PLUS && !plus) locked = true else { AppIcons.apply(ctx, spec.id); locked = false }
-                    }
+                    IconPreview(spec, d.appIcon == spec.id) { AppIcons.apply(ctx, spec.id) }
                     Spacer(Modifier.height(6.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(iconName(spec), style = Glass.type.footnote, color = Glass.colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    if (spec.tier == Tier.PLUS) { Spacer(Modifier.height(2.dp)); PlusBadge() }
                 }
             }
             repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
-    if (locked) Text(stringResource(R.string.e_plus_locked), style = Glass.type.footnote, color = Glass.colors.accent)
 }
 
 @Composable
-private fun IconPreview(spec: AppIconSpec, selected: Boolean, locked: Boolean, onClick: () -> Unit) {
+private fun IconPreview(spec: AppIconSpec, selected: Boolean, onClick: () -> Unit) {
     val c = Glass.colors
     val shape = RoundedCornerShape(22.dp)
     Box(
@@ -284,9 +262,6 @@ private fun IconPreview(spec: AppIconSpec, selected: Boolean, locked: Boolean, o
     ) {
         if (spec.bgRes != 0) Image(painterResource(spec.bgRes), null, Modifier.fillMaxSize())
         Image(painterResource(spec.fgRes), iconName(spec), Modifier.fillMaxSize().scaleCompat(1.5f))
-        if (locked) Box(Modifier.align(Alignment.TopEnd).padding(5.dp).size(18.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.5f)), contentAlignment = Alignment.Center) {
-            Icon(Icons.Default.Lock, null, Modifier.size(11.dp), tint = Color.White)
-        }
     }
 }
 
@@ -303,7 +278,6 @@ fun MotionPage() {
         val styles = PageTurnStyle.entries
         GlassSegmented(styles.map { stringResource(turnName(it)) }, styles.indexOf(PageTurnStyle.of(d.pageTurn)), { i ->
             val st = styles[i]
-            if (st == PageTurnStyle.CURL && !PlusAccess.isPlus()) return@GlassSegmented
             design.update { it.copy(pageTurn = st.id) }
         })
         Text(stringResource(R.string.e_motion_pageturn_sub), style = Glass.type.footnote, color = Glass.colors.textSecondary, modifier = Modifier.padding(top = 6.dp))

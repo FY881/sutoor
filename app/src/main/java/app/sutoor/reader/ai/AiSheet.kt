@@ -40,10 +40,9 @@ data class AiSheetModel(
     val targetLang: String = "English",
 )
 
-/** Tasks shown as chips; selection tasks only when there is a selection. Plus-born tasks carry a badge for free users. */
+/** Tasks shown as chips; selection tasks only when there is a selection. Every task is free for everyone. */
 private val selectionTasks = listOf(AiTask.EXPLAIN, AiTask.SIMPLIFY, AiTask.TRANSLATE, AiTask.WHO)
 private val bookTasks = listOf(AiTask.SUMMARY, AiTask.ASK, AiTask.WHO, AiTask.PREVIOUSLY, AiTask.QUIZ, AiTask.OUTLINE)
-private val plusTasks = setOf(AiTask.SUMMARY, AiTask.ASK, AiTask.WHO, AiTask.QUIZ, AiTask.PREVIOUSLY)
 
 @Composable
 fun aiTaskLabel(t: AiTask): String = stringResource(
@@ -59,7 +58,7 @@ fun aiReason(r: AiResult.Reason): String = stringResource(
     when (r) {
         AiResult.Reason.DISABLED -> R.string.d_ai_refused_DISABLED; AiResult.Reason.QURAN -> R.string.d_ai_refused_QURAN
         AiResult.Reason.NO_PROVIDER -> R.string.d_ai_refused_NO_PROVIDER; AiResult.Reason.PROXY_NOT_DEPLOYED -> R.string.d_ai_refused_PROXY_NOT_DEPLOYED
-        AiResult.Reason.QUOTA -> R.string.d_ai_refused_QUOTA; AiResult.Reason.PLUS_ONLY -> R.string.d_ai_refused_PLUS_ONLY
+        AiResult.Reason.QUOTA -> R.string.d_ai_refused_QUOTA
         AiResult.Reason.OFFLINE -> R.string.d_ai_refused_OFFLINE
     },
 )
@@ -91,7 +90,7 @@ fun AiSheetContent(
         val tasks = if (m.selection.isNullOrBlank()) bookTasks else selectionTasks
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tasks.forEach { t ->
-                val label = aiTaskLabel(t) + if (!m.plus && t in plusTasks) " · " + stringResource(R.string.d_plus_badge) else ""
+                val label = aiTaskLabel(t)
                 GlassChip(label = label, selected = m.task == t, onClick = {
                     if (t == AiTask.ASK || (t == AiTask.WHO && m.selection.isNullOrBlank())) onRun(t, "") // opens the input
                     else onRun(t, m.selection.orEmpty())

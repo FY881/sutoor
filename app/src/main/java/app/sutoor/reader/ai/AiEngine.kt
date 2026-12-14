@@ -1,7 +1,6 @@
 package app.sutoor.reader.ai
 
 import android.content.Context
-import app.sutoor.reader.plus.PlusFeature
 import app.sutoor.reader.stats.TrackD
 
 /** What the AI sheet shows: text (Markdown-ish), cited pages, whether it came from the on-device fallback, and why. */
@@ -18,7 +17,7 @@ data class AiOutcome(
 
 /**
  * The AI pack (#99–#107) on top of [AiClient] and [BookText]. Every task:
- *  1. pre-flight gate (AI master switch #106, reading mode, Quran guard, Plus feature);
+ *  1. pre-flight gate (AI master switch #106, reading mode, Quran guard);
  *  2. on-device retrieval so ONLY the cited snippets leave the phone (#101);
  *  3. network call through the proxy stub or the user's own key (quota counted only on success);
  *  4. offline fallback (#107) when offline / quota spent / no provider: TextRank summary, BM25 passages,
@@ -62,7 +61,7 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
         val units = text?.chapter(chapterHref).orEmpty()
         val sentences = TextRankSummarizer.sentences(units)
         val joined = sentences.joinToString(" ") { it.text }
-        client.gate(AiTask.SUMMARY, joined, PlusFeature.AI_SUMMARY)?.let { if (it.reason != AiResult.Reason.PLUS_ONLY) return refusedOutcome(it) else return offlineSummary(sentences, it.reason) }
+        client.gate(AiTask.SUMMARY, joined)?.let { return refusedOutcome(it) }
         if (sentences.isEmpty()) return AiOutcome("", error = "empty")
         val picked = if (sentences.size > 60) TextRankSummarizer.summarize(sentences, 60) else sentences
         val r = client.complete(AiTask.SUMMARY, sys(), Prompts.summary(picked), 700)
@@ -83,7 +82,7 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
     suspend fun ask(question: String, readUpTo: Double, spoilerFree: Boolean): AiOutcome {
         val idx = text?.index() ?: return AiOutcome("", error = "empty")
         val hits = idx.search(question, 5, if (spoilerFree) readUpTo else 1.0).map { it.first }
-        client.gate(AiTask.ASK, question, PlusFeature.AI_ASK_BOOK)?.let { if (it.reason != AiResult.Reason.PLUS_ONLY) return refusedOutcome(it) else return passages(hits, it.reason) }
+        client.gate(AiTask.ASK, question)?.let { return refusedOutcome(it) }
         if (hits.isEmpty()) return AiOutcome("", error = "nohits")
         val r = client.complete(AiTask.ASK, sys(), Prompts.ask(question, hits), 600)
         return when {
@@ -102,7 +101,7 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
         val read = text?.upTo(readUpTo).orEmpty()
         val mentions = Mentions.find(term, read, readUpTo, 5)
         val chunks = Bm25(Chunker.chunk(read)).search(term, 4, readUpTo).map { it.first }
-        client.gate(AiTask.WHO, term, PlusFeature.AI_WHO_IS)?.let { if (it.reason != AiResult.Reason.PLUS_ONLY) return refusedOutcome(it) else return mentionsOutcome(mentions, it.reason) }
+        client.gate(AiTask.WHO, term)?.let { return refusedOutcome(it) }
         if (chunks.isEmpty()) return mentionsOutcome(mentions, null)
         val r = client.complete(AiTask.WHO, sys(), Prompts.who(term, chunks), 300)
         return when {
@@ -119,7 +118,7 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
     /** #103 quiz / flashcards from the user's quotes. Offline: cloze cards. */
     suspend fun quiz(quotes: List<String>): AiOutcome {
         if (quotes.isEmpty()) return AiOutcome("", error = "noquotes")
-        client.gate(AiTask.QUIZ, quotes.joinToString(" "), PlusFeature.AI_QUIZ)?.let { if (it.reason != AiResult.Reason.PLUS_ONLY) return refusedOutcome(it) else return clozeOutcome(quotes, it.reason) }
+        client.gate(AiTask.QUIZ, quotes.joinToString(" "))?.let { return refusedOutcome(it) }
         val r = client.complete(AiTask.QUIZ, sys(), Prompts.quiz(quotes), 700)
         return when {
             r is AiResult.Ok -> Cards.parse(r.text).let { c -> if (c.isEmpty()) AiOutcome(r.text) else AiOutcome("", cards = c) }
@@ -136,7 +135,7 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
     suspend fun previously(progression: Double): AiOutcome {
         val units = text?.upTo(progression).orEmpty().takeLast(40)
         val sentences = TextRankSummarizer.sentences(units)
-        client.gate(AiTask.PREVIOUSLY, sentences.joinToString(" ") { it.text }, PlusFeature.AI_PREVIOUSLY)?.let { if (it.reason != AiResult.Reason.PLUS_ONLY) return refusedOutcome(it) else return offlineSummary(sentences, it.reason) }
+        client.gate(AiTask.PREVIOUSLY, sentences.joinToString(" ") { it.text })?.let { return refusedOutcome(it) }
         if (sentences.isEmpty()) return AiOutcome("", error = "empty")
         val r = client.complete(AiTask.PREVIOUSLY, sys(), Prompts.previously(sentences.takeLast(30)), 350)
         return when {
@@ -146,10 +145,10 @@ class AiEngine(private val context: Context, private val text: BookText?, privat
         }
     }
 
-    /** #105 study outline: chapters + quotes as Markdown (free); one AI line per chapter for Plus when online. */
+    /** #105 study outline: chapters + quotes as Markdown (free); one AI line per chapter when online. */
     suspend fun outline(title: String, author: String?, chapters: List<Pair<String, String>>, quotes: List<Outline.Quote>, pageWord: String): String {
         val lines = HashMap<String, String>()
-        if (client.gate(AiTask.OUTLINE, title, PlusFeature.AI_OUTLINE) == null && client.configured()) {
+        if (client.gate(AiTask.OUTLINE, title) == null && client.configured()) {
             for ((t, href) in chapters.take(30)) {
                 val sample = text?.chapter(href).orEmpty().joinToString(" ") { it.text }.take(1500)
                 if (sample.isBlank()) continue

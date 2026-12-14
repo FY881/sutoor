@@ -12,8 +12,8 @@
     <string name="e_custom_sub">自分だけの配色。コントラストを自動チェック</string>
     <string name="e_motion_sub">ページめくり、動きを減らす、触覚フィードバック</string>
     <string name="e_modes_sub">集中、夜間、キッズ、クルアーンなど</string>
-    <string name="e_section_free">無料</string>
-    <string name="e_section_plus">Plus で利用可能</string>
+    <string name="e_section_free">ベーシック</string>
+    <string name="e_section_plus">その他のテーマ</string>
     <string name="e_section_seasonal">季節と記念日（自動）</string>
     <string name="e_accent">アクセントカラー</string>
     <string name="e_accent_auto">テーマ本来の色</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">フェード</string>
     <string name="e_turn_curl">めくり ✦</string>
     <string name="e_turn_none">なし</string>
-    <string name="e_motion_pageturn_sub">紙のめくり（Plus）は、アラビア語の本では本物の本のように左端から始まります。</string>
+    <string name="e_motion_pageturn_sub">紙のめくりは、アラビア語の本では本物の本のように左端から始まります。</string>
     <string name="e_mode_restore_note">各モードは一時的な設定のセットです。モードを終了すると、元の設定がそのまま戻ります。</string>
     <string name="e_mode_exit_all">すべてのモードを終了</string>
     <string name="e_focus_minutes">%1$d 分</string>

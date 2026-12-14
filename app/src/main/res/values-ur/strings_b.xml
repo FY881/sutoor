@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">صفحے کا متن آپ کے فونٹ اور تھیم میں دوبارہ ترتیب دیا گیا</string>
     <string name="b_reflow_scanned">OCR کے بعد اسکین شدہ کتاب کو دوبارہ ترتیب دیں</string>
     <string name="b_ocr_page">اس صفحے کا OCR کریں</string>
-    <string name="b_ocr_sub">آپ کے آلے پر عربی اور انگریزی؛ روزانہ %1$d صفحات مفت</string>
+    <string name="b_ocr_sub">عربی اور انگریزی، آپ کے آلے پر، بغیر حد</string>
     <string name="b_ocr_book">پوری کتاب کا OCR کریں</string>
     <string name="b_ocr_book_sub">ہر صفحے کے لیے قابلِ تلاش اور قابلِ مطالعہ متن کی تہ</string>
     <string name="b_ocr_running">متن پہچانا جا رہا ہے…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">رنگ نابینا افراد کے لیے محفوظ رنگ</string>
     <string name="b_safe_palette_sub">Okabe–Ito رنگ پیلیٹ، ہر رنگ کے ساتھ ایک علامت، تاکہ مطلب صرف رنگ پر منحصر نہ ہو</string>
     <string name="b_export_title">نوٹس ایکسپورٹ کریں</string>
-    <string name="b_export_sub">TXT، Markdown، HTML مفت؛ PDF، DOCX، Obsidian، Notion، Anki پلس کے ساتھ</string>
+    <string name="b_export_sub">TXT، Markdown، HTML، PDF، DOCX، Obsidian، Notion، Anki</string>
     <string name="b_export_plus">PDF/DOCX/Obsidian/Notion/Anki ایکسپورٹ</string>
     <string name="b_export_failed">ایکسپورٹ ناکام</string>
     <string name="b_fmt_txt">سادہ متن (TXT)</string>

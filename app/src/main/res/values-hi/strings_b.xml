@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">पेज का टेक्स्ट आपके फ़ॉन्ट और थीम में फिर से व्यवस्थित</string>
     <string name="b_reflow_scanned">OCR के बाद स्कैन की गई किताब को फिर से व्यवस्थित करें</string>
     <string name="b_ocr_page">इस पेज का OCR करें</string>
-    <string name="b_ocr_sub">आपके डिवाइस पर अरबी और अंग्रेज़ी; रोज़ %1$d पेज मुफ़्त</string>
+    <string name="b_ocr_sub">अरबी और अंग्रेज़ी, आपके डिवाइस पर, बिना सीमा</string>
     <string name="b_ocr_book">पूरी किताब का OCR करें</string>
     <string name="b_ocr_book_sub">हर पेज के लिए खोजने और पढ़ने लायक टेक्स्ट लेयर</string>
     <string name="b_ocr_running">टेक्स्ट पहचाना जा रहा है…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">कलर-ब्लाइंड के लिए सुरक्षित रंग</string>
     <string name="b_safe_palette_sub">हर रंग के साथ एक चिह्न वाला Okabe–Ito पैलेट, ताकि अर्थ सिर्फ़ रंग पर निर्भर न रहे</string>
     <string name="b_export_title">नोट्स एक्सपोर्ट करें</string>
-    <string name="b_export_sub">TXT, Markdown, HTML मुफ़्त; PDF, DOCX, Obsidian, Notion, Anki Plus के साथ</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">PDF/DOCX/Obsidian/Notion/Anki एक्सपोर्ट</string>
     <string name="b_export_failed">एक्सपोर्ट विफल रहा</string>
     <string name="b_fmt_txt">सादा टेक्स्ट (TXT)</string>

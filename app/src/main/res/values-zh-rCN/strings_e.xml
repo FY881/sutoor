@@ -12,8 +12,8 @@
     <string name="e_custom_sub">自定义颜色，自动检查对比度</string>
     <string name="e_motion_sub">翻页、减少动效、触感反馈</string>
     <string name="e_modes_sub">专注、夜间、儿童、古兰经等</string>
-    <string name="e_section_free">免费</string>
-    <string name="e_section_plus">Plus 专享</string>
+    <string name="e_section_free">基础</string>
+    <string name="e_section_plus">更多主题</string>
     <string name="e_section_seasonal">节日与特殊日子（自动）</string>
     <string name="e_accent">强调色</string>
     <string name="e_accent_auto">主题自带颜色</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">淡入淡出</string>
     <string name="e_turn_curl">卷页 ✦</string>
     <string name="e_turn_none">无</string>
-    <string name="e_motion_pageturn_sub">纸张卷页（Plus）在阿拉伯语图书中从左边缘开始，就像真正的书一样。</string>
+    <string name="e_motion_pageturn_sub">纸张卷页在阿拉伯语图书中从左边缘开始，就像真正的书一样。</string>
     <string name="e_mode_restore_note">每个模式都是一组临时设置；退出后你原来的设置会原样恢复。</string>
     <string name="e_mode_exit_all">结束所有模式</string>
     <string name="e_focus_minutes">%1$d 分钟</string>

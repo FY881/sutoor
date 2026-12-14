@@ -72,7 +72,7 @@ import kotlin.math.roundToInt
 /**
  * Track-B layer drawn inside the reader overlay (one hook in ReaderOverlay): comfort filters (warm light, reading
  * ruler), auto-scroll controls, footnote popup, image/table viewer, PDF selection & pen bars, thumbnails, mobile view,
- * export, quote cards, camera quotes, password and Sutoor Plus prompts, and the Sutoor tools sheet.
+ * export, quote cards, camera quotes, password prompts, and the Sutoor tools sheet.
  */
 @Composable
 fun ReaderBLayer(h: ReaderHost) {
@@ -102,7 +102,6 @@ fun ReaderBLayer(h: ReaderHost) {
     b.quoteCard.value?.let { QuoteCardDialog(rb, it, h.ui.title.value, h.ui.author.value) }
     b.cameraText.value?.let { CameraQuoteDialog(rb, it) }
     b.password.value?.let { PasswordDialog(it) }
-    b.plusPrompt.value?.let { PlusDialog(it) { b.plusPrompt.value = null } }
     if (b.sheet.value) ToolsSheet(rb, h)
 }
 
@@ -369,17 +368,10 @@ private fun ExportDialog(rb: ReaderBActions) {
                     Icon(if (f == NotesExport.Format.ANKI) Icons.Outlined.Style else Icons.Outlined.Description, null, tint = c.text.copy(alpha = 0.8f))
                     Spacer(Modifier.width(12.dp))
                     Text(stringResource(labels.getValue(f)), style = Glass.type.body, color = c.text, modifier = Modifier.weight(1f))
-                    if (f.plus) PlusBadge(rb.isPlus)
                 }
             }
         }
     }
-}
-
-@Composable
-fun PlusBadge(unlocked: Boolean) {
-    Text(if (unlocked) "PLUS ✓" else "PLUS", style = Glass.type.caption.copy(fontWeight = FontWeight.Bold), color = Color(0xFF231A00),
-        modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xFFFFC107)).padding(horizontal = 8.dp, vertical = 2.dp))
 }
 
 // ==================================================================================================== quote card (#85)
@@ -390,13 +382,13 @@ private fun QuoteCardDialog(rb: ReaderBActions, q: Annotation, title: String, au
     val bmp = remember(tpl, q.id) { QuoteCard.render(ctx, tpl, q.text.orEmpty(), title, author, 720) }
     val ar = app.sutoor.reader.ui.isArabic()
     GlassDialog(onDismiss = { rb.b.quoteCard.value = null }, title = stringResource(R.string.b_quote_card),
-        confirm = { GlassTextAction(stringResource(R.string.share), { if (!tpl.plus || rb.requirePlus(ctx.getString(R.string.b_quote_card))) rb.shareQuoteCard(QuoteCard.render(ctx, tpl, q.text.orEmpty(), title, author, 1080)) }) },
+        confirm = { GlassTextAction(stringResource(R.string.share), { rb.shareQuoteCard(QuoteCard.render(ctx, tpl, q.text.orEmpty(), title, author, 1080)) }) },
         dismiss = { GlassTextAction(stringResource(R.string.b_close), { rb.b.quoteCard.value = null }, Glass.colors.textSecondary) }) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Image(bmp.asImageBitmap(), stringResource(R.string.b_quote_card), Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp)))
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 QuoteCard.templates.forEach { t ->
-                    BChip(t.id == tpl.id, { tpl = t }, (if (ar) t.nameAr else t.nameEn) + if (t.plus && !rb.isPlus) " ✦" else "")
+                    BChip(t.id == tpl.id, { tpl = t }, if (ar) t.nameAr else t.nameEn)
                 }
             }
         }
@@ -443,7 +435,7 @@ fun CameraQuoteBody(text: String, onText: (String) -> Unit, note: String, onNote
     }
 }
 
-// ==================================================================================================== password (#38) & Plus
+// ==================================================================================================== password (#38)
 @Composable
 private fun PasswordDialog(req: PasswordRequest) {
     var pw by remember { mutableStateOf("") }
@@ -464,12 +456,5 @@ fun PasswordBody(req: PasswordRequest, pw: String, onPw: (String) -> Unit, remem
         OutlinedTextField(pw, onPw, Modifier.fillMaxWidth(), singleLine = true, visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), shape = RoundedCornerShape(14.dp))
         GlassSwitchRow(stringResource(R.string.b_remember_password), remember, onRemember, subtitle = stringResource(R.string.b_remember_password_sub))
-    }
-}
-
-@Composable
-fun PlusDialog(feature: String, close: () -> Unit) {
-    GlassDialog(onDismiss = close, title = stringResource(R.string.b_plus_title), confirm = { GlassTextAction(stringResource(R.string.b_close), close) }) {
-        Text(stringResource(R.string.b_plus_body, feature), style = Glass.type.body, color = Glass.colors.text)
     }
 }

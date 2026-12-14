@@ -72,7 +72,7 @@
     <string name="b_mobile_view_sub">Teks halaman ditata ulang dengan font dan tema Anda</string>
     <string name="b_reflow_scanned">Tata ulang buku hasil pindai setelah OCR</string>
     <string name="b_ocr_page">OCR halaman ini</string>
-    <string name="b_ocr_sub">Arab &amp; Inggris di perangkat Anda; gratis %1$d halaman per hari</string>
+    <string name="b_ocr_sub">Arab &amp; Inggris, di perangkat Anda, tanpa batas</string>
     <string name="b_ocr_book">OCR seluruh buku</string>
     <string name="b_ocr_book_sub">Lapisan teks yang bisa dicari dan dibaca untuk setiap halaman</string>
     <string name="b_ocr_running">Mengenali teks…</string>
@@ -99,7 +99,7 @@
     <string name="b_safe_palette">Warna ramah buta warna</string>
     <string name="b_safe_palette_sub">Palet Okabe–Ito dengan simbol untuk setiap warna, sehingga makna tidak pernah hanya bergantung pada warna</string>
     <string name="b_export_title">Ekspor catatan</string>
-    <string name="b_export_sub">TXT, Markdown, HTML gratis; PDF, DOCX, Obsidian, Notion, Anki dengan Plus</string>
+    <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
     <string name="b_export_plus">Ekspor PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">Ekspor gagal</string>
     <string name="b_fmt_txt">Teks biasa (TXT)</string>

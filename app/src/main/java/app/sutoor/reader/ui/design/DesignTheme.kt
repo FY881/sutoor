@@ -33,12 +33,10 @@ object DesignResolver {
         seasonalOverlay(today, s, accepted)?.let { return darknessAware(AppThemes.byId(it), forceDark) }
         if (appTheme == CustomTheme.ID) {
             val ct = CustomTheme.fromJson(s.customThemeJson) ?: return null
-            if (!PlusAccess.isPlus()) return null
             return darknessAware(ct.toSpec(), forceDark)
         }
         if (appTheme in legacy) return null
         val spec = AppThemes.byIdOrNull(appTheme) ?: return null
-        if (spec.isPlus && !PlusAccess.isPlus()) return null
         return darknessAware(spec, forceDark)
     }
 

@@ -54,15 +54,16 @@ class TrackDAiTest {
 
     @Test fun quotaIsHonestAndResetsDaily() {
         var s = AiQuota.State(day = 10, used = 0)
-        val lim = AiQuota.limit(plus = false, ownKey = false)
-        assertEquals(3, lim)
-        repeat(3) { assertTrue(AiQuota.canUse(s, 10, lim)); s = AiQuota.consume(s, 10) }
+        // One generous fair-use limit for everyone (Sutoor is fully free).
+        val lim = AiQuota.limit(ownKey = false)
+        assertEquals(AiQuota.FAIR_USE_PER_DAY, lim)
+        assertEquals(60, lim)
+        repeat(60) { assertTrue(AiQuota.canUse(s, 10, lim)); s = AiQuota.consume(s, 10) }
         assertFalse(AiQuota.canUse(s, 10, lim))
         assertEquals(0, AiQuota.remaining(s, 10, lim))
         assertTrue(AiQuota.canUse(s, 11, lim))
-        assertEquals(3, AiQuota.remaining(s, 11, lim))
-        assertNull(AiQuota.limit(plus = false, ownKey = true))
-        assertEquals(AiQuota.PLUS_PER_DAY, AiQuota.limit(plus = true, ownKey = false))
+        assertEquals(60, AiQuota.remaining(s, 11, lim))
+        assertNull(AiQuota.limit(ownKey = true))
     }
 
     @Test fun citationsMapToPages() {

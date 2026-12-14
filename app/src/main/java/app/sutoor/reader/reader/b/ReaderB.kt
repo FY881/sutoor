@@ -1,6 +1,5 @@
 package app.sutoor.reader.reader.b
 
-import app.sutoor.reader.integration.PlusGate
 import app.sutoor.reader.modes.ModeController
 
 import android.content.Intent
@@ -88,7 +87,6 @@ class ReaderB(
     override val b = ReaderBState()
     private val prefs by lazy { act.prefsB } // lazy: created with the activity, before its context is attached
     override val bSettings: StateFlow<ReaderBSettings> get() = prefs.settings
-    override val isPlus: Boolean get() = BuildConfig.DEBUG || prefs.plusOverride || PlusGate.plus() // [integrator] Track D entitlements
     private val repo get() = act.app.repo
     private val shared get() = act.app.prefs
     private val scope get() = act.lifecycleScope
@@ -114,8 +112,6 @@ class ReaderB(
             before.spread != after.spread || before.highContrast != after.highContrast || before.userFont != after.userFont) resubmit()
         if (before.userFont != after.userFont) { injectedFor = null; injectUserFont() }
     }
-
-    override fun requirePlus(feature: String): Boolean { if (isPlus) return true; b.plusPrompt.value = feature; return false }
 
     /** Set by the activity: re-submits the navigator preferences (EPUB extras changed). */
     var resubmitPrefs: () -> Unit = {}
@@ -233,7 +229,7 @@ class ReaderB(
     }
 
     private fun effectiveAnim(): String {
-        val chosen = prefs.settings.value.pageAnim.let { if (it == "curl" && !isPlus) "slide" else it }
+        val chosen = prefs.settings.value.pageAnim
         val base = if (!shared.reader.value.flipAnimation && chosen == "slide") "none" else chosen
         if (!ModeController.flags.value.pageTurnAnimations) return "none" // [integrator] Track E: Quran-respect mode
         return Motion.pageAnim(base, reduceMotion())
@@ -356,12 +352,11 @@ class ReaderB(
         if (scrollBefore == false) { shared.setReader(shared.reader.value.copy(scroll = false)); scrollBefore = null }
     }
 
-    // ------------------------------------------------------------------ my fonts (#27, Plus)
+    // ------------------------------------------------------------------ my fonts (#27)
     private fun fontsDir() = File(act.filesDir, "user_fonts").apply { mkdirs() }
     private fun refreshUserFonts() { b.userFonts.value = fontsDir().listFiles()?.filter { it.extension.lowercase() in setOf("ttf", "otf") }?.map { it.name }?.sorted().orEmpty() }
 
     override fun pickUserFont() {
-        if (!requirePlus(act.getString(R.string.b_my_fonts))) return
         runCatching { fontPicker.launch(arrayOf("font/ttf", "font/otf", "application/x-font-ttf", "application/x-font-otf", "application/font-sfnt", "application/vnd.ms-opentype", "application/octet-stream")) }
     }
 
@@ -427,7 +422,6 @@ class ReaderB(
     }
 
     override fun export(format: NotesExport.Format) {
-        if (format.plus && !requirePlus(act.getString(R.string.b_export_plus))) return
         b.exportOpen.value = false
         scope.launch {
             val l = exportLabels()
@@ -719,8 +713,7 @@ class ReaderB(
         val d = pdf ?: return
         if (!Ocr.available(act)) { toast(R.string.b_ocr_missing); return }
         val day = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(Date())
-        val left = OcrQuota.remaining(prefs.ocrUsed(day), isPlus)
-        if (left <= 0) { b.plusPrompt.value = act.getString(R.string.b_ocr_quota); return }
+        val left = OcrQuota.remaining(prefs.ocrUsed(day))
         val list = pages.filter { it in 0 until d.pageCount }.take(left)
         scope.launch {
             var done = 0
@@ -744,7 +737,6 @@ class ReaderB(
     override fun openReflow() {
         val d = pdf ?: return
         val scanned = !b.pdfHasText.value
-        if (scanned && !requirePlus(act.getString(R.string.b_reflow_scanned))) return
         b.reflow.value = true; b.reflowPages.value = emptyList()
         val key = bookKey()
         scope.launch {
@@ -769,7 +761,6 @@ class ReaderB(
     }
 
     override fun setInkMode(on: Boolean) {
-        if (on && !requirePlus(act.getString(R.string.b_ink))) return
         b.inkMode.value = on
         pdfFragment()?.pageView?.let { it.inkMode = on; it.inkColor = b.inkColor.intValue; it.inkWidth = b.inkWidth.floatValue }
         if (on) { host.setControls(false); b.sheet.value = false }
@@ -782,7 +773,6 @@ class ReaderB(
     override fun undoInk() { db.ink(book().id).lastOrNull { !it.saved }?.let { db.deleteInk(it.id) }; reloadInk() }
 
     override fun saveInkToFile() {
-        if (!requirePlus(act.getString(R.string.b_ink))) return
         val uri = pdfUri ?: return
         if (pdfPassword != null) { toast(R.string.b_ink_protected); return }
         val rows = db.ink(book().id).filter { !it.saved }

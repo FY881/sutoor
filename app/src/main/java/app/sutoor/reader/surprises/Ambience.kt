@@ -36,7 +36,7 @@ class SurprisePrefs private constructor(context: Context) {
     }
 }
 
-/** #8 / #147 ambient sounds. Free: rain, quiet library, fireplace. Plus: waves. */
+/** #8 / #147 ambient sounds: rain, quiet library, fireplace, waves — all free. ([plus] marks the sound once planned as paid.) */
 enum class AmbientSound(val id: String, val emoji: String, val plus: Boolean) {
     RAIN("rain", "🌧️", false), LIBRARY("library", "📚", false), FIREPLACE("fireplace", "🔥", false), WAVES("waves", "🌊", true);
     companion object { fun of(id: String?) = entries.firstOrNull { it.id == id } }
@@ -54,7 +54,7 @@ object Ambience {
     @Volatile private var thread: Thread? = null
     @Volatile private var track: AudioTrack? = null
 
-    fun allowed(sound: AmbientSound): Boolean = ModeController.flags.value.ambienceAllowed && (!sound.plus || PlusAccess.isPlus())
+    fun allowed(sound: AmbientSound): Boolean = ModeController.flags.value.ambienceAllowed
 
     fun play(sound: AmbientSound, vol: Float = volume): Boolean {
         if (!allowed(sound)) return false

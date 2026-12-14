@@ -15,14 +15,13 @@ object PageTurnRules {
      * Effective style (pure → unit-tested):
      *  - continuous scroll never animates page turns;
      *  - Quran-respect mode → none; reduce motion → 90 ms fade (§3.2);
-     *  - curl is Plus — otherwise falls back to slide.
+     *  - every style, curl included, is free for everyone.
      */
-    fun effective(chosen: PageTurnStyle, scrolling: Boolean, reducedMotion: Boolean, quranMode: Boolean, plus: Boolean): PageTurnStyle = when {
+    fun effective(chosen: PageTurnStyle, scrolling: Boolean, reducedMotion: Boolean, quranMode: Boolean): PageTurnStyle = when {
         scrolling -> PageTurnStyle.NONE
         quranMode -> PageTurnStyle.NONE
         chosen == PageTurnStyle.NONE -> PageTurnStyle.NONE
         reducedMotion -> PageTurnStyle.FADE
-        chosen == PageTurnStyle.CURL && !plus -> PageTurnStyle.SLIDE
         else -> chosen
     }
 

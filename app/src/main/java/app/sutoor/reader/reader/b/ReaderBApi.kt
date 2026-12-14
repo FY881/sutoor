@@ -32,7 +32,6 @@ class ReaderBState {
     val quoteCard = mutableStateOf<Annotation?>(null)          // #85
     val cameraText = mutableStateOf<String?>(null)             // #86 recognised text being edited
     val busy = mutableStateOf<String?>(null)                   // progress message (OCR, export, crop analysis)
-    val plusPrompt = mutableStateOf<String?>(null)             // feature name that needs Sutoor Plus
     // PDF
     val pdfEngine = mutableStateOf(false)                      // the Sutoor PDF engine is showing this book
     val pdfPages = mutableIntStateOf(0)
@@ -56,7 +55,6 @@ class PasswordRequest(val fileName: String, val wrong: Boolean, val onResult: (p
 interface ReaderBActions {
     val b: ReaderBState
     val bSettings: StateFlow<ReaderBSettings>
-    val isPlus: Boolean
     fun updateB(f: (ReaderBSettings) -> ReaderBSettings)
     // reading (#25-#32)
     fun makeStyleDefault()
@@ -89,7 +87,6 @@ interface ReaderBActions {
     // accessibility (#123-#127)
     fun accessibilityPreset(on: Boolean)
     fun warmLevel(): Float
-    fun requirePlus(feature: String): Boolean
 }
 
 /** Implemented by the reader activity to expose Track B to the overlay without touching [app.sutoor.reader.reader.ReaderHost]. */

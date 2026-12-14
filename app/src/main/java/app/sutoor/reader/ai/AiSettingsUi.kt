@@ -39,21 +39,13 @@ interface AiSettingsActions {
     fun getKey() {}
     fun setDialect(v: String) {}
     fun setPreviouslyDays(v: Int) {}
-    fun setDebugPlus(v: Boolean) {}
 }
 
-/** #106 master switch, provider (proxy stub / own key / on-device), dialect, quota — and the Plus debug toggle. */
+/** #106 master switch, provider (proxy stub / own key / on-device), dialect, fair-use quota. Sutoor is fully free: no membership section. */
 @Composable
 fun AiSettingsContent(m: AiSettingsModel, a: AiSettingsActions) {
     val c = Glass.colors
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
-        // Plus (debug source of entitlements until Play Billing is approved)
-        SectionTitle(stringResource(R.string.d_plus))
-        GlassCard(Modifier.fillMaxWidth()) {
-            if (m.debugBuild) ToggleRow(stringResource(R.string.d_plus_debug), m.plus, a::setDebugPlus)
-            Text(stringResource(R.string.d_plus_note), style = Glass.type.footnote, color = c.textSecondary)
-        }
-
         SectionTitle(stringResource(R.string.d_ai))
         GlassCard(Modifier.fillMaxWidth()) {
             ToggleRow(stringResource(R.string.d_ai_master), m.enabled, a::setEnabled, subtitle = if (!m.enabled) stringResource(R.string.d_ai_master_off) else null)

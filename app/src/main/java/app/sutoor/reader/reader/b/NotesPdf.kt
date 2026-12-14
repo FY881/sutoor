@@ -11,7 +11,7 @@ import android.text.TextPaint
 import app.sutoor.reader.data.AnnKind
 import java.io.File
 
-/** #88 Notes as a paginated A4 PDF (Plus), right-to-left for Arabic, rendered with Android's own PdfDocument. */
+/** #88 Notes as a paginated A4 PDF (free), right-to-left for Arabic, rendered with Android's own PdfDocument. */
 object NotesPdf {
     private const val W = 595; private const val H = 842; private const val M = 48
 

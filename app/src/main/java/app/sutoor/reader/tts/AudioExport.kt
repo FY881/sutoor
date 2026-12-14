@@ -24,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.coroutineContext
 
 /**
- * #95 Export a chapter to an audio file (Plus): TextToSpeech.synthesizeToFile() per sentence chunk → PCM WAV parts in
+ * #95 Export a chapter to an audio file (free): TextToSpeech.synthesizeToFile() per sentence chunk → PCM WAV parts in
  * the cache → streamed through the platform AAC encoder (MediaCodec) into an M4A (MediaMuxer). Saved to
  * Music/Sutoor via MediaStore (Android 10+) or the app's music folder on Android 8–9. Framework only, no dependency.
  */

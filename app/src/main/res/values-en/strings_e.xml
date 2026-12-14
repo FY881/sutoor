@@ -12,8 +12,8 @@
     <string name="e_custom_sub">Your own colours with an automatic contrast check</string>
     <string name="e_motion_sub">Page turns, reduce motion, haptics</string>
     <string name="e_modes_sub">Focus, night, kids, Quran and more</string>
-    <string name="e_section_free">Free</string>
-    <string name="e_section_plus">With Plus</string>
+    <string name="e_section_free">Essentials</string>
+    <string name="e_section_plus">More themes</string>
     <string name="e_section_seasonal">Seasonal &amp; special days (automatic)</string>
     <string name="e_accent">Accent colour</string>
     <string name="e_accent_auto">The theme\'s own colour</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">Fade</string>
     <string name="e_turn_curl">Curl ✦</string>
     <string name="e_turn_none">None</string>
-    <string name="e_motion_pageturn_sub">Paper curl (Plus) starts from the left edge in Arabic books, like a real book.</string>
+    <string name="e_motion_pageturn_sub">Paper curl starts from the left edge in Arabic books, like a real book.</string>
     <string name="e_mode_restore_note">Each mode is a temporary bundle of settings; yours come back exactly when you leave.</string>
     <string name="e_mode_exit_all">End all modes</string>
     <string name="e_focus_minutes">%1$d min</string>

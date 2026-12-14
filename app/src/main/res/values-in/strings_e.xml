@@ -12,8 +12,8 @@
     <string name="e_custom_sub">Warna Anda sendiri dengan pemeriksaan kontras otomatis</string>
     <string name="e_motion_sub">Balik halaman, kurangi gerakan, getaran</string>
     <string name="e_modes_sub">Fokus, malam, anak, Al-Qur\'an, dan lainnya</string>
-    <string name="e_section_free">Gratis</string>
-    <string name="e_section_plus">Dengan Plus</string>
+    <string name="e_section_free">Esensial</string>
+    <string name="e_section_plus">Tema lainnya</string>
     <string name="e_section_seasonal">Musiman &amp; hari istimewa (otomatis)</string>
     <string name="e_accent">Warna aksen</string>
     <string name="e_accent_auto">Warna bawaan tema</string>
@@ -58,7 +58,7 @@
     <string name="e_turn_fade">Pudar</string>
     <string name="e_turn_curl">Lengkung ✦</string>
     <string name="e_turn_none">Tidak ada</string>
-    <string name="e_motion_pageturn_sub">Lengkungan kertas (Plus) dimulai dari tepi kiri pada buku berbahasa Arab, seperti buku sungguhan.</string>
+    <string name="e_motion_pageturn_sub">Lengkungan kertas dimulai dari tepi kiri pada buku berbahasa Arab, seperti buku sungguhan.</string>
     <string name="e_mode_restore_note">Setiap mode adalah kumpulan pengaturan sementara; pengaturan Anda kembali persis seperti semula saat Anda keluar.</string>
     <string name="e_mode_exit_all">Akhiri semua mode</string>
     <string name="e_focus_minutes">%1$d mnt</string>

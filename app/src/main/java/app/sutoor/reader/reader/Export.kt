@@ -5,7 +5,7 @@ import android.content.Intent
 import app.sutoor.reader.data.AnnKind
 import app.sutoor.reader.data.Annotation
 
-/** Free export: Markdown text via the share sheet (TXT/MD). More formats come with Sutoor Plus. */
+/** Free export: Markdown text via the share sheet (TXT/MD). More formats (PDF, DOCX, Obsidian, Notion, Anki) live in the notes export, free for everyone. */
 object Export {
     fun markdown(title: String, list: List<Annotation>): String = buildString {
         append("# ").append(title).append("\n\n")

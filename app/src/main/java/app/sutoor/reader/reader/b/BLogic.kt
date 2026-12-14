@@ -157,8 +157,8 @@ object AutoScroll {
     }
 }
 
-/** #42 OCR free quota. */
+/** #42 on-device OCR: free and unlimited for everyone (Sutoor is fully free; recognition never leaves the phone). */
 object OcrQuota {
-    const val FREE_PER_DAY = 10
-    fun remaining(used: Int, plus: Boolean) = if (plus) Int.MAX_VALUE else (FREE_PER_DAY - used).coerceAtLeast(0)
+    @Suppress("UNUSED_PARAMETER")
+    fun remaining(used: Int) = Int.MAX_VALUE
 }
