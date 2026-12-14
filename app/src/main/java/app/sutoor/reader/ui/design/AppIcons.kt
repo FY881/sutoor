@@ -20,8 +20,8 @@ data class AppIconSpec(
 object AppIcons {
     private const val PKG = "app.sutoor.reader"
     val all = listOf(
-        // the current brand icon (open book of «سطور» lines on ink teal) stays the default and is not redrawn
-        AppIconSpec("original", "$PKG.IconOriginal", "سطور الأصلية", "Sutoor original", Tier.FREE, R.drawable.ic_launcher_foreground, bgColor = 0xFF0F4C5C.toInt()),
+        // the brand icon: premium 4K «سطور» line-book (gold lines + cream page-base + nuqta) on ink teal; default
+        AppIconSpec("original", "$PKG.IconOriginal", "سطور الأصلية", "Sutoor original", Tier.FREE, R.mipmap.ic_launcher_foreground, bgColor = 0xFF0F4C5C.toInt()),
         // «س» gold on petrol, §3.5 #1 artwork, offered as "Petrol" next to the brand icon
         AppIconSpec("petrol", "$PKG.IconPetrol", "بترولية", "Petrol", Tier.FREE, R.drawable.ic_e_fg_night, bgColor = 0xFF005C75.toInt()),
         AppIconSpec("night", "$PKG.IconNight", "ليلية", "Night", Tier.FREE, R.drawable.ic_e_fg_night, bgColor = 0xFF000000.toInt()),
