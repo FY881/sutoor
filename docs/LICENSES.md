@@ -13,6 +13,7 @@ No dependency is GPL/AGPL/copyleft-for-linking. Keep this file in sync when a de
 | Fonts: Amiri, Cairo, Literata, Noto Naskh Arabic, Scheherazade New | `app/src/main/assets/fonts/` | SIL OFL 1.1 | Ship `licenses/OFL.txt`; do not sell fonts on their own. |
 | Microsoft Fluent Emoji | assets | MIT | Ship `licenses/FluentEmoji-MIT.txt`. |
 | Track B notices (PDF/OCR engine) | `licenses/TrackB-NOTICE.txt` | Apache-2.0 notices | Ship NOTICE text. |
+| Sutoor art pack v1 (empty-state and onboarding illustrations, streak badges, reading-garden stages, seasonal / time-of-day banners, finish and recap backgrounds, quote-card backgrounds; 51 files) and the Sutoor logo | `app/src/main/res/drawable-nodpi/art_*.webp`, `splash_logo.png`, launcher icons | Original artwork generated with an AI image model for this project (Dec 2026); owned by the Sutoor project. No third-party images, photos, stock art or trademarks used as input. | None to third parties. Keep the sources in `work/art/src` and the generation notes; wiring plan in `docs/ART_PLAN.md`. |
 
 ## Reader app (`app/`) runtime dependencies
 
