@@ -23,4 +23,10 @@
     <string name="g_air_privacy">Отправляются только этот ответ, причина и ваша заметка — никогда книга или выделенный текст. Копия остаётся на этом устройстве.</string>
     <string name="g_air_thanks">Спасибо, жалоба отправлена.</string>
     <string name="g_air_saved">Жалоба сохранена на этом устройстве.</string>
+    <string name="theme_paper">Бумага и чернила (по умолчанию)</string>
+    <string name="glass_effects">Эффекты стекла</string>
+    <string name="glass_effects_sub">Размытие и преломление за меню и панелями. «Авто» включает их только на мощных устройствах; страница чтения никогда не размывается.</string>
+    <string name="glass_auto">Авто</string>
+    <string name="glass_on">Вкл.</string>
+    <string name="glass_off">Выкл.</string>
 </resources>

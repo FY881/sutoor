@@ -65,7 +65,7 @@ data class ReaderSettings(
 )
 
 data class AppSettings(
-    val appTheme: String = "teal", // teal (ReadEra palette under glass, default) | classic (flat ReadEra) | system | light | dark
+    val appTheme: String = "paper", // v1.1: paper (Paper & Ink, default, follows system day/night) | teal (ReadEra palette under glass) | classic (flat ReadEra) | system | light | dark
     val accent: String = "amber", // amber #FFC107 (ReadEra) | brand #E09F3E
     val dynamicColor: Boolean = false,
     val grid: Boolean = false,     // legacy (v0.1/0.2); superseded by view
@@ -148,7 +148,9 @@ class Prefs(context: Context) {
         val d = AppSettings()
         return with(sp) {
             AppSettings(
-                appTheme = s("a_theme", d.appTheme), accent = s("a_accent", d.accent), dynamicColor = getBoolean("a_dyn", d.dynamicColor),
+                appTheme = AppThemeMigration.migrate(getString("a_theme", null), getBoolean(AppThemeMigration.KEY, false), d.appTheme).also { t ->
+                    if (!getBoolean(AppThemeMigration.KEY, false)) edit().putBoolean(AppThemeMigration.KEY, true).putString("a_theme", t).apply()
+                }, accent = s("a_accent", d.accent), dynamicColor = getBoolean("a_dyn", d.dynamicColor),
                 grid = getBoolean("a_grid", d.grid), sort = s("a_sort", d.sort),
                 // v0.2 had grid on by default for everyone, so v0.3 lands everyone on ReadEra's Full view once
                 view = s("a_view", d.view),
@@ -202,4 +204,18 @@ class Prefs(context: Context) {
     var lastBookId: Long
         get() = sp.getLong("last_book", -1)
         set(v) { sp.edit().putLong("last_book", v).apply() }
+}
+
+/**
+ * v1.1 one-time theme migration: the old default (teal glass) moves to the new default «Paper & Ink»; any theme the
+ * user picked on purpose (classic, light, dark, system, the 24 design themes, custom) is kept. Runs once (flag [KEY]).
+ */
+object AppThemeMigration {
+    const val KEY = "a_theme_v11"
+    fun migrate(stored: String?, done: Boolean, default: String = "paper"): String = when {
+        stored == null -> default
+        done -> stored
+        stored == "teal" -> default
+        else -> stored
+    }
 }

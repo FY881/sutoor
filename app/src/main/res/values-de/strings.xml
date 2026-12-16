@@ -351,7 +351,7 @@
     <string name="theme_light">Hell</string>
     <string name="theme_note">Dynamische Farben erfordern Android 12 oder höher</string>
     <string name="theme_system">System</string>
-    <string name="theme_teal">Petrolglas (Standard)</string>
+    <string name="theme_teal">Petrolglas</string>
     <string name="timer_min">%1$d Min.</string>
     <string name="timer_off">Aus</string>
     <string name="title">Titel</string>

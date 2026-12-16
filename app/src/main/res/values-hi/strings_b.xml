@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">हर रंग के साथ एक चिह्न वाला Okabe–Ito पैलेट, ताकि अर्थ सिर्फ़ रंग पर निर्भर न रहे</string>
     <string name="b_export_title">नोट्स एक्सपोर्ट करें</string>
     <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
-    <string name="b_export_plus">PDF/DOCX/Obsidian/Notion/Anki एक्सपोर्ट</string>
     <string name="b_export_failed">एक्सपोर्ट विफल रहा</string>
     <string name="b_fmt_txt">सादा टेक्स्ट (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">खोलें</string>
     <string name="b_cancel">रद्द करें</string>
     <string name="b_close">बंद करें</string>
-    <string name="b_plus_title">Sutoor Plus</string>
-    <string name="b_plus_body">“%1$s” Sutoor Plus की सुविधा है। यह सदस्यता से अनलॉक होती है।</string>
     <string name="b_a11y_preset">कम दृष्टि मोड</string>
     <string name="b_a11y_preset_sub">बड़े हरकात वाला फ़ॉन्ट, 1.5× साइज़, ज़्यादा स्पेसिंग और हाई कंट्रास्ट</string>
     <string name="b_high_contrast">हाई कंट्रास्ट</string>

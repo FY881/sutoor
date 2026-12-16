@@ -23,4 +23,11 @@
     <string name="g_air_privacy">تُرسَل هذه الإجابة والسبب وملاحظتك فقط، لا الكتاب ولا النص المحدد. وتبقى نسخة على هذا الجهاز.</string>
     <string name="g_air_thanks">شكرًا، تم الإبلاغ.</string>
     <string name="g_air_saved">حُفِظ البلاغ على هذا الجهاز.</string>
+    <!-- v1.1.0: Paper & Ink default theme, glass effects setting -->
+    <string name="theme_paper">ورق وحبر (افتراضي)</string>
+    <string name="glass_effects">تأثيرات زجاجية</string>
+    <string name="glass_effects_sub">تمويه وانعكاس خلف القوائم والأشرطة. «تلقائي» يشغّله على الأجهزة القوية فقط؛ صفحة القراءة لا تُموَّه أبدًا.</string>
+    <string name="glass_auto">تلقائي</string>
+    <string name="glass_on">تشغيل</string>
+    <string name="glass_off">إيقاف</string>
 </resources>

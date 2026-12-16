@@ -351,7 +351,7 @@
     <string name="theme_light">Claro</string>
     <string name="theme_note">Los colores dinámicos requieren Android 12 o superior</string>
     <string name="theme_system">Sistema</string>
-    <string name="theme_teal">Cristal verde azulado (predeterminado)</string>
+    <string name="theme_teal">Cristal verde azulado</string>
     <string name="timer_min">%1$d min</string>
     <string name="timer_off">Desactivado</string>
     <string name="title">Título</string>

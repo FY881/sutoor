@@ -287,7 +287,8 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
         val want = HashSet<Int>()
         rows.forEach { (ri, _) -> want += spreads[ri] }
         val firstRow = rows.minOfOrNull { it.first } ?: 0; val lastRow = rows.maxOfOrNull { it.first } ?: 0
-        spreads.getOrNull(firstRow - 1)?.let { want += it }; spreads.getOrNull(lastRow + 1)?.let { want += it }
+        val span = PdfRenderMath.prefetchSpan(config.vertical) // v1.1: paged mode prepares two spreads each way
+        for (d in 1..span) { spreads.getOrNull(firstRow - d)?.let { want += it }; spreads.getOrNull(lastRow + d)?.let { want += it } }
         wanted = want
         paint.alpha = (fade * 255).toInt()
         for ((ri, dx) in rows) {
@@ -306,7 +307,11 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
             }
         }
         paint.alpha = 255
-        if (!zooming) prefetch(firstRow - 1, lastRow + 1)
+        if (!zooming) {
+            prefetch(firstRow - 1, lastRow + 1)
+            // farther neighbours (paged mode): a cheap preview only, so a quick double flip never lands on grey
+            for (d in 2..span) previewOnly(firstRow - d, lastRow + d)
+        }
     }
 
     /** Base render width: the page's fit-size width × a quantised zoom step (crisp, and stable during a pinch). */
@@ -318,8 +323,22 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
         cache.get(key(vi, w))?.let { return it }
         // keep showing the sharpest bitmap we already have (never a blank flash) while the exact one renders
         val fb = widths[vi]?.let { PdfRenderMath.bestFallback(it, w) }?.let { cache.get(key(vi, it)) }
+        // v1.1: nothing at all yet (first page of a freshly opened book): a quick low-res preview first, then refine
+        if (fb == null) request(vi, PdfRenderMath.previewWidth(w))
         if (!zooming || fb == null) request(vi, w)
         return fb
+    }
+
+    /** A preview-size render of the pages of [rows] that have nothing cached yet. */
+    private fun previewOnly(vararg rows: Int) {
+        for (ri in rows) {
+            val row = spreads.getOrNull(ri) ?: continue
+            for (vi in row) {
+                if (!widths[vi].isNullOrEmpty()) continue
+                val s = slot[vi] ?: continue
+                request(vi, PdfRenderMath.previewWidth(baseWidth(s.width() * zoom)))
+            }
+        }
     }
 
     /** Neighbour rows/spreads, so a page turn or scroll reveals a rendered page instead of the grey placeholder. */
@@ -329,7 +348,10 @@ class PdfPageView(context: Context, private val doc: PdfDoc) : View(context) {
             for (vi in row) {
                 val s = slot[vi] ?: continue
                 val w = baseWidth(s.width() * zoom)
-                if (cache.get(key(vi, w)) == null) request(vi, w)
+                if (cache.get(key(vi, w)) == null) {
+                    if (widths[vi].isNullOrEmpty()) request(vi, PdfRenderMath.previewWidth(w)) // v1.1: something to show at once
+                    request(vi, w)
+                }
             }
         }
     }

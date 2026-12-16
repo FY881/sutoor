@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -122,7 +123,7 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
     var collectionsFor by remember { mutableStateOf<List<Book>?>(null) }
     var lastBack by remember { mutableStateOf(0L) }
 
-    val bookCols = remember(collections, changes, books) { app.repo.bookCollections() }
+    val bookCols by rememberIo(emptyMap<Long, Set<Long>>(), collections, changes, books) { app.repo.bookCollections() } // v1.1: off the main thread
     val colNames = remember(collections) { collections.associate { it.id to it.name } }
     val unknown = stringResource(R.string.unknown_author)
     val sort = remember(section, sortTick) { SortSpec.decode(app.prefs.sortFor(section.name, SortSpec.default(section).encode()), section) }
@@ -139,15 +140,16 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
 
     fun goSection(s: Section) { app.prefs.setApp(settings.copy(section = s.name)); group = null; selection = emptySet(); scope.launch { drawer.close() } }
     fun toggleSel(b: Book) { selection = if (b.id in selection) selection - b.id else selection + b.id }
-    val cardActions = CardActions(
+    // v1.1: one stable instance, so a recomposition of the screen does not invalidate every visible card.
+    val cardActions = remember(actions, section) { CardActions( // keyed by section: `selection` is remember(section)
         open = { b -> if (b.inTrash) bookMenu = b else actions.open(b) },
         menu = { bookMenu = it },
         select = { toggleSel(it) },
-        favorite = { app.repo.setFlag(it.id, "favorite", !it.favorite) },
-        toRead = { app.repo.setFlag(it.id, "to_read", !it.toRead) },
-        haveRead = { app.repo.setFlag(it.id, "have_read", !it.haveRead) },
+        favorite = { b -> scope.launch(kotlinx.coroutines.Dispatchers.IO) { app.repo.setFlag(b.id, "favorite", !b.favorite) } }, // v1.1: write + library reload off the main thread
+        toRead = { b -> scope.launch(kotlinx.coroutines.Dispatchers.IO) { app.repo.setFlag(b.id, "to_read", !b.toRead) } }, // v1.1: write + library reload off the main thread
+        haveRead = { b -> scope.launch(kotlinx.coroutines.Dispatchers.IO) { app.repo.setFlag(b.id, "have_read", !b.haveRead) } }, // v1.1: write + library reload off the main thread
         collections = { collectionsFor = listOf(it) },
-    )
+    ) }
 
     BackHandler {
         when {
@@ -168,7 +170,7 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
         wide = wide,
         drawerState = drawer,
         drawerContent = {
-            LibraryDrawer(section, onSelect = ::goSection,
+            LibraryDrawer(section, permanent = wide, onSelect = ::goSection,
                 onSettings = { scope.launch { drawer.close() }; actions.openSettings() },
                 onSupport = { scope.launch { drawer.close() }; actions.support() },
                 onFeedback = { scope.launch { drawer.close() }; actions.feedback() })
@@ -215,6 +217,9 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
                         else Text(group?.let { groupTitle(section, it) } ?: stringResource(sectionLabel(section)), maxLines = 1, overflow = TextOverflow.Ellipsis, color = c.text)
                     },
                     actions = {
+                        if (scanning) Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(Modifier.size(18.dp), color = c.textSecondary, strokeWidth = 2.dp)
+                        }
                         if (!searching) GlassBarIcon(onClick = { searching = true }, contentDescription = stringResource(R.string.search)) { Icon(Icons.Default.Search, null, tint = c.text) }
                         Box {
                             GlassBarIcon(onClick = { menu = true }, contentDescription = stringResource(R.string.more)) { Icon(Icons.Default.MoreVert, null, tint = c.text) }
@@ -239,7 +244,8 @@ fun LibraryScreen(actions: LibraryActions, initialDrawerOpen: Boolean = false) {
                         }
                     },
                 )
-                if (scanning) LinearProgressIndicator(Modifier.fillMaxWidth().height(2.dp), color = c.accent, trackColor = Color.Transparent)
+                // v1.1 (Omar recording 2026-12-14): the indeterminate amber line under the title bar (shown on every resume
+                // scan) read as a broken partial underline; scanning is now a small spinner beside the actions.
             }
         }
     }
@@ -278,10 +284,16 @@ fun languageName(code: String): String = runCatching { Locale.forLanguageTag(cod
 
 // ---------------------------------------------------------------------------------- drawer
 @Composable
-fun LibraryDrawer(current: Section, onSelect: (Section) -> Unit, onSettings: () -> Unit, onSupport: () -> Unit, onFeedback: () -> Unit) {
+fun LibraryDrawer(current: Section, permanent: Boolean = false, onSelect: (Section) -> Unit, onSettings: () -> Unit, onSupport: () -> Unit, onFeedback: () -> Unit) {
     val c = Glass.colors
-    ModalDrawerSheet(drawerContainerColor = Color.Transparent, drawerShape = RoundedCornerShape(0.dp), windowInsets = WindowInsets(0)) {
-        Column(Modifier.fillMaxHeight().width(300.dp).glass(RoundedCornerShape(topEnd = 0.dp), tint = if (c.flat) ReadEra.PageBg else c.meshBase.copy(alpha = 0.94f), elevation = 16.dp)
+    // v1.1 tablets (two panes): a calm permanent side list (narrower, no floating shadow, hairline edge) instead of the
+    // phone's modal drawer sheet pinned open.
+    val width = if (permanent) 264.dp else 300.dp
+    val fill = if (c.flat) (if (c.dark) ReadEra.PageBg else c.meshBase) else c.meshBase.copy(alpha = 0.94f)
+    ModalDrawerSheet(drawerContainerColor = Color.Transparent, drawerShape = RoundedCornerShape(0.dp), windowInsets = WindowInsets(0), drawerTonalElevation = 0.dp) {
+        Column(Modifier.fillMaxHeight().width(width)
+            .then(if (permanent) Modifier.background(fill).drawBehind { drawLine(c.separator, androidx.compose.ui.geometry.Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) 0f else size.width, 0f), androidx.compose.ui.geometry.Offset(if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) 0f else size.width, size.height), 1.dp.toPx()) }
+                else Modifier.glass(RoundedCornerShape(topEnd = 0.dp), tint = fill, elevation = 16.dp))
             .verticalScroll(rememberScrollState()).statusBarsPadding().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
                 Emoji3D(E3.Books, 40.dp)
@@ -307,7 +319,7 @@ private fun DrawerRow(icon: ImageVector, label: String, selected: Boolean, onCli
     val c = Glass.colors
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 1.dp).clip(RoundedCornerShape(12.dp))
-            .background(if (selected) c.accent.copy(alpha = 0.16f) else Color.Transparent).clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 11.dp),
+            .background(if (selected) c.accent.copy(alpha = 0.16f) else Color.Transparent).clickable(onClick = onClick).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = if (selected) c.accent else c.text.copy(alpha = 0.72f), modifier = Modifier.size(22.dp))
@@ -353,17 +365,36 @@ private fun SelectionBar(selection: Set<Long>, visible: List<Book>, section: Sec
 // ---------------------------------------------------------------------------------- lists
 @Composable
 private fun BookList(list: List<Book>, view: ViewMode, section: Section, pad: PaddingValues, a: CardActions, selection: Set<Long>, selecting: Boolean, cols: Map<Long, Set<Long>>, header: (@Composable () -> Unit)? = null, swipe: ((Book) -> Unit)?) {
+    val widthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
     if (view == ViewMode.GRID) {
-        LazyVerticalGrid(GridCells.Adaptive(104.dp), contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // v1.1 (Omar recording 2026-12-14): compact covers on tablets (more, smaller columns), same on phones
+        LazyVerticalGrid(GridCells.Adaptive(LibraryLayout.gridCoverMinDp(widthDp).dp), contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(LibraryLayout.GUTTER_DP.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (header != null) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { header() } // [integrator]
-            items(list, key = { it.id }) { b -> BookCardGrid(b, a, b.id in selection, selecting) }
+            items(list, key = { it.id }, contentType = { "book" }) { b -> BookCardGrid(b, a, b.id in selection, selecting) }
+        }
+        return
+    }
+    val listCols = LibraryLayout.listColumns(widthDp, view == ViewMode.FULL)
+    if (listCols > 1) { // v1.1 tablets: list cards in columns instead of one stretched full-width card per row
+        LazyVerticalGrid(GridCells.Fixed(listCols), contentPadding = pad, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (section == Section.DOWNLOADS) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { DownloadsWarning() }
+            if (header != null) item(span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { header() }
+            items(list, key = { it.id }, contentType = { "book" }) { b ->
+                SwipeAside(enabled = swipe != null && !selecting, onSwiped = { swipe?.invoke(b) }) {
+                    when (view) {
+                        ViewMode.FULL -> BookCardFull(b, a, b.id in selection, selecting, inCollection = !cols[b.id].isNullOrEmpty())
+                        ViewMode.BRIEF -> BookCardBrief(b, a, b.id in selection, selecting)
+                        else -> BookCardThumb(b, a, b.id in selection, selecting)
+                    }
+                }
+            }
         }
         return
     }
     LazyColumn(contentPadding = pad, verticalArrangement = Arrangement.spacedBy(if (view == ViewMode.FULL) 8.dp else 5.dp)) {
         if (section == Section.DOWNLOADS) item { DownloadsWarning() }
         if (header != null) item { header() } // [integrator]
-        items(list, key = { it.id }) { b ->
+        items(list, key = { it.id }, contentType = { "book" }) { b ->
             SwipeAside(enabled = swipe != null && !selecting, onSwiped = { swipe?.invoke(b) }) {
                 when (view) {
                     ViewMode.FULL -> BookCardFull(b, a, b.id in selection, selecting, inCollection = !cols[b.id].isNullOrEmpty())
@@ -421,7 +452,7 @@ private fun GroupsSection(section: Section, books: List<Book>, cols: Map<Long, S
     if (section == Section.COLLECTIONS) keys = (keys + collections.map { it.name }.filter { it !in groups.keys }).distinct()
     LazyColumn(contentPadding = pad, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (keys.isEmpty()) item { EmptyState(section, PaddingValues(top = 60.dp), false) }
-        items(keys) { k ->
+        items(keys, key = { it }, contentType = { "group" }) { k ->
             val n = groups[k]?.size ?: 0
             val col = if (section == Section.COLLECTIONS) collections.firstOrNull { it.name == k } else null
             GlassCard(Modifier.fillMaxWidth(), onClick = { onOpen(k) }, elevation = 2.dp, shape = RoundedCornerShape(12.dp), padding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)) {
@@ -501,9 +532,9 @@ private fun QuotesSection(query: String, pad: PaddingValues, open: (Annotation) 
     val changes by app.repo.changes.collectAsState()
     val books by app.repo.books.collectAsState()
     var byBook by rememberSaveable { mutableStateOf(0) }
-    val all = remember(changes) { app.repo.allAnnotations().filter { it.kind != AnnKind.BOOKMARK } }
-    val list = all.filter { query.isBlank() || ArabicText.contains(it.text, query) || ArabicText.contains(it.note, query) } // [track-c] #57
-    val titles = books.associate { it.id to it }
+    val all by rememberIo(emptyList<Annotation>(), changes) { app.repo.allAnnotations().filter { it.kind != AnnKind.BOOKMARK } } // v1.1: off the main thread
+    val list = remember(all, query) { all.filter { query.isBlank() || ArabicText.contains(it.text, query) || ArabicText.contains(it.note, query) } } // [track-c] #57
+    val titles = remember(books) { books.associate { it.id to it } }
     val c = Glass.colors
     LazyColumn(contentPadding = pad, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         item { GlassSegmented(listOf(stringResource(R.string.q_all), stringResource(R.string.q_in_books)), byBook, { byBook = it }, Modifier.padding(4.dp)) }
@@ -557,7 +588,8 @@ private fun DictionarySection(query: String, pad: PaddingValues) {
     val app = LocalContext.current.app
     val ctx = LocalContext.current
     val changes by app.repo.changes.collectAsState()
-    val words = remember(changes) { app.repo.words() }.filter { query.isBlank() || ArabicText.contains(it.word, query) } // [track-c] #57
+    val allWords by rememberIo(emptyList<app.sutoor.reader.data.DictWord>(), changes) { app.repo.words() } // v1.1: off the main thread
+    val words = remember(allWords, query) { allWords.filter { query.isBlank() || ArabicText.contains(it.word, query) } } // [track-c] #57
     val c = Glass.colors
     LazyColumn(contentPadding = pad, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (words.isEmpty()) item { EmptyState(Section.DICTIONARY, PaddingValues(top = 60.dp), query.isNotBlank()) }
@@ -645,7 +677,7 @@ fun CollectionsDialog(books: List<Book>, onDismiss: () -> Unit) {
     var tick by remember { mutableStateOf(0) }
     var newName by remember { mutableStateOf("") }
     val single = books.singleOrNull()
-    val inside = remember(tick, collections) { single?.let { app.repo.collectionsOf(it.id) } ?: emptySet() }
+    val inside by rememberIo(emptySet<Long>(), tick, collections, single?.id) { single?.let { app.repo.collectionsOf(it.id) } ?: emptySet() } // v1.1: off the main thread
     GlassDialog(onDismiss = onDismiss, title = stringResource(R.string.sec_collections), confirm = { GlassTextAction(stringResource(R.string.done), onDismiss) }) {
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
             collections.forEach { col ->
@@ -692,7 +724,7 @@ private fun SortDialog(section: Section, current: SortSpec, onDismiss: () -> Uni
 @Composable
 fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
     val c = Glass.colors
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) { // v1.1: 48 dp target
         RadioButton(selected, onClick, colors = RadioButtonDefaults.colors(selectedColor = c.accent, unselectedColor = c.textSecondary))
         Text(label, style = Glass.type.body, color = c.text)
     }

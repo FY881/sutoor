@@ -40,6 +40,16 @@ object PdfRenderMath {
     /** True when the base bitmap would be visibly upscaled, so the visible region needs its own crisp render. */
     fun needsDetail(zoom: Float, maxScale: Float = MAX_BASE_SCALE): Boolean = zoom > maxScale * 1.02f
 
+    /**
+     * v1.1 (Omar recording 2026-12-14): width of the quick preview rendered before a page's full-resolution bitmap, so a
+     * freshly opened book or a page that slides in shows its content at once (refined a moment later) instead of grey.
+     * About 1/9 of the pixels, so it renders in a fraction of the time.
+     */
+    fun previewWidth(w: Int): Int = (w / 3).coerceIn(MIN_W, maxOf(MIN_W, w))
+
+    /** How many spreads/rows either side of the visible ones are prepared: paged (horizontal) mode looks two ahead. */
+    fun prefetchSpan(vertical: Boolean): Int = if (vertical) 1 else 2
+
     fun bitmapBytes(w: Int, h: Int): Long = w.toLong() * h.toLong() * 4L
 
     fun fits(w: Int, h: Int): Boolean = w > 0 && h > 0 && w.toLong() * h.toLong() <= MAX_PIXELS

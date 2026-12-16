@@ -504,8 +504,13 @@ class ReaderB(
 
     /**
      * Opens the PDF with PDFium before Readium does. Protected files (#38) prompt for the password (optionally
-     * remembered with the Android Keystore) and get a minimal publication, since Readium cannot open them.
-     * Returns that publication, or null to let Readium open the book normally.
+     * remembered with the Android Keystore).
+     *
+     * v1.1 (Omar recording 2026-12-14, slow/blank PDF open): every PDF the Sutoor engine can open gets the same minimal
+     * publication. Before, an unprotected PDF was opened three times (PDFium here → null → Readium's full parse, which
+     * walks every page for positions → PDFium again in [pdfFactory]). Positions now come from [pdfGoTo]/the page count,
+     * the TOC from [PdfDoc.outline], title/author from the PDF's info dictionary and the library cover from page 1
+     * ([savePdfCover]). Returns null (Readium opens the book) only when the engine is off or PDFium cannot open it.
      */
     suspend fun openPdf(bk: Book): Publication? {
         if (bk.format != BookFormat.PDF || !pdfEngineOn) return null
@@ -526,13 +531,27 @@ class ReaderB(
             } catch (t: Throwable) { return null }
         }
         rememberPw?.let { PdfPasswords.put(act, bk.key, it) }
-        if (pw == null) return null
+        val (metaTitle, metaAuthor) = withContext(Dispatchers.IO) { pdf?.meta() ?: (null to null) }
         val href = Url(Uri.encode(bk.fileName.ifBlank { "book.pdf" })) ?: Url("book.pdf")!!
         return Publication(Manifest(
-            metadata = Metadata(conformsTo = setOf(Publication.Profile.PDF), localizedTitle = LocalizedString(bk.title)),
+            metadata = Metadata(
+                conformsTo = setOf(Publication.Profile.PDF),
+                localizedTitle = LocalizedString(metaTitle?.takeIf { it.isNotBlank() } ?: bk.title),
+                authors = listOfNotNull(metaAuthor?.takeIf { it.isNotBlank() }?.let { org.readium.r2.shared.publication.Contributor(name = it) }),
+            ),
             readingOrder = listOf(Link(href = href, mediaType = MediaType.PDF)),
         ))
     }
+
+    /** Library cover for a PDF opened without Readium: page 1 rendered small (v1.1). Call off the main thread. */
+    fun savePdfCover(bookId: Long): String? = runCatching {
+        val d = pdf ?: return@runCatching null
+        val bmp = d.renderPage(0, 420) ?: return@runCatching null
+        val f = java.io.File(act.filesDir, "covers/$bookId.jpg"); f.parentFile?.mkdirs()
+        f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, it) }
+        bmp.recycle()
+        f.absolutePath
+    }.getOrNull()
 
     private var rememberPw: String? = null
 

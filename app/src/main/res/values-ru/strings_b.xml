@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">Палитра Okabe–Ito с символом для каждого цвета, чтобы смысл никогда не зависел только от цвета</string>
     <string name="b_export_title">Экспорт заметок</string>
     <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
-    <string name="b_export_plus">Экспорт в PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">Не удалось экспортировать</string>
     <string name="b_fmt_txt">Обычный текст (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">Открыть</string>
     <string name="b_cancel">Отмена</string>
     <string name="b_close">Закрыть</string>
-    <string name="b_plus_title">Sutoor Plus</string>
-    <string name="b_plus_body">«%1$s» — функция Sutoor Plus. Она открывается с подпиской.</string>
     <string name="b_a11y_preset">Режим для слабовидящих</string>
     <string name="b_a11y_preset_sub">Шрифт с крупными харакатами, размер 1,5×, увеличенные интервалы и высокий контраст</string>
     <string name="b_high_contrast">Высокий контраст</string>

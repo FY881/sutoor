@@ -23,4 +23,10 @@
     <string name="g_air_privacy">فقط همین پاسخ، دلیل و یادداشت شما فرستاده می‌شود، هرگز کتاب یا متن انتخابی شما. یک نسخه روی این دستگاه می‌ماند.</string>
     <string name="g_air_thanks">سپاس، گزارش شد.</string>
     <string name="g_air_saved">گزارش روی این دستگاه ذخیره شد.</string>
+    <string name="theme_paper">کاغذ و جوهر (پیش‌فرض)</string>
+    <string name="glass_effects">جلوه‌های شیشه‌ای</string>
+    <string name="glass_effects_sub">تاری و شکست نور پشت منوها و نوارها. «خودکار» فقط در دستگاه‌های قوی روشنش می‌کند؛ صفحهٔ خواندن هرگز تار نمی‌شود.</string>
+    <string name="glass_auto">خودکار</string>
+    <string name="glass_on">روشن</string>
+    <string name="glass_off">خاموش</string>
 </resources>

@@ -6,11 +6,6 @@
     <string name="d_tab_listen">听书</string>
     <string name="d_tab_ai">AI</string>
     <string name="d_tab_audiobooks">有声书</string>
-    <string name="d_plus">Sutoor Plus</string>
-    <string name="d_plus_badge">Plus</string>
-    <string name="d_plus_debug">启用 Plus 以供测试（仅限开发版）</string>
-    <string name="d_plus_note">目前还没有应用内付费。免费的功能永远免费。</string>
-    <string name="d_plus_only">这是 Sutoor Plus 功能</string>
     <string name="d_today">今天</string>
     <string name="d_minutes_n">%d 分钟</string>
     <string name="d_pages_n">%d 页</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">请先在设置中添加你自己的密钥。</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">Sutoor 服务器尚未上线，请使用你自己的密钥。</string>
     <string name="d_ai_refused_QUOTA">今天的次数已用完。明天会恢复，或者使用你自己的密钥。</string>
-    <string name="d_ai_refused_PLUS_ONLY">这是 Sutoor Plus 功能。</string>
     <string name="d_ai_refused_OFFLINE">无网络连接（或已开启离线模式）。</string>
     <string name="d_ai_error">无法获取回答：%s</string>
     <string name="d_ai_no_hits">书中没有能回答这个问题的内容。</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d 个同步点</string>
     <string name="d_ab_sync_note">实验功能：通过手动同步点和线性插值，在收听与阅读之间切换。</string>
     <string name="d_ab_open_text">在书中打开</string>
-    <string name="d_ab_bg_plus">后台播放有声书需要 Plus；免费版可在应用打开时播放。</string>
     <string name="d_widget_continue">继续阅读</string>
     <string name="d_widget_streak">连续阅读</string>
     <string name="d_widget_quote">每日摘录</string>

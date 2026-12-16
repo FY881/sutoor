@@ -351,7 +351,7 @@
     <string name="theme_light">हल्की</string>
     <string name="theme_note">डायनैमिक रंगों के लिए Android 12 या नया चाहिए</string>
     <string name="theme_system">सिस्टम</string>
-    <string name="theme_teal">पेट्रोल-नीला ग्लास (डिफ़ॉल्ट)</string>
+    <string name="theme_teal">पेट्रोल-नीला ग्लास</string>
     <string name="timer_min">%1$d मिनट</string>
     <string name="timer_off">बंद</string>
     <string name="title">शीर्षक</string>

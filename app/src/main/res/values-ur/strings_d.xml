@@ -6,11 +6,6 @@
     <string name="d_tab_listen">سننا</string>
     <string name="d_tab_ai">AI</string>
     <string name="d_tab_audiobooks">آڈیو بکس</string>
-    <string name="d_plus">سطور پلس</string>
-    <string name="d_plus_badge">پلس</string>
-    <string name="d_plus_debug">جانچ کے لیے پلس فعال کریں (صرف ڈیولپر ورژن)</string>
-    <string name="d_plus_note">ابھی ایپ میں ادائیگی نہیں۔ جو مفت ہے وہ ہمیشہ مفت رہے گا۔</string>
-    <string name="d_plus_only">یہ سطور پلس کی خصوصیت ہے</string>
     <string name="d_today">آج</string>
     <string name="d_minutes_n">%d منٹ</string>
     <string name="d_pages_n">%d صفحات</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">پہلے ترتیبات میں اپنی کلید شامل کریں۔</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">سطور سرور ابھی فعال نہیں — اپنی کلید استعمال کریں۔</string>
     <string name="d_ai_refused_QUOTA">آج کے استعمال ختم ہو گئے۔ یہ کل دوبارہ ملیں گے، یا اپنی کلید استعمال کریں۔</string>
-    <string name="d_ai_refused_PLUS_ONLY">یہ سطور پلس کی خصوصیت ہے۔</string>
     <string name="d_ai_refused_OFFLINE">کنکشن نہیں (یا آف لائن موڈ فعال ہے)۔</string>
     <string name="d_ai_error">جواب حاصل نہیں ہو سکا: %s</string>
     <string name="d_ai_no_hits">کتاب میں اس کا کوئی جواب نہیں۔</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d ہم آہنگی کے نقاط</string>
     <string name="d_ab_sync_note">تجرباتی: سننے اور پڑھنے کے درمیان منتقل ہونے کے لیے دستی ہم آہنگی کے نقاط + لکیری تخمینہ۔</string>
     <string name="d_ab_open_text">کتاب میں کھولیں</string>
-    <string name="d_ab_bg_plus">پس منظر میں آڈیو بک چلانا Plus میں ہے؛ مفت ورژن میں ایپ کھلی ہونے پر چلتی ہے۔</string>
     <string name="d_widget_continue">پڑھنا جاری رکھیں</string>
     <string name="d_widget_streak">تسلسل</string>
     <string name="d_widget_quote">آج کا اقتباس</string>

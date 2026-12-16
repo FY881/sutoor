@@ -6,11 +6,6 @@
     <string name="d_tab_listen">Прослушивание</string>
     <string name="d_tab_ai">ИИ</string>
     <string name="d_tab_audiobooks">Аудиокниги</string>
-    <string name="d_plus">Sutoor Plus</string>
-    <string name="d_plus_badge">Plus</string>
-    <string name="d_plus_debug">Включить Plus для теста (только в сборке для разработки)</string>
-    <string name="d_plus_note">Оплаты в приложении пока нет. То, что бесплатно, останется бесплатным навсегда.</string>
-    <string name="d_plus_only">Это функция Sutoor Plus</string>
     <string name="d_today">Сегодня</string>
     <string name="d_minutes_n">%d мин</string>
     <string name="d_pages_n">Страниц: %d</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">Сначала добавьте свой ключ в настройках.</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">Сервер Sutoor ещё не запущен — используйте свой ключ.</string>
     <string name="d_ai_refused_QUOTA">Лимит на сегодня исчерпан. Он обновится завтра — или используйте свой ключ.</string>
-    <string name="d_ai_refused_PLUS_ONLY">Это функция Sutoor Plus.</string>
     <string name="d_ai_refused_OFFLINE">Нет подключения (или включён офлайн-режим).</string>
     <string name="d_ai_error">Не удалось получить ответ: %s</string>
     <string name="d_ai_no_hits">В книге нет ответа на этот вопрос.</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">Точек синхронизации: %d</string>
     <string name="d_ab_sync_note">Экспериментально: ручные точки синхронизации и линейная интерполяция для переключения между прослушиванием и чтением.</string>
     <string name="d_ab_open_text">Открыть в книге</string>
-    <string name="d_ab_bg_plus">Фоновое воспроизведение аудиокниг доступно в Plus; бесплатно — пока приложение открыто.</string>
     <string name="d_widget_continue">Продолжить чтение</string>
     <string name="d_widget_streak">Серия</string>
     <string name="d_widget_quote">Цитата дня</string>

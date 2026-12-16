@@ -8,6 +8,8 @@ import app.sutoor.reader.privacy.NetGuard
 import app.sutoor.reader.privacy.PrefsA
 import app.sutoor.reader.privacy.PrivacyGate
 import app.sutoor.reader.sync.AutoBackup
+import app.sutoor.reader.StartupRules
+import kotlinx.coroutines.launch
 
 /**
  * [track-a] Entry point of Track A (library, formats, sync/backup, privacy). Initialised from SutoorApp.onCreate
@@ -33,7 +35,11 @@ object TrackA {
         RepoHooks.saveProgress = { id, loc, p -> val pr = prefs.s.value.activeProfile; if (pr != 0L) { store.saveProfileProgress(pr, id, loc, p); true } else false }
         RepoHooks.setFlag = { id, col, v -> val pr = prefs.s.value.activeProfile; if (pr != 0L) { store.setProfileFlag(pr, id, col, v); true } else false }
         repo.refresh()
-        runCatching { AutoBackup.schedule(app, prefs.s.value) }
+        // v1.1 startup: WorkManager init + scheduling is deferred off the launch path (it ran on the main thread before the first frame).
+        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
+            kotlinx.coroutines.delay(StartupRules.BACKUP_DELAY_MS)
+            runCatching { AutoBackup.schedule(app, prefs.s.value) }
+        }
     }
 
     /** Non-owner profiles see their own progress / shelves; the library files themselves are shared. */

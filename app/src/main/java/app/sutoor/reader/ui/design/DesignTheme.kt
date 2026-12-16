@@ -16,7 +16,7 @@ import java.time.LocalDate
  *  - an accepted seasonal theme or today's one-day theme temporarily replaces the user's theme (#149, §7 #17).
  */
 object DesignResolver {
-    val legacy = setOf("teal", "classic", "light", "dark", "system")
+    val legacy = setOf("paper", "teal", "classic", "light", "dark", "system") // v1.1: "paper" = Paper & Ink default
 
     /** Seasonal/one-day overlay for [today], honouring the user's switch and the suggest-once acceptance. */
     fun seasonalOverlay(today: LocalDate, s: DesignSettings, accepted: (String) -> Boolean): String? {

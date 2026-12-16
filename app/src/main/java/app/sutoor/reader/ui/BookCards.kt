@@ -1,8 +1,6 @@
 package app.sutoor.reader.ui
 
 import app.sutoor.reader.library.ui.GeneratedCover
-import android.graphics.BitmapFactory
-import android.util.LruCache
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -28,6 +26,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,8 +41,6 @@ import app.sutoor.reader.data.Book
 import app.sutoor.reader.data.BookFormat
 import app.sutoor.reader.data.LibraryModel
 import app.sutoor.reader.ui.glass.*
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 /** Callbacks a book card needs (ReadEra card: open, ⋮ menu, long-press select, 4 inline toggles). */
 data class CardActions(
@@ -57,17 +54,25 @@ data class CardActions(
 )
 
 // ---------------------------------------------------------------------------- covers
-private val coverCache = LruCache<String, ImageBitmap>(80)
-
-/** Book cover with physical depth: soft drop shadow, spine shade and a glossy sheen (reads like a real book on glass). */
+/**
+ * Book cover with physical depth: soft drop shadow, spine shade and (glass themes) a glossy sheen.
+ * The bitmap is decoded off the main thread at the size it is drawn ([CoverImages]); until it is ready the last cached
+ * version, or the generated typographic cover, is shown.
+ */
 @Composable
 fun Cover(b: Book, modifier: Modifier = Modifier, showBadges: Boolean = true) {
-    val img by produceState(coverCache.get(b.coverPath ?: ""), b.coverPath) {
-        val p = b.coverPath ?: return@produceState
-        if (value == null) value = withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(p)?.asImageBitmap() }.getOrNull() }?.also { coverCache.put(p, it) }
+    val path = b.coverPath
+    var want by remember(path) { mutableIntStateOf(0) }
+    val img by produceState(CoverImages.any(path), path, want) {
+        if (path == null) { value = null; return@produceState }
+        if (want <= 0) return@produceState // wait for the first layout so we know the drawn size
+        CoverImages.load(path, want)?.let { value = it }
     }
-    val shape = RoundedCornerShape(topStart = 2.dp, bottomStart = 2.dp, topEnd = 6.dp, bottomEnd = 6.dp)
-    Box(modifier.shadow(6.dp, shape, ambientColor = Color.Black.copy(alpha = 0.5f), spotColor = Color.Black.copy(alpha = 0.5f)).clip(shape)) {
+    val c = Glass.colors
+    val shape = RoundedCornerShape(topStart = 3.dp, bottomStart = 3.dp, topEnd = 6.dp, bottomEnd = 6.dp)
+    val shadowColor = if (c.flat && !c.dark) c.shadow else Color.Black.copy(alpha = 0.5f)
+    Box(modifier.onSizeChanged { s -> val px = CoverImages.bucket(maxOf(s.width, s.height)); if (px != want) want = px }
+        .shadow(if (c.flat) 4.dp else 6.dp, shape, ambientColor = shadowColor, spotColor = shadowColor).clip(shape)) {
         val i = img
         if (i != null) Image(i, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else Box(Modifier.fillMaxSize()) { // [track-a] #14 typographic generated cover instead of a flat placeholder
@@ -110,7 +115,9 @@ private fun ToggleIcon(icon: ImageVector, on: Boolean, desc: String, onClick: ()
 }
 
 /** Selection overlay (multi-select action mode). */
-private fun Modifier.selectedRing(selected: Boolean, color: Color, shape: RoundedCornerShape) = if (selected) this.border(2.dp, color, shape) else this
+// v1.1 (Omar recording 2026-12-14): the ring is always laid out (transparent when not selected), so selecting a card no
+// longer changes its measured size, and the press-scale is released before the long-press selects it.
+private fun Modifier.selectedRing(selected: Boolean, color: Color, shape: RoundedCornerShape) = this.border(2.dp, if (selected) color else Color.Transparent, shape)
 
 // ---------------------------------------------------------------------------- FULL (ReadEra default)
 @Composable
@@ -122,7 +129,8 @@ fun BookCardFull(b: Book, a: CardActions, selected: Boolean = false, selecting: 
         onClick = { if (selecting) a.select(b) else a.open(b) }, onLongClick = { a.select(b) },
     ) {
         Row(Modifier.height(IntrinsicSize.Min)) {
-            Cover(b, Modifier.width(88.dp).height(126.dp))
+            val tablet = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600
+            Cover(b, if (tablet) Modifier.width(72.dp).height(104.dp) else Modifier.width(80.dp).height(116.dp)) // v1.1 compact
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(b.title, style = Glass.type.headline, color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -192,8 +200,9 @@ fun BookCardGrid(b: Book, a: CardActions, selected: Boolean = false, selecting: 
     val c = Glass.colors
     val src = remember { MutableInteractionSource() }
     val shape = RoundedCornerShape(8.dp)
-    Box(Modifier.springPress(src, 0.96f).combinedClickableNoRipple(src, { if (selecting) a.select(b) else a.open(b) }, { a.select(b) }).selectedRing(selected, c.accent, shape)) {
+    Box(Modifier.springPress(src, 0.96f).combinedClickableNoRipple(src, { if (selecting) a.select(b) else a.open(b) }, { a.select(b) }).selectedRing(selected, c.accent, shape).padding(2.dp)) {
         Cover(b, Modifier.fillMaxWidth().aspectRatio(0.68f))
+        if (selected) Box(Modifier.matchParentSize().clip(shape).background(c.accent.copy(alpha = 0.18f)))
         if (b.progression > 0) ProgressDotLine(b.progression.toFloat(), Modifier.align(Alignment.BottomCenter).padding(horizontal = 6.dp, vertical = 6.dp), dot = 5.dp)
         Box(Modifier.align(Alignment.TopEnd).padding(2.dp).size(30.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.35f))) {
             GlassBarIcon(onClick = { a.menu(b) }, modifier = Modifier.fillMaxSize()) { Icon(Icons.Default.MoreVert, stringResource(R.string.more), tint = Color.White, modifier = Modifier.size(18.dp)) }

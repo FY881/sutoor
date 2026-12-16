@@ -65,9 +65,8 @@ tablet (Android 12, ~3 GB RAM, Mali-G52).
 | `test/ReadingPerfTest.kt` (new) | JVM tests for tier decisions, user overrides, scale buckets (a 1.0→1.5 pinch asks for ≤ 3 widths, was ~1 per frame), the no-upscale rule, cache budget and fallback choice. |
 
 ## Not done here (outside this track's files) / follow-ups
-- **The settings row for «تأثيرات زجاجية» is not yet in `SettingsScreen`.** The store and API exist:
-  `GlassEffects.mode` (state) and `GlassEffects.setMode(context, GlassEffectsMode.AUTO|ON|OFF)`. The owner of
-  `ui/SettingsScreen.kt` needs one row plus 4 strings. Until then everyone gets **auto**.
+- ~~The settings row for «تأثيرات زجاجية» is not yet in `SettingsScreen`.~~ Done in v1.1.0 (General → «تأثيرات زجاجية»,
+  Auto / On / Off, 17 languages).
 - Library jank candidates seen while auditing (not changed): `ui/BookCards.kt:67` decodes covers at full size
   (`BitmapFactory.decodeFile(p)` with no `inSampleSize`) into an in-memory cache, which is heavy on a 3 GB tablet.
   `library/ui/LibraryToolsA.kt:351` decodes a bitmap on the main thread inside `remember`.
@@ -77,5 +76,59 @@ tablet (Android 12, ~3 GB RAM, Mali-G52).
   and it is now set only on change. It could be cheaper still as a `ColorFilter` on `PdfPageView`'s bitmap paint.
 - Brightness-slider drags still write reader prefs on every tick (`updateSettings`). Those writes are now cheap for the
   reader view, but debouncing the persist step is the prefs owner's call.
-- **Baseline Profile: not added.** The project has no `androidx.baselineprofile` plugin or `profileinstaller` dependency.
+- **Baseline Profile: not added** (v1.1.0 adds `androidx.profileinstaller`, so library profiles shipped by Compose and
+  AndroidX are installed at first launch; an app-specific profile still needs the module below). The project has no `androidx.baselineprofile` plugin or `profileinstaller` dependency.
   Adding one needs a `:baselineprofile` module and a device or emulator run to generate the profile.
+
+## Omar recording 2026-12-14 (rc3 on a tablet) → v1.1.0
+
+All features kept; only how and when work runs changed.
+
+### Startup
+| Problem seen | Cause | Fix |
+|---|---|---|
+| White flash, then a slow first frame | No splash theme; heavy work in `Application.onCreate` / first `onResume` | `androidx.core:core-splashscreen` (`Theme.Sutoor.Starting`, paper by day / ink by night, logo = `@drawable/splash_icon`, the premium mark `drawable-nodpi/splash_logo.png` inset 20 % so it fits the icon circle, on `#0F4C5C`) + `installSplashScreen()` in `MainActivity`. `androidx.profileinstaller` added. |
+| Library loaded twice | `Repo` `init { refresh() }` and again in `TrackA.init` after its hooks | `Repo` no longer loads in `init`; `TrackA.init` does the single load (after the profile / private-shelf hooks, so it is also the correct one). |
+| WorkManager on the launch path | `AutoBackup.schedule` in `TrackA.init` (main thread) | Deferred 5 s on `Dispatchers.Default` (`StartupRules.BACKUP_DELAY_MS`). |
+| Storage walk on every resume, incl. every return from a book | `MainActivity.onResume` → `rescan()` unconditionally | `StartupRules.shouldAutoRescan`: skipped when returning from the reader and within 60 s of the last scan; otherwise started after the next frame (`Choreographer` frame callback → `post`). |
+
+### PDF open (slow / blank first page)
+- **An unprotected PDF was opened three times**: `ReaderB.openPdf` opened it with PDFium and returned `null`, then
+  Readium's `AssetRetriever` + `PublicationOpener` sniffed and parsed it again (its own PDFium document, plus a
+  positions list for every page) before `pdfFactory` finally used the first handle. Now, whenever the Sutoor engine is on, `openPdf` returns the same lightweight
+  `Publication` the password path used (title/author from the PDF info dictionary via `PdfDoc.meta()`), the PDFium
+  handle is reused by `pdfFactory`, positions come from the page count / `pdfGoTo`, the TOC from `PdfDoc.outline()`
+  (kept even when `onViewReady` runs first), slider seeks map progression → page, and the library cover is page 1
+  rendered at 420 px (`ReaderB.savePdfCover`) since this publication has no cover service. Engine off or PDFium failure
+  → Readium as before.
+- **First page blank until the full-resolution render finished**: `PdfPageView` now renders a quick preview
+  (`PdfRenderMath.previewWidth` = ⅓ width, ~1/9 of the pixels) first whenever a page has nothing cached, then refines.
+
+### Paged (horizontal) mode: grey pages while flipping
+- Prefetch reached only one spread each way and rendered it at full size only. Now `prefetchSpan` = 2 in paged mode:
+  ±1 spread gets preview + full renders, ±2 a preview, and those pages stay in `wanted` so the render thread does not
+  drop them as stale.
+
+### PDF settings card clipped on the tablet
+- The card sat under the navigation bar. It now takes `WindowInsets.navigationBars ∪ displayCutout` padding plus a 12 dp
+  bottom margin; its body already scrolls (`weight(1f, fill = false)` + `verticalScroll`). Dropdowns (`GlassDropdown`)
+  open anchored under their field, at least as wide as it, 4 dp below, capped at 360 dp and scrolling.
+
+### Bars covering the text
+- A page turn (tap / swipe / volume key) now hides the top and bottom bars; a deliberate jump (TOC, slider, go-to-page,
+  search) keeps them for `ReaderChrome.JUMP_GRACE_MS` = 1.5 s.
+- Fixed-layout pages (PDF, comics) are padded by the system bars + cutout when fullscreen is off (by the cutout only in
+  fullscreen, so nothing jumps when the menu shows the bars). EPUB already pads itself (Readium).
+
+### Library
+- Compact cards on tablets, list views in columns, calm permanent drawer, stable selected card, no amber partial line
+  under the title bar (details in `docs/DESIGN.md` → «v1.1 — Paper & Ink»).
+- From the previous worker (kept): covers decoded at display size on ≤ 2 IO threads into a byte-budgeted LRU
+  (`ui/CoverImages.kt`), every DB read in composition moved off the main thread (`ui/IoState.kt` `rememberIo`), stable
+  `CardActions`, list keys/content types, favourite/to-read/have-read writes on IO, first-open metadata on IO.
+- Book names: junk embedded PDF metadata («a8» by «9ofe») no longer replaces the file name (`data/BookTitles.kt`, DB v4
+  `title_user` + one-time cleanup in `data/DbTitles.kt`); a title the user typed always wins.
+
+Tests: `StartupRules`, `ReaderChrome.hideOnTurn`, `PdfRenderMath.previewWidth/prefetchSpan`, `LibraryLayout`,
+`AppThemeMigration`, Paper & Ink tokens (`V11RecordingFixesTest`), `CoverMath` (`LibrarySmoothnessTest`), `BookTitles`
+(`BookTitlesTest`).

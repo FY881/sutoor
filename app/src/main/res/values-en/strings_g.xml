@@ -23,4 +23,11 @@
     <string name="g_air_privacy">Only this answer, the reason and your note are sent, never the book or your selection. A copy stays on this device.</string>
     <string name="g_air_thanks">Thanks, reported.</string>
     <string name="g_air_saved">Report saved on this device.</string>
+    <!-- v1.1.0: Paper & Ink default theme, glass effects setting -->
+    <string name="theme_paper">Paper &amp; Ink (default)</string>
+    <string name="glass_effects">Glass effects</string>
+    <string name="glass_effects_sub">Blur and refraction behind menus and bars. Auto turns it on for powerful devices only; the reading page is never blurred.</string>
+    <string name="glass_auto">Auto</string>
+    <string name="glass_on">On</string>
+    <string name="glass_off">Off</string>
 </resources>

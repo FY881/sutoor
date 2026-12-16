@@ -6,11 +6,6 @@
     <string name="d_tab_listen">האזנה</string>
     <string name="d_tab_ai">AI</string>
     <string name="d_tab_audiobooks">ספרי שמע</string>
-    <string name="d_plus">Sutoor Plus</string>
-    <string name="d_plus_badge">Plus</string>
-    <string name="d_plus_debug">הפעלת Plus לבדיקה (בגרסת פיתוח בלבד)</string>
-    <string name="d_plus_note">עדיין אין תשלום בתוך האפליקציה. מה שחינמי יישאר חינמי לתמיד.</string>
-    <string name="d_plus_only">זוהי תכונה של Sutoor Plus</string>
     <string name="d_today">היום</string>
     <string name="d_minutes_n">%d דק׳</string>
     <string name="d_pages_n">%d עמודים</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">הוסיפו קודם מפתח משלכם בהגדרות.</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">שרת Sutoor עדיין לא פעיל — השתמשו במפתח שלכם.</string>
     <string name="d_ai_refused_QUOTA">השימושים של היום נוצלו. הם יתחדשו מחר, או השתמשו במפתח שלכם.</string>
-    <string name="d_ai_refused_PLUS_ONLY">זוהי תכונה של Sutoor Plus.</string>
     <string name="d_ai_refused_OFFLINE">אין חיבור (או שמצב אופליין פעיל).</string>
     <string name="d_ai_error">לא ניתן לקבל תשובה: %s</string>
     <string name="d_ai_no_hits">אין בספר תשובה לשאלה הזו.</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d נקודות סנכרון</string>
     <string name="d_ab_sync_note">ניסיוני: נקודות סנכרון ידניות + אינטרפולציה ליניארית למעבר בין האזנה לקריאה.</string>
     <string name="d_ab_open_text">פתיחה בספר</string>
-    <string name="d_ab_bg_plus">השמעת ספרי שמע ברקע זמינה ב‑Plus; בגרסה החינמית ההשמעה פועלת כשהאפליקציה פתוחה.</string>
     <string name="d_widget_continue">המשך קריאה</string>
     <string name="d_widget_streak">רצף</string>
     <string name="d_widget_quote">ציטוט היום</string>

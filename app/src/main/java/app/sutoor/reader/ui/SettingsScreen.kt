@@ -75,13 +75,14 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
         "theme" to R.string.app_theme, "about" to R.string.st_about,
     )
     GlassBackdrop {
-        Column(Modifier.fillMaxSize().glassSource().verticalScroll(rememberScrollState()).padding(top = topPad + 6.dp, bottom = 40.dp).padding(horizontal = 14.dp)) {
+        Column(Modifier.fillMaxSize().glassSource().verticalScroll(rememberScrollState()).padding(top = topPad + 8.dp, bottom = 40.dp).padding(horizontal = 16.dp)) { // v1.1: 8 dp grid
             when (page) {
                 "root" -> {
                     GlassSectionTitle(stringResource(R.string.st_general))
                     Group {
                         NavRow(stringResource(R.string.st_file_scan), scopeLabel(a.scanScope)) { page = "scan" }
                         NavRow(stringResource(R.string.app_theme), themeLabel(a.appTheme)) { page = "theme" }
+                        GlassEffectsRow() // v1.1 «تأثيرات زجاجية»
                         NavRow(stringResource(R.string.e_settings_row), stringResource(R.string.e_settings_row_sub)) { ctx.startActivity(DesignActivity.intent(ctx)) } // [track-e]
                         GlassSwitchRow(stringResource(R.string.st_read_on_start), a.readOnStart, { v -> setA { it.copy(readOnStart = v) } }, subtitle = stringResource(R.string.st_read_on_start_sub))
                         NavRow(stringResource(R.string.st_fullscreen), fullscreenLabel(a.fullscreen)) { page = "fullscreen" }
@@ -145,7 +146,7 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
                 }
                 "theme" -> {
                     Group {
-                        listOf("teal" to R.string.theme_teal, "classic" to R.string.theme_classic, "system" to R.string.theme_system, "light" to R.string.theme_light, "dark" to R.string.theme_dark)
+                        listOf("paper" to R.string.theme_paper, "teal" to R.string.theme_teal, "classic" to R.string.theme_classic, "system" to R.string.theme_system, "light" to R.string.theme_light, "dark" to R.string.theme_dark)
                             .forEach { (k, l) -> RadioRow(stringResource(l), a.appTheme == k) { setA { it.copy(appTheme = k) } } }
                     }
                     Group {
@@ -247,13 +248,31 @@ fun SettingsScreen(onBack: () -> Unit, initialPage: String = "root") {
 
 @Composable
 private fun Group(content: @Composable ColumnScope.() -> Unit) {
-    GlassCard(Modifier.fillMaxWidth().padding(vertical = 4.dp), elevation = 2.dp, shape = RoundedCornerShape(16.dp), padding = PaddingValues(horizontal = 14.dp, vertical = 8.dp), content = content)
+    GlassCard(Modifier.fillMaxWidth().padding(vertical = 4.dp), elevation = 2.dp, shape = RoundedCornerShape(16.dp), padding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), content = content)
+}
+
+/**
+ * v1.1 «تأثيرات زجاجية»: Auto (by device tier) / On / Off, wired to [GlassEffects.setMode]. With the default Paper & Ink
+ * theme, glass surfaces appear only when this is On; the reading page is never blurred whatever the choice.
+ */
+@Composable
+private fun GlassEffectsRow() {
+    val ctx = LocalContext.current
+    val c = Glass.colors
+    val modes = listOf(GlassEffectsMode.AUTO, GlassEffectsMode.ON, GlassEffectsMode.OFF)
+    Column(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 8.dp)) {
+        Text(stringResource(R.string.glass_effects), style = Glass.type.body, color = c.text)
+        Text(stringResource(R.string.glass_effects_sub), style = Glass.type.footnote, color = c.textSecondary)
+        Spacer(Modifier.height(8.dp))
+        GlassSegmented(listOf(stringResource(R.string.glass_auto), stringResource(R.string.glass_on), stringResource(R.string.glass_off)),
+            modes.indexOf(GlassEffects.mode).coerceAtLeast(0), { i -> GlassEffects.setMode(ctx, modes[i]) })
+    }
 }
 
 @Composable
 private fun NavRow(label: String, value: String?, onClick: () -> Unit) {
     val c = Glass.colors
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { // v1.1: 48 dp target
         Column(Modifier.weight(1f)) {
             Text(label, style = Glass.type.body, color = c.text)
             value?.let { Text(it, style = Glass.type.footnote, color = c.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -274,7 +293,7 @@ private fun RemovableRow(text: String, onRemove: () -> Unit) {
 @Composable fun scopeLabel(k: String) = stringResource(when (k) { "downloads" -> R.string.scope_downloads; "folders" -> R.string.scope_folders; else -> R.string.scope_everywhere })
 @Composable fun fullscreenLabel(k: String) = stringResource(when (k) { "off" -> R.string.fs_off; "reading_library" -> R.string.fs_reading_library; else -> R.string.fs_reading })
 @Composable fun languageLabel(k: String) = UiLanguages.byTag(k.takeIf { it != "auto" })?.native ?: stringResource(R.string.lang_auto) // [track-c]
-@Composable fun themeLabel(k: String) = stringResource(when (k) { "classic" -> R.string.theme_classic; "system" -> R.string.theme_system; "light" -> R.string.theme_light; "dark" -> R.string.theme_dark; else -> R.string.theme_teal })
+@Composable fun themeLabel(k: String) = stringResource(when (k) { "paper" -> R.string.theme_paper; "classic" -> R.string.theme_classic; "system" -> R.string.theme_system; "light" -> R.string.theme_light; "dark" -> R.string.theme_dark; else -> R.string.theme_teal })
 @Composable fun indicatorOptions() = listOf(
     "dot_line" to stringResource(R.string.ind_dot_line), "page" to stringResource(R.string.ind_page),
     "percent" to stringResource(R.string.ind_percent), "none" to stringResource(R.string.ind_none),

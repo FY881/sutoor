@@ -17,8 +17,8 @@ android {
         applicationId = "app.sutoor.reader"
         minSdk = 26
         targetSdk = 36
-        versionCode = 103 // 1.0.0-rcN => 100 + N (ReleaseHardeningTest); final 1.0.0 >= 110
-        versionName = "1.0.0-rc3"
+        versionCode = 110 // 1.0.0-rcN => 100 + N; X.Y.Z => X*100 + Y*10 + Z (ReleaseHardeningTest)
+        versionName = "1.1.0"
         vectorDrawables.useSupportLibrary = true
     }
     signingConfigs {
@@ -87,6 +87,9 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.fragment:fragment-ktx:1.9.0")
     implementation("androidx.core:core-ktx:1.19.0")
+    // v1.1 startup (Omar recording 2026-12-14): SplashScreen API on every Android version + ART profile install
+    implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation("androidx.profileinstaller:profileinstaller:1.4.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")
     implementation("androidx.documentfile:documentfile:1.1.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")

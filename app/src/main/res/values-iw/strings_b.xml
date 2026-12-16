@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">פלטת Okabe–Ito עם סמל לכל צבע, כך שהמשמעות לעולם אינה תלויה בצבע בלבד</string>
     <string name="b_export_title">ייצוא הערות</string>
     <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
-    <string name="b_export_plus">ייצוא PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">הייצוא נכשל</string>
     <string name="b_fmt_txt">טקסט פשוט (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">פתיחה</string>
     <string name="b_cancel">ביטול</string>
     <string name="b_close">סגירה</string>
-    <string name="b_plus_title">Sutoor Plus</string>
-    <string name="b_plus_body">„%1$s” היא תכונה של Sutoor Plus. היא נפתחת עם מינוי.</string>
     <string name="b_a11y_preset">מצב ראייה ירודה</string>
     <string name="b_a11y_preset_sub">גופן עם ניקוד גדול, גודל 1.5×, ריווח רחב יותר וניגודיות גבוהה</string>
     <string name="b_high_contrast">ניגודיות גבוהה</string>

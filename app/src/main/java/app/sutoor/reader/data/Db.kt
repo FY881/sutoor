@@ -81,7 +81,7 @@ data class Collection(val id: Long, val name: String, val count: Int)
 /** A word looked up through the Dictionary button (Dictionary section). */
 data class DictWord(val id: Long, val word: String, val context: String?, val bookId: Long, val createdAt: Long)
 
-class Db(context: Context) : SQLiteOpenHelper(context, "sutoor.db", null, DbTrackA.VERSION) { // [track-a] v3
+class Db(context: Context) : SQLiteOpenHelper(context, "sutoor.db", null, DbTitles.VERSION) { // [track-a] v3, v1.1 titles v4
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(
@@ -110,6 +110,7 @@ class Db(context: Context) : SQLiteOpenHelper(context, "sutoor.db", null, DbTrac
             db.execSQL("CREATE TABLE IF NOT EXISTS dict_words(id INTEGER PRIMARY KEY AUTOINCREMENT, word TEXT NOT NULL, context TEXT, book_id INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)")
         }
         if (oldVersion < 3) DbTrackA.migrate(db) // [track-a] v3
+        if (oldVersion < 4) DbTitles.migrate(db) // v1.1: title_user + junk-metadata cleanup
     }
 }
 
@@ -123,7 +124,8 @@ class Repo(context: Context) {
     private val _changes = MutableStateFlow(0L)
     val changes: StateFlow<Long> = _changes
 
-    init { refresh() }
+    // v1.1 (Omar recording 2026-12-14): no load in init. The library was read twice at startup (here and again in
+    // TrackA.init once the profile/private-shelf hooks were installed); TrackA.init now does the only load.
 
     /** [track-a] shared handle for library/sync/privacy stores (same connection, no second helper). */
     val sql: SQLiteDatabase get() = db
@@ -151,7 +153,7 @@ class Repo(context: Context) {
             }
             return existing.id
         }
-        val title = fileName.substringBeforeLast('.').removeSuffix(".fb2").replace('_', ' ').trim()
+        val title = BookTitles.fromFileName(fileName)
         return db.insert("books", null, ContentValues().apply {
             put("key", key); put("uri", uri); put("file_name", fileName); put("title", title); put("format", format.name)
             put("size", size); put("folder", folder); put("added_at", System.currentTimeMillis())
@@ -167,8 +169,17 @@ class Repo(context: Context) {
         } finally { db.endTransaction() }
     }
 
+    /** First-open metadata. The embedded title/author are used only when meaningful ([BookTitles]); a title or author the
+     *  user typed (title_user = 1) is never replaced. */
     fun updateMeta(id: Long, title: String?, author: String?, cover: String?) {
-        val cv = ContentValues().apply { title?.takeIf { it.isNotBlank() }?.let { put("title", it) }; author?.let { put("author", it) }; cover?.let { put("cover", it) }; put("meta_done", 1) }
+        val cur = db.rawQuery("SELECT file_name, title_user FROM books WHERE id=?", arrayOf(id.toString())).use { c -> if (c.moveToFirst()) c.getString(0) to (c.getInt(1) == 1) else null }
+        val cv = ContentValues().apply {
+            if (cur != null && !cur.second) {
+                put("title", BookTitles.pickTitle(title, cur.first))
+                BookTitles.pickAuthor(author)?.let { put("author", it) }
+            }
+            cover?.let { put("cover", it) }; put("meta_done", 1)
+        }
         db.update("books", cv, "id=?", arrayOf(id.toString())); refresh()
     }
 
@@ -186,7 +197,7 @@ class Repo(context: Context) {
     }
 
     fun rename(id: Long, title: String, author: String?) {
-        db.update("books", ContentValues().apply { put("title", title); put("author", author) }, "id=?", arrayOf(id.toString())); refresh()
+        db.update("books", ContentValues().apply { put("title", title.trim().ifBlank { book(id)?.fileName?.let(BookTitles::fromFileName) ?: title }); put("author", author); put("title_user", 1) }, "id=?", arrayOf(id.toString())); refresh()
     }
 
     /** Hard delete of the card (and its notes); used by Empty Trash / Delete. */
@@ -205,7 +216,8 @@ class Repo(context: Context) {
 
     fun updateDetails(id: Long, title: String, author: String?, series: String?, seriesNo: Int, annotation: String?, language: String?) {
         db.update("books", ContentValues().apply {
-            put("title", title); put("author", author); put("series", series); put("series_no", seriesNo); put("annotation", annotation); put("language", language)
+            put("title", title.trim().ifBlank { book(id)?.fileName?.let(BookTitles::fromFileName) ?: title }); put("author", author); put("series", series); put("series_no", seriesNo); put("annotation", annotation); put("language", language)
+            put("title_user", 1) // the user's own title wins over embedded metadata from now on
         }, "id=?", arrayOf(id.toString())); refresh()
     }
 
@@ -296,7 +308,7 @@ class Repo(context: Context) {
 
     private fun Cursor.book() = Book(
         id = getLong(col("id")), key = getString(col("key")), uri = getString(col("uri")), fileName = getString(col("file_name")),
-        title = getString(col("title")), author = getStringOrNull(col("author")), format = BookFormat.valueOf(getString(col("format"))),
+        title = BookTitles.display(getStringOrNull(col("title")), getString(col("file_name"))), author = getStringOrNull(col("author"))?.takeIf { it.isNotBlank() }, format = BookFormat.valueOf(getString(col("format"))),
         size = getLong(col("size")), folder = getStringOrNull(col("folder")), addedAt = getLong(col("added_at")), lastReadAt = getLong(col("last_read_at")),
         progression = getDouble(col("progression")), locator = getStringOrNull(col("locator")), favorite = getInt(col("favorite")) == 1,
         toRead = getInt(col("to_read")) == 1, haveRead = getInt(col("have_read")) == 1, coverPath = getStringOrNull(col("cover")), missing = getInt(col("missing")) == 1,

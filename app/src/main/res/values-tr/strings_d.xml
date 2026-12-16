@@ -6,11 +6,6 @@
     <string name="d_tab_listen">Dinleme</string>
     <string name="d_tab_ai">Yapay zekâ</string>
     <string name="d_tab_audiobooks">Sesli kitaplar</string>
-    <string name="d_plus">Sutoor Plus</string>
-    <string name="d_plus_badge">Plus</string>
-    <string name="d_plus_debug">Test için Plus\'ı etkinleştir (yalnızca geliştirici sürümü)</string>
-    <string name="d_plus_note">Henüz uygulama içi ödeme yok. Ücretsiz olan her zaman ücretsiz kalacak.</string>
-    <string name="d_plus_only">Bu bir Sutoor Plus özelliğidir</string>
     <string name="d_today">Bugün</string>
     <string name="d_minutes_n">%d dk</string>
     <string name="d_pages_n">%d sayfa</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">Önce ayarlardan kendi anahtarınızı ekleyin.</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">Sutoor sunucusu henüz yayında değil — kendi anahtarınızı kullanın.</string>
     <string name="d_ai_refused_QUOTA">Bugünkü kullanım hakkınız doldu. Yarın yenilenir; dilerseniz kendi anahtarınızı kullanın.</string>
-    <string name="d_ai_refused_PLUS_ONLY">Bu bir Sutoor Plus özelliğidir.</string>
     <string name="d_ai_refused_OFFLINE">Bağlantı yok (veya çevrimdışı mod açık).</string>
     <string name="d_ai_error">Yanıt alınamadı: %s</string>
     <string name="d_ai_no_hits">Kitapta buna yanıt veren bir şey yok.</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d eşitleme noktası</string>
     <string name="d_ab_sync_note">Deneysel: dinleme ve okuma arasında geçiş için elle eklenen eşitleme noktaları + doğrusal enterpolasyon.</string>
     <string name="d_ab_open_text">Kitapta aç</string>
-    <string name="d_ab_bg_plus">Sesli kitabı arka planda çalma Plus\'a özeldir; ücretsiz sürümde uygulama açıkken çalar.</string>
     <string name="d_widget_continue">Okumaya devam et</string>
     <string name="d_widget_streak">Seri</string>
     <string name="d_widget_quote">Günün alıntısı</string>

@@ -23,4 +23,10 @@
     <string name="g_air_privacy">只会发送此回答、原因和你的备注，绝不发送书籍内容或你选中的文字。副本保留在此设备上。</string>
     <string name="g_air_thanks">谢谢，已举报。</string>
     <string name="g_air_saved">举报已保存在此设备上。</string>
+    <string name="theme_paper">纸与墨（默认）</string>
+    <string name="glass_effects">玻璃效果</string>
+    <string name="glass_effects_sub">菜单和栏后方的模糊与折射。“自动”仅在高性能设备上开启；阅读页面永不模糊。</string>
+    <string name="glass_auto">自动</string>
+    <string name="glass_on">开</string>
+    <string name="glass_off">关</string>
 </resources>

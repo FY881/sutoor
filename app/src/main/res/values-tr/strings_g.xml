@@ -23,4 +23,10 @@
     <string name="g_air_privacy">Yalnızca bu yanıt, neden ve notun gönderilir; kitap veya seçimin asla gönderilmez. Bir kopya bu cihazda kalır.</string>
     <string name="g_air_thanks">Teşekkürler, bildirildi.</string>
     <string name="g_air_saved">Bildirim bu cihaza kaydedildi.</string>
+    <string name="theme_paper">Kâğıt ve mürekkep (varsayılan)</string>
+    <string name="glass_effects">Cam efektleri</string>
+    <string name="glass_effects_sub">Menü ve çubukların arkasında bulanıklık ve kırılma. Otomatik yalnızca güçlü cihazlarda açar; okuma sayfası asla bulanıklaşmaz.</string>
+    <string name="glass_auto">Otomatik</string>
+    <string name="glass_on">Açık</string>
+    <string name="glass_off">Kapalı</string>
 </resources>

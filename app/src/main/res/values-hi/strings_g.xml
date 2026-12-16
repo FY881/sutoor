@@ -23,4 +23,10 @@
     <string name="g_air_privacy">सिर्फ़ यह जवाब, कारण और आपका नोट भेजा जाता है, किताब या आपका चुना हुआ पाठ कभी नहीं। एक कॉपी इस डिवाइस पर रहती है।</string>
     <string name="g_air_thanks">धन्यवाद, रिपोर्ट हो गई।</string>
     <string name="g_air_saved">रिपोर्ट इस डिवाइस पर सहेजी गई।</string>
+    <string name="theme_paper">कागज़ और स्याही (डिफ़ॉल्ट)</string>
+    <string name="glass_effects">ग्लास इफ़ेक्ट</string>
+    <string name="glass_effects_sub">मेनू और बार के पीछे धुंधलापन और अपवर्तन। ऑटो इसे केवल शक्तिशाली डिवाइस पर चालू करता है; पढ़ने का पेज कभी धुंधला नहीं होता।</string>
+    <string name="glass_auto">ऑटो</string>
+    <string name="glass_on">चालू</string>
+    <string name="glass_off">बंद</string>
 </resources>

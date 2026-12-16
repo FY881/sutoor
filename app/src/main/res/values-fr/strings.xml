@@ -351,7 +351,7 @@
     <string name="theme_light">Clair</string>
     <string name="theme_note">Les couleurs dynamiques nécessitent Android 12 ou plus</string>
     <string name="theme_system">Système</string>
-    <string name="theme_teal">Verre bleu pétrole (par défaut)</string>
+    <string name="theme_teal">Verre bleu pétrole</string>
     <string name="timer_min">%1$d min</string>
     <string name="timer_off">Désactivé</string>
     <string name="title">Titre</string>

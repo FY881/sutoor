@@ -23,4 +23,10 @@
     <string name="g_air_privacy">Gesendet werden nur diese Antwort, der Grund und deine Notiz, nie das Buch oder deine Auswahl. Eine Kopie bleibt auf diesem Gerät.</string>
     <string name="g_air_thanks">Danke, gemeldet.</string>
     <string name="g_air_saved">Meldung auf diesem Gerät gespeichert.</string>
+    <string name="theme_paper">Papier &amp; Tinte (Standard)</string>
+    <string name="glass_effects">Glaseffekte</string>
+    <string name="glass_effects_sub">Unschärfe und Lichtbrechung hinter Menüs und Leisten. Automatisch nur auf leistungsstarken Geräten; die Leseseite wird nie unscharf.</string>
+    <string name="glass_auto">Automatisch</string>
+    <string name="glass_on">An</string>
+    <string name="glass_off">Aus</string>
 </resources>

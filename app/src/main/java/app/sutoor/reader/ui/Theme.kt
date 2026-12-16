@@ -60,9 +60,9 @@ private fun typography(): Typography {
 private val Typo by lazy { typography() }
 
 @Composable
-fun SutoorTheme(appTheme: String = "teal", dynamic: Boolean = false, forceDark: Boolean? = null, accent: String = "amber", content: @Composable () -> Unit) {
+fun SutoorTheme(appTheme: String = "paper", dynamic: Boolean = false, forceDark: Boolean? = null, accent: String = "amber", content: @Composable () -> Unit) {
     val teal = forceDark == null && (appTheme == "teal" || appTheme == "classic")
-    val dark = forceDark ?: when (appTheme) { "teal", "classic", "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() }
+    val dark = forceDark ?: when (appTheme) { "teal", "classic", "dark" -> true; "light" -> false; else -> isSystemInDarkTheme() } // "paper" & "system" follow the system
     val ctx = LocalContext.current
     val useDynamic = dynamic && !teal && Build.VERSION.SDK_INT >= 31
     val scheme = when {
@@ -72,6 +72,7 @@ fun SutoorTheme(appTheme: String = "teal", dynamic: Boolean = false, forceDark: 
     }
     // Glass layer on top of M3. Default = ReadEra petrol-teal palette under glass; "classic" = same palette, flat.
     var glass = when {
+        appTheme == "paper" -> app.sutoor.reader.ui.glass.paperInk(dark, app.sutoor.reader.ui.glass.GlassEffects.mode == app.sutoor.reader.ui.glass.GlassEffectsMode.ON) // v1.1 default
         teal && appTheme == "classic" -> app.sutoor.reader.ui.glass.ClassicFlat
         teal -> app.sutoor.reader.ui.glass.TealGlass
         dark -> app.sutoor.reader.ui.glass.DarkGlass

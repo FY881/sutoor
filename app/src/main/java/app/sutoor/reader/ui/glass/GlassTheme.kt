@@ -112,6 +112,49 @@ val ClassicFlat = TealGlass.copy(
     meshBase = ReadEra.ListBg, barTint = ReadEra.Bar, flat = true, noiseAlpha = 0f,
 )
 
+/**
+ * v1.1 «Paper & Ink» (docs/DESIGN.md): the calm default. Solid paper surfaces and ink text, light by day and night by
+ * night (follows the system), one ink accent, hairline separators, soft low shadows, no blur/grain/gradient. Glass is
+ * layered on only when the user turns «تأثيرات زجاجية» ON ([paperInk]).
+ */
+object PaperInk {
+    val Paper = Color(0xFFF7F3EA)
+    val Sheet = Color(0xFFFFFDF8)
+    val Ink = Color(0xFF1D2327)
+    val Night = Color(0xFF15181B)
+    val NightSheet = Color(0xFF1F2327)
+    val NightText = Color(0xFFECE7DC)
+}
+
+val PaperLight = GlassColors(
+    dark = false, accent = Brand.Ink, accent2 = Brand.Amber, onAccent = Color.White,
+    text = PaperInk.Ink, textSecondary = PaperInk.Ink.copy(alpha = 0.64f), textTertiary = PaperInk.Ink.copy(alpha = 0.40f),
+    tint = PaperInk.Sheet, tintStrong = PaperInk.Sheet, tintThin = PaperInk.Ink.copy(alpha = 0.05f),
+    rimLight = Color.Transparent, rimDark = Color.Transparent, innerGlow = Color.Transparent, innerShade = Color.Transparent,
+    shadow = PaperInk.Ink.copy(alpha = 0.12f), separator = PaperInk.Ink.copy(alpha = 0.10f), noiseAlpha = 0f,
+    meshBase = PaperInk.Paper, meshA = PaperInk.Paper, meshB = PaperInk.Paper, meshC = PaperInk.Paper, meshD = PaperInk.Paper,
+    barTint = PaperInk.Paper, flat = true,
+)
+
+val PaperNight = GlassColors(
+    dark = true, accent = Brand.InkLight, accent2 = Brand.AmberLight, onAccent = Color(0xFF00363F),
+    text = PaperInk.NightText, textSecondary = PaperInk.NightText.copy(alpha = 0.66f), textTertiary = PaperInk.NightText.copy(alpha = 0.40f),
+    tint = PaperInk.NightSheet, tintStrong = PaperInk.NightSheet, tintThin = Color.White.copy(alpha = 0.06f),
+    rimLight = Color.Transparent, rimDark = Color.Transparent, innerGlow = Color.Transparent, innerShade = Color.Transparent,
+    shadow = Color.Black.copy(alpha = 0.40f), separator = Color.White.copy(alpha = 0.08f), noiseAlpha = 0f,
+    meshBase = PaperInk.Night, meshA = PaperInk.Night, meshB = PaperInk.Night, meshC = PaperInk.Night, meshD = PaperInk.Night,
+    barTint = PaperInk.Night, flat = true,
+)
+
+/** The Paper & Ink palette for [dark]; with [glass] (setting ON) the same colours over real glass surfaces. */
+fun paperInk(dark: Boolean, glass: Boolean): GlassColors {
+    if (!glass) return if (dark) PaperNight else PaperLight
+    val g = if (dark) DarkGlass else LightGlass
+    val p = if (dark) PaperNight else PaperLight
+    return g.copy(accent = p.accent, accent2 = p.accent2, onAccent = p.onAccent, text = p.text, textSecondary = p.textSecondary,
+        textTertiary = p.textTertiary, meshBase = p.meshBase)
+}
+
 /** Alternative accent: Sutoor brand amber. */
 fun GlassColors.withBrandAccent() = copy(accent = Brand.Amber, onAccent = Color(0xFF2B1A00))
 

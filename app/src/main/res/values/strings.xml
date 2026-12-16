@@ -350,7 +350,7 @@
     <string name="theme_light">فاتح</string>
     <string name="theme_note">الألوان الديناميكية متاحة على أندرويد 12 وما بعده</string>
     <string name="theme_system">تلقائي</string>
-    <string name="theme_teal">بترولي زجاجي (افتراضي)</string>
+    <string name="theme_teal">بترولي زجاجي</string>
     <string name="timer_min">%1$d دقيقة</string>
     <string name="timer_off">بدون مؤقت</string>
     <string name="title">العنوان</string>

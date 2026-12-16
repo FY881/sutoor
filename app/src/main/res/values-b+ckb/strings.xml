@@ -351,7 +351,7 @@
     <string name="theme_light">ڕووناک</string>
     <string name="theme_note">ڕەنگە گۆڕاوەکان پێویستیان بە Android 12+ هەیە</string>
     <string name="theme_system">سیستەم</string>
-    <string name="theme_teal">شووشەی شین-کەسک (بنەڕەتی)</string>
+    <string name="theme_teal">شووشەی شین-کەسک</string>
     <string name="timer_min">%1$d خولەک</string>
     <string name="timer_off">ناچالاک</string>
     <string name="title">ناونیشان</string>

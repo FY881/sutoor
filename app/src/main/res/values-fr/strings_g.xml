@@ -23,4 +23,10 @@
     <string name="g_air_privacy">Seuls cette réponse, le motif et votre note sont envoyés, jamais le livre ni votre sélection. Une copie reste sur cet appareil.</string>
     <string name="g_air_thanks">Merci, c\'est signalé.</string>
     <string name="g_air_saved">Signalement enregistré sur cet appareil.</string>
+    <string name="theme_paper">Papier et encre (par défaut)</string>
+    <string name="glass_effects">Effets de verre</string>
+    <string name="glass_effects_sub">Flou et réfraction derrière les menus et les barres. Auto ne l’active que sur les appareils puissants ; la page de lecture n’est jamais floutée.</string>
+    <string name="glass_auto">Auto</string>
+    <string name="glass_on">Activé</string>
+    <string name="glass_off">Désactivé</string>
 </resources>

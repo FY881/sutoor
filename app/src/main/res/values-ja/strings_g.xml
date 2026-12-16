@@ -23,4 +23,10 @@
     <string name="g_air_privacy">送信されるのはこの回答、理由、メモだけで、本や選択したテキストは送信されません。コピーはこの端末に残ります。</string>
     <string name="g_air_thanks">ありがとうございます。報告しました。</string>
     <string name="g_air_saved">報告をこの端末に保存しました。</string>
+    <string name="theme_paper">紙とインク（デフォルト）</string>
+    <string name="glass_effects">ガラス効果</string>
+    <string name="glass_effects_sub">メニューやバーの背後のぼかしと屈折。「自動」は高性能な端末でのみ有効。読書ページはぼかしません。</string>
+    <string name="glass_auto">自動</string>
+    <string name="glass_on">オン</string>
+    <string name="glass_off">オフ</string>
 </resources>

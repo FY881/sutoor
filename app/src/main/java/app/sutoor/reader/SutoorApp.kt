@@ -47,13 +47,15 @@ class SutoorApp : Application() {
     val opener: BookOpener by lazy { BookOpener(this) }
     /** App-wide scope for work that must outlive a screen (library scans). */
     val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + Dispatchers.Main)
-    fun rescan() = scope.launch { library.scan() }
+    fun rescan() = scope.launch { lastScanAt = android.os.SystemClock.elapsedRealtime(); library.scan() }
+    /** v1.1: when the last storage scan started (elapsedRealtime); MainActivity.onResume throttles auto-rescans with it. */
+    @Volatile var lastScanAt = 0L
 
     override fun onCreate() {
         super.onCreate()
         Backup.applyPending(this) // [track-a] #115 staged restore, before anything opens the DB
         prefs = Prefs(this)
-        repo = Repo(this)
+        repo = Repo(this) // v1.1: no library load here; TrackA.init loads it once, after its hooks are installed
         library = Library(this, repo, prefs)
         TrackA.init(this, repo) // [track-a] library/sync/privacy hooks
         ModeController.init(this) // [track-e] restores active modes + their theme

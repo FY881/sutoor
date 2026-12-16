@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">پالێتی Okabe–Ito بە هێمایەک بۆ هەر ڕەنگێک، بۆ ئەوەی مانا هەرگیز تەنها پشت بە ڕەنگ نەبەستێت</string>
     <string name="b_export_title">هەناردنی تێبینییەکان</string>
     <string name="b_export_sub">TXT، Markdown، HTML، PDF، DOCX، Obsidian، Notion، Anki</string>
-    <string name="b_export_plus">هەناردنی PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">هەناردن سەرکەوتوو نەبوو</string>
     <string name="b_fmt_txt">دەقی سادە (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">کردنەوە</string>
     <string name="b_cancel">هەڵوەشاندنەوە</string>
     <string name="b_close">داخستن</string>
-    <string name="b_plus_title">سطور پلەس</string>
-    <string name="b_plus_body">«%1$s» تایبەتمەندییەکی سطور پلەسە. بە بەشداریکردن دەکرێتەوە.</string>
     <string name="b_a11y_preset">دۆخی بینینی لاواز</string>
     <string name="b_a11y_preset_sub">فۆنتی بزوێنی گەورە، قەبارەی 1.5×، بۆشایی فراوانتر و جیاوازیی ڕەنگی بەرز</string>
     <string name="b_high_contrast">جیاوازیی ڕەنگی بەرز</string>

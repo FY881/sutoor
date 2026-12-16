@@ -23,4 +23,10 @@
     <string name="g_air_privacy">Só esta resposta, o motivo e sua nota são enviados, nunca o livro ou sua seleção. Uma cópia fica neste dispositivo.</string>
     <string name="g_air_thanks">Obrigado, denunciado.</string>
     <string name="g_air_saved">Denúncia salva neste dispositivo.</string>
+    <string name="theme_paper">Papel e tinta (padrão)</string>
+    <string name="glass_effects">Efeitos de vidro</string>
+    <string name="glass_effects_sub">Desfoque e refração atrás de menus e barras. Automático só liga em aparelhos potentes; a página de leitura nunca fica desfocada.</string>
+    <string name="glass_auto">Automático</string>
+    <string name="glass_on">Ligado</string>
+    <string name="glass_off">Desligado</string>
 </resources>

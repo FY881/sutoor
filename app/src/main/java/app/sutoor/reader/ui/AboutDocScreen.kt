@@ -50,8 +50,9 @@ fun AboutDocScreen(bookId: Long, onBack: () -> Unit, onRead: (Book) -> Unit, act
     val changes by app.repo.changes.collectAsState()
     val collections by app.repo.collections.collectAsState()
     val b = books.firstOrNull { it.id == bookId } ?: run { LaunchedEffect(Unit) { onBack() }; return }
-    val anns = remember(changes, bookId) { app.repo.annotations(bookId) }
-    val cols = remember(collections, changes) { app.repo.collectionsOf(bookId).mapNotNull { id -> collections.firstOrNull { it.id == id }?.name } }
+    val anns by rememberIo(emptyList<app.sutoor.reader.data.Annotation>(), changes, bookId) { app.repo.annotations(bookId) } // v1.1: off the main thread
+    val colIds by rememberIo(emptySet<Long>(), changes, bookId) { app.repo.collectionsOf(bookId) }
+    val cols = remember(collections, colIds) { colIds.mapNotNull { id -> collections.firstOrNull { it.id == id }?.name } }
     var edit by remember { mutableStateOf(startEditing) }
     var tagsSheet by remember { mutableStateOf(false) } // [track-a] #10
     var review by remember { mutableStateOf(false) }

@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">پالت Okabe–Ito با یک نماد برای هر رنگ، تا معنا هرگز فقط به رنگ وابسته نباشد</string>
     <string name="b_export_title">برون‌بری یادداشت‌ها</string>
     <string name="b_export_sub">TXT، Markdown، HTML، PDF، DOCX، Obsidian، Notion، Anki</string>
-    <string name="b_export_plus">برون‌بری PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">برون‌بری ناموفق بود</string>
     <string name="b_fmt_txt">متن ساده (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">باز کردن</string>
     <string name="b_cancel">لغو</string>
     <string name="b_close">بستن</string>
-    <string name="b_plus_title">سطور پلاس</string>
-    <string name="b_plus_body">«%1$s» از ویژگی‌های سطور پلاس است و با اشتراک باز می‌شود.</string>
     <string name="b_a11y_preset">حالت کم‌بینایی</string>
     <string name="b_a11y_preset_sub">قلم با حرکه‌های درشت، اندازهٔ ۱٫۵ برابر، فاصلهٔ بیشتر و کنتراست بالا</string>
     <string name="b_high_contrast">کنتراست بالا</string>

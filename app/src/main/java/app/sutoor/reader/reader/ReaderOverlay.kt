@@ -127,7 +127,11 @@ fun ReaderOverlay(h: ReaderHost, initialPanel: ReaderPanel = ReaderPanel.NONE, i
 
         if (panel == ReaderPanel.SETTINGS) {
             Box(Modifier.fillMaxSize().padding(top = topH).clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) { panel = ReaderPanel.NONE })
-            ReaderSettingsCard(h, Modifier.align(Alignment.TopEnd).padding(top = (topH - 4.dp).coerceAtLeast(0.dp), end = 8.dp, start = 40.dp)) { panel = ReaderPanel.NONE; h.openGeneralSettings() }
+            // v1.1 (Omar recording 2026-12-14): the card was cut off by the navigation bar on tablets. It now stays inside the
+            // safe area (nav bar + cutout) with a bottom margin; its body scrolls (ReaderSettingsCard) when taller.
+            ReaderSettingsCard(h, Modifier.align(Alignment.TopEnd)
+                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.displayCutout))
+                .padding(top = (topH - 4.dp).coerceAtLeast(0.dp), end = 8.dp, start = 40.dp, bottom = 12.dp)) { panel = ReaderPanel.NONE; h.openGeneralSettings() }
         }
         if (panel == ReaderPanel.SEARCH) CompositionLocalProvider(LocalGlassColors provides chromeColors) { SearchPanel(h, chromeTint) { panel = ReaderPanel.NONE; h.clearSearch() } }
         if (panel == ReaderPanel.NAV) NavScreen(h, navTab, onTab = { navTab = it }) { panel = ReaderPanel.NONE }

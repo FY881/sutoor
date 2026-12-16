@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">Okabe–Ito رنگ پیلیٹ، ہر رنگ کے ساتھ ایک علامت، تاکہ مطلب صرف رنگ پر منحصر نہ ہو</string>
     <string name="b_export_title">نوٹس ایکسپورٹ کریں</string>
     <string name="b_export_sub">TXT، Markdown، HTML، PDF، DOCX، Obsidian، Notion، Anki</string>
-    <string name="b_export_plus">PDF/DOCX/Obsidian/Notion/Anki ایکسپورٹ</string>
     <string name="b_export_failed">ایکسپورٹ ناکام</string>
     <string name="b_fmt_txt">سادہ متن (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">کھولیں</string>
     <string name="b_cancel">منسوخ کریں</string>
     <string name="b_close">بند کریں</string>
-    <string name="b_plus_title">سطور پلس</string>
-    <string name="b_plus_body">“%1$s” سطور پلس کی خصوصیت ہے۔ یہ سبسکرپشن سے کھلتی ہے۔</string>
     <string name="b_a11y_preset">کم بینائی موڈ</string>
     <string name="b_a11y_preset_sub">بڑے اعراب والا فونٹ، 1.5× سائز، زیادہ فاصلہ اور ہائی کنٹراسٹ</string>
     <string name="b_high_contrast">ہائی کنٹراسٹ</string>

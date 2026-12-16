@@ -23,4 +23,10 @@
     <string name="g_air_privacy">Hanya jawaban ini, alasan, dan catatanmu yang dikirim, tidak pernah buku atau teks pilihanmu. Salinannya tetap di perangkat ini.</string>
     <string name="g_air_thanks">Terima kasih, sudah dilaporkan.</string>
     <string name="g_air_saved">Laporan disimpan di perangkat ini.</string>
+    <string name="theme_paper">Kertas &amp; tinta (default)</string>
+    <string name="glass_effects">Efek kaca</string>
+    <string name="glass_effects_sub">Buram dan refraksi di balik menu dan bilah. Otomatis hanya menyalakannya di perangkat bertenaga; halaman baca tidak pernah diburamkan.</string>
+    <string name="glass_auto">Otomatis</string>
+    <string name="glass_on">Aktif</string>
+    <string name="glass_off">Nonaktif</string>
 </resources>

@@ -23,4 +23,10 @@
     <string name="g_air_privacy">נשלחים רק התשובה, הסיבה וההערה שלך, אף פעם לא הספר או הטקסט שבחרת. עותק נשאר במכשיר הזה.</string>
     <string name="g_air_thanks">תודה, דווח.</string>
     <string name="g_air_saved">הדיווח נשמר במכשיר הזה.</string>
+    <string name="theme_paper">נייר ודיו (ברירת מחדל)</string>
+    <string name="glass_effects">אפקטי זכוכית</string>
+    <string name="glass_effects_sub">טשטוש ושבירת אור מאחורי תפריטים וסרגלים. «אוטומטי» מפעיל רק במכשירים חזקים; דף הקריאה לעולם לא מטושטש.</string>
+    <string name="glass_auto">אוטומטי</string>
+    <string name="glass_on">מופעל</string>
+    <string name="glass_off">כבוי</string>
 </resources>

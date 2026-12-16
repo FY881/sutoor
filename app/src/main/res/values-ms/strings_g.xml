@@ -23,4 +23,10 @@
     <string name="g_air_privacy">Hanya jawapan ini, sebab dan nota anda dihantar, bukan buku atau teks pilihan anda. Salinan kekal pada peranti ini.</string>
     <string name="g_air_thanks">Terima kasih, telah dilaporkan.</string>
     <string name="g_air_saved">Laporan disimpan pada peranti ini.</string>
+    <string name="theme_paper">Kertas &amp; dakwat (lalai)</string>
+    <string name="glass_effects">Kesan kaca</string>
+    <string name="glass_effects_sub">Kabur dan biasan di belakang menu dan bar. Auto hanya menghidupkannya pada peranti berkuasa; halaman bacaan tidak pernah dikaburkan.</string>
+    <string name="glass_auto">Auto</string>
+    <string name="glass_on">Hidup</string>
+    <string name="glass_off">Mati</string>
 </resources>

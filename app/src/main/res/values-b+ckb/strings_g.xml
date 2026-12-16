@@ -23,4 +23,10 @@
     <string name="g_air_privacy">تەنها ئەم وەڵامە، هۆکار و تێبینییەکەت دەنێردرێن، هەرگیز کتێبەکە یان دەقی هەڵبژێردراو نا. کۆپییەک لەسەر ئەم ئامێرە دەمێنێتەوە.</string>
     <string name="g_air_thanks">سوپاس، ڕاپۆرت کرا.</string>
     <string name="g_air_saved">ڕاپۆرتەکە لەسەر ئەم ئامێرە پاشەکەوت کرا.</string>
+    <string name="theme_paper">کاغەز و مەرەکەب (بنەڕەتی)</string>
+    <string name="glass_effects">کاریگەرییەکانی شووشە</string>
+    <string name="glass_effects_sub">لێڵی و شکانەوە لە پشت مێنیو و شریتەکان. «خۆکار» تەنها لە ئامێرە بەهێزەکان کاری پێدەکات؛ لاپەڕەی خوێندنەوە هەرگیز لێڵ ناکرێت.</string>
+    <string name="glass_auto">خۆکار</string>
+    <string name="glass_on">کارا</string>
+    <string name="glass_off">ناکارا</string>
 </resources>

@@ -2,6 +2,8 @@ package app.sutoor.reader.ui
 
 import app.sutoor.reader.integration.DeepLinks
 import app.sutoor.reader.modes.ModeController
+import app.sutoor.reader.StartupRules
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 import app.sutoor.reader.privacy.ui.TrackAGate
 import android.content.Intent
@@ -66,7 +68,11 @@ class MainActivity : AppCompatActivity() {
     private val deleteBook = mutableStateOf<Book?>(null)
     private val supportOpen = mutableStateOf(false)
 
+    /** v1.1: set when this activity opened the reader, so the next onResume (back from the book) skips the storage rescan. */
+    private var openedReader = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen() // v1.1: SplashScreen API (paper/ink + logo), no white flash
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         hasAccess.value = app.library.hasAllFilesAccess()
@@ -133,7 +139,14 @@ class MainActivity : AppCompatActivity() {
         TrackAGate.onResume(this) // [track-a] #128 app lock
         hasAccess.value = app.library.hasAllFilesAccess()
         Remote.refreshIfStale(this) // [track-f] remote config (cached, fail-open, no-op until a backend URL is set)
-        if (app.prefs.onboarded && app.prefs.app.value.autoScan) rescan()
+        // v1.1 (Omar recording 2026-12-14): a full storage walk ran on EVERY resume, including each return from a book,
+        // and competed with the first frame. Now: skipped when coming back from the reader or within 60 s of the last scan,
+        // and started only after the next frame is drawn.
+        val fromReader = openedReader; openedReader = false
+        if (app.prefs.onboarded && app.prefs.app.value.autoScan &&
+            StartupRules.shouldAutoRescan(android.os.SystemClock.elapsedRealtime(), app.lastScanAt, fromReader)) {
+            android.view.Choreographer.getInstance().postFrameCallback { window.decorView.post { if (!isFinishing) rescan() } }
+        }
     }
 
     private fun applyFullscreen(on: Boolean) {
@@ -180,6 +193,7 @@ class MainActivity : AppCompatActivity() {
         if (b.missing) { Toast.makeText(this, R.string.file_missing, Toast.LENGTH_LONG).show(); return }
         if (b.inTrash) app.repo.restore(listOf(b.id))
         val i = ReaderActivity.intent(this, b.id, locator)
+        openedReader = true
         if (app.prefs.app.value.multiDoc) i.addFlags(Intent.FLAG_ACTIVITY_NEW_DOCUMENT or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
         startActivity(i)
     }

@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">Palet Okabe–Ito dengan simbol untuk setiap warna, sehingga makna tidak pernah hanya bergantung pada warna</string>
     <string name="b_export_title">Ekspor catatan</string>
     <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
-    <string name="b_export_plus">Ekspor PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">Ekspor gagal</string>
     <string name="b_fmt_txt">Teks biasa (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">Buka</string>
     <string name="b_cancel">Batal</string>
     <string name="b_close">Tutup</string>
-    <string name="b_plus_title">Sutoor Plus</string>
-    <string name="b_plus_body">“%1$s” adalah fitur Sutoor Plus. Fitur ini terbuka dengan berlangganan.</string>
     <string name="b_a11y_preset">Mode penglihatan rendah</string>
     <string name="b_a11y_preset_sub">Font harakat besar, ukuran 1,5×, spasi lebih lebar, dan kontras tinggi</string>
     <string name="b_high_contrast">Kontras tinggi</string>

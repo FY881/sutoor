@@ -6,11 +6,6 @@
     <string name="d_tab_listen">شنیدن</string>
     <string name="d_tab_ai">هوش مصنوعی</string>
     <string name="d_tab_audiobooks">کتاب‌های صوتی</string>
-    <string name="d_plus">سطور پلاس</string>
-    <string name="d_plus_badge">پلاس</string>
-    <string name="d_plus_debug">فعال کردن پلاس برای آزمایش (فقط نسخهٔ توسعه)</string>
-    <string name="d_plus_note">هنوز پرداخت درون‌برنامه‌ای در کار نیست. هر چه رایگان است، برای همیشه رایگان می‌ماند.</string>
-    <string name="d_plus_only">این از ویژگی‌های سطور پلاس است</string>
     <string name="d_today">امروز</string>
     <string name="d_minutes_n">%d دقیقه</string>
     <string name="d_pages_n">%d صفحه</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">نخست کلید خودتان را در تنظیمات بیفزایید.</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">سرور سطور هنوز راه‌اندازی نشده است — از کلید خودتان استفاده کنید.</string>
     <string name="d_ai_refused_QUOTA">دفعات امروز تمام شد. فردا تمدید می‌شود، یا از کلید خودتان استفاده کنید.</string>
-    <string name="d_ai_refused_PLUS_ONLY">این از ویژگی‌های سطور پلاس است.</string>
     <string name="d_ai_refused_OFFLINE">اتصال برقرار نیست (یا حالت آفلاین روشن است).</string>
     <string name="d_ai_error">پاسخی دریافت نشد: %s</string>
     <string name="d_ai_no_hits">چیزی در کتاب به این پرسش پاسخ نمی‌دهد.</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d نقطهٔ همگام‌سازی</string>
     <string name="d_ab_sync_note">آزمایشی: نقاط همگام‌سازی دستی و درون‌یابی خطی برای جابه‌جایی میان شنیدن و خواندن.</string>
     <string name="d_ab_open_text">باز کردن در کتاب</string>
-    <string name="d_ab_bg_plus">پخش کتاب صوتی در پس‌زمینه ویژهٔ Plus است؛ نسخهٔ رایگان تا وقتی برنامه باز است پخش می‌کند.</string>
     <string name="d_widget_continue">ادامهٔ خواندن</string>
     <string name="d_widget_streak">روزهای پیاپی</string>
     <string name="d_widget_quote">نقل‌قول روز</string>

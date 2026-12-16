@@ -6,11 +6,6 @@
     <string name="d_tab_listen">Mendengarkan</string>
     <string name="d_tab_ai">AI</string>
     <string name="d_tab_audiobooks">Buku audio</string>
-    <string name="d_plus">Sutoor Plus</string>
-    <string name="d_plus_badge">Plus</string>
-    <string name="d_plus_debug">Aktifkan Plus untuk pengujian (khusus versi pengembang)</string>
-    <string name="d_plus_note">Belum ada pembayaran dalam aplikasi. Yang gratis tetap gratis selamanya.</string>
-    <string name="d_plus_only">Ini fitur Sutoor Plus</string>
     <string name="d_today">Hari ini</string>
     <string name="d_minutes_n">%d mnt</string>
     <string name="d_pages_n">%d halaman</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">Tambahkan kunci Anda sendiri di pengaturan terlebih dahulu.</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">Server Sutoor belum aktif — gunakan kunci Anda sendiri.</string>
     <string name="d_ai_refused_QUOTA">Jatah hari ini sudah habis. Diperbarui besok, atau gunakan kunci Anda sendiri.</string>
-    <string name="d_ai_refused_PLUS_ONLY">Ini fitur Sutoor Plus.</string>
     <string name="d_ai_refused_OFFLINE">Tidak ada koneksi (atau mode offline aktif).</string>
     <string name="d_ai_error">Tidak dapat memperoleh jawaban: %s</string>
     <string name="d_ai_no_hits">Tidak ada isi buku yang menjawab ini.</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d titik sinkron</string>
     <string name="d_ab_sync_note">Eksperimental: titik sinkron manual + interpolasi linear untuk beralih antara mendengarkan dan membaca.</string>
     <string name="d_ab_open_text">Buka di buku</string>
-    <string name="d_ab_bg_plus">Pemutaran buku audio di latar belakang tersedia di Plus; versi gratis memutar selama aplikasi terbuka.</string>
     <string name="d_widget_continue">Lanjutkan membaca</string>
     <string name="d_widget_streak">Rangkaian</string>
     <string name="d_widget_quote">Kutipan hari ini</string>

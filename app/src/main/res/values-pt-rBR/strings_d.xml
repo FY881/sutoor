@@ -6,11 +6,6 @@
     <string name="d_tab_listen">Audição</string>
     <string name="d_tab_ai">IA</string>
     <string name="d_tab_audiobooks">Audiolivros</string>
-    <string name="d_plus">Sutoor Plus</string>
-    <string name="d_plus_badge">Plus</string>
-    <string name="d_plus_debug">Ativar o Plus para testes (só na versão de desenvolvimento)</string>
-    <string name="d_plus_note">Ainda não há pagamento no app. O que é grátis continua grátis para sempre.</string>
-    <string name="d_plus_only">Este é um recurso do Sutoor Plus</string>
     <string name="d_today">Hoje</string>
     <string name="d_minutes_n">%d min</string>
     <string name="d_pages_n">%d páginas</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">Primeiro adicione sua própria chave nas configurações.</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">O servidor do Sutoor ainda não está no ar — use sua própria chave.</string>
     <string name="d_ai_refused_QUOTA">Os usos de hoje acabaram. Eles se renovam amanhã, ou use sua própria chave.</string>
-    <string name="d_ai_refused_PLUS_ONLY">Este é um recurso do Sutoor Plus.</string>
     <string name="d_ai_refused_OFFLINE">Sem conexão (ou o modo offline está ativado).</string>
     <string name="d_ai_error">Não foi possível obter uma resposta: %s</string>
     <string name="d_ai_no_hits">Nada no livro responde a isso.</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d pontos de sincronia</string>
     <string name="d_ab_sync_note">Experimental: pontos de sincronia manuais + interpolação linear para alternar entre ouvir e ler.</string>
     <string name="d_ab_open_text">Abrir no livro</string>
-    <string name="d_ab_bg_plus">Ouvir audiolivros em segundo plano é Plus; na versão gratuita, toca enquanto o app está aberto.</string>
     <string name="d_widget_continue">Continuar lendo</string>
     <string name="d_widget_streak">Sequência</string>
     <string name="d_widget_quote">Citação do dia</string>

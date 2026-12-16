@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">Her renk için bir simge içeren Okabe–Ito paleti; böylece anlam asla yalnızca renge bağlı kalmaz</string>
     <string name="b_export_title">Notları dışa aktar</string>
     <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
-    <string name="b_export_plus">PDF/DOCX/Obsidian/Notion/Anki dışa aktarma</string>
     <string name="b_export_failed">Dışa aktarma başarısız oldu</string>
     <string name="b_fmt_txt">Düz metin (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">Aç</string>
     <string name="b_cancel">İptal</string>
     <string name="b_close">Kapat</string>
-    <string name="b_plus_title">Sutoor Plus</string>
-    <string name="b_plus_body">“%1$s” bir Sutoor Plus özelliğidir. Abonelikle kilidi açılır.</string>
     <string name="b_a11y_preset">Az görme modu</string>
     <string name="b_a11y_preset_sub">Büyük harekeli yazı tipi, 1,5× boyut, daha geniş aralık ve yüksek kontrast</string>
     <string name="b_high_contrast">Yüksek kontrast</string>

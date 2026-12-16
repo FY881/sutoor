@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">Okabe–Ito-Palette mit einem Symbol pro Farbe, damit die Bedeutung nie nur an der Farbe hängt</string>
     <string name="b_export_title">Notizen exportieren</string>
     <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
-    <string name="b_export_plus">Export als PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">Export fehlgeschlagen</string>
     <string name="b_fmt_txt">Reiner Text (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">Öffnen</string>
     <string name="b_cancel">Abbrechen</string>
     <string name="b_close">Schließen</string>
-    <string name="b_plus_title">Sutoor Plus</string>
-    <string name="b_plus_body">„%1$s“ ist eine Sutoor-Plus-Funktion. Sie wird mit einem Abo freigeschaltet.</string>
     <string name="b_a11y_preset">Sehbehinderten-Modus</string>
     <string name="b_a11y_preset_sub">Schrift mit großen Vokalzeichen, 1,5-fache Größe, weitere Abstände und hoher Kontrast</string>
     <string name="b_high_contrast">Hoher Kontrast</string>

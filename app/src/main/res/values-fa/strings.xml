@@ -351,7 +351,7 @@
     <string name="theme_light">روشن</string>
     <string name="theme_note">رنگ‌های پویا به Android 12 یا بالاتر نیاز دارند</string>
     <string name="theme_system">سیستم</string>
-    <string name="theme_teal">شیشهٔ آبی نفتی (پیش‌فرض)</string>
+    <string name="theme_teal">شیشهٔ آبی نفتی</string>
     <string name="timer_min">%1$d دقیقه</string>
     <string name="timer_off">خاموش</string>
     <string name="title">عنوان</string>

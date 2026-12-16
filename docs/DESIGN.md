@@ -5,7 +5,8 @@ Package: `app/src/main/java/app/sutoor/reader/ui/glass/` (all reusable; screens 
 ## Themes (Settings → App theme)
 | id | What | Notes |
 |---|---|---|
-| `teal` (default) | **ReadEra petrol-teal palette under real glass** | bars #005C75 (66% glass), page/mesh bg #051E25, list bg #022B31, cards #002E36, accent amber **#FFC107**; alt accent = Sutoor amber #E09F3E (Settings → Accent) |
+| `paper` (default, v1.1) | **Paper & Ink** — solid paper surfaces, ink text, follows the system day/night | see «v1.1 — Paper & Ink» below |
+| `teal` | **ReadEra petrol-teal palette under real glass** | bars #005C75 (66% glass), page/mesh bg #051E25, list bg #022B31, cards #002E36, accent amber **#FFC107**; alt accent = Sutoor amber #E09F3E (Settings → Accent) |
 | `classic` | **"ReadEra classic"** — same palette, **flat** | `GlassColors.flat = true`: solid fills, no blur/refraction/rim/grain/gradient mesh, tiny shadows |
 | `system` / `light` / `dark` | Sutoor ink-teal #0F4C5C + amber #E09F3E glass, light or dark | dynamic colour (Material You) only applies here |
 
@@ -61,3 +62,37 @@ Colour modes: ReadEra's 7 first (Day, Night, Night contrast, **Sepia = default**
 - Paparazzi / layoutlib (`com.android.tools.layoutlib:layoutlib-runtime` 17.0.3): `-linux` classifier is x86_64 only (`-linux-arm64` 404).
 - Emulator: needs KVM; none.
 Ways forward: run `./gradlew :app:recordRoborazziDebug` on any x86_64 Linux/macOS machine or GitHub Actions `ubuntu-latest` (Roborazzi 1.76.0 + Robolectric 4.17, both Apache-2.0/MIT), or take device screenshots via `adb exec-out screencap -p`. Not wired into the build yet so the current build stays green on this arm64 box.
+
+## v1.1 — «Paper & Ink» (2026-12-15)
+
+The calm default. A book app should feel like paper, not like a glass dashboard, and it has to stay smooth on a 3 GB
+tablet (Omar's rc3 recording, 2026-12-14).
+
+**Palette** (`GlassTheme.kt` → `PaperInk`, `PaperLight`, `PaperNight`, `paperInk(dark, glass)`):
+
+| Token | Day | Night |
+|---|---|---|
+| page / bars (`meshBase`, `barTint`) | paper `#F7F3EA` | ink night `#15181B` |
+| cards, sheets (`tint`, `tintStrong`) | sheet `#FFFDF8` | `#1F2327` |
+| text | ink `#1D2327` (64 % / 40 % secondary / tertiary) | warm `#ECE7DC` |
+| accent / accent2 | Sutoor ink `#0F4C5C` / amber `#E09F3E` | ink light `#8ED0DE` / amber light `#FFC27A` |
+| separators, shadow | ink 10 %, ink 12 % | white 8 %, black 40 % |
+
+- Day/night follows the system (`isSystemInDarkTheme()`); the reader still forces the chrome to its page colour mode.
+- `flat = true`: no blur, refraction, rim light, grain or gradient mesh. **Glass appears only when Settings → «تأثيرات
+  زجاجية» is On** (`GlassEffects.mode == ON`): then `paperInk(dark, glass = true)` keeps the same paper/ink colours on
+  real glass surfaces. Auto/Off keep Paper & Ink solid. The reading page is never blurred in any mode.
+- Dynamic colour (Android 12+) can recolour the accent, as with `system`/`light`/`dark`.
+
+**Rhythm and touch.** 8 dp grid (screen padding 16, card padding 16/8, gaps 8/12/16). Every settings row is a 48 dp
+touch target: `NavRow`, `GlassSwitchRow`, `RadioRow`, the drawer rows, the glass-effects row.
+
+**Migration.** One time (`AppThemeMigration`, prefs flag `a_theme_v11`): a stored `teal` (the old default) becomes
+`paper`. Every other choice (classic, light, dark, system, the 24 design themes, custom, seasonal) is kept, and `teal`
+stays selectable as «بترولي زجاجي». No theme or feature was removed; `TrackEDesignTest` (24 themes) still passes.
+
+**Library on tablets.** Compact covers (`LibraryLayout.gridCoverMinDp` 96 dp on ≥ 600 dp, 104 dp on phones), list
+views in 2–3 columns instead of one stretched card, smaller covers in the Full card (72×104 dp on tablets), a calm
+permanent side list (264 dp, hairline edge, no floating shadow) in two-pane layouts, and the selection ring always laid
+out (transparent when off) so a selected card keeps its size. The amber indeterminate scan line under the title bar is
+replaced by a small spinner beside the actions.

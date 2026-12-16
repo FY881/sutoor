@@ -6,11 +6,6 @@
     <string name="d_tab_listen">گوێگرتن</string>
     <string name="d_tab_ai">AI</string>
     <string name="d_tab_audiobooks">کتێبە دەنگییەکان</string>
-    <string name="d_plus">سطور پلەس</string>
-    <string name="d_plus_badge">پلەس</string>
-    <string name="d_plus_debug">چالاککردنی پلەس بۆ تاقیکردنەوە (تەنها وەشانی گەشەپێدەر)</string>
-    <string name="d_plus_note">هێشتا پارەدان لەناو ئەپەکەدا نییە. ئەوەی بەخۆڕاییە بۆ هەمیشە بەخۆڕایی دەمێنێتەوە.</string>
-    <string name="d_plus_only">ئەمە تایبەتمەندییەکی سطور پلەسە</string>
     <string name="d_today">ئەمڕۆ</string>
     <string name="d_minutes_n">%d خولەک</string>
     <string name="d_pages_n">%d لاپەڕە</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">سەرەتا کلیلی خۆت لە ڕێکخستنەکان زیاد بکە.</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">ڕاژەکاری سطور هێشتا کارا نییە — کلیلی خۆت بەکاربهێنە.</string>
     <string name="d_ai_refused_QUOTA">بەکارهێنانەکانی ئەمڕۆ تەواو بوون. سبەی نوێ دەبنەوە، یان کلیلی خۆت بەکاربهێنە.</string>
-    <string name="d_ai_refused_PLUS_ONLY">ئەمە تایبەتمەندییەکی سطور پلەسە.</string>
     <string name="d_ai_refused_OFFLINE">پەیوەندی نییە (یان دۆخی بێ هێڵ چالاکە).</string>
     <string name="d_ai_error">نەتوانرا وەڵام وەربگیرێت: %s</string>
     <string name="d_ai_no_hits">هیچ شتێک لە کتێبەکەدا وەڵامی ئەمە ناداتەوە.</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d خاڵی هاوکاتکردن</string>
     <string name="d_ab_sync_note">تاقیکاری: خاڵی هاوکاتکردنی دەستی + خەمڵاندنی هێڵی بۆ گۆڕین لە نێوان گوێگرتن و خوێندنەوە.</string>
     <string name="d_ab_open_text">لە کتێبەکەدا بیکەرەوە</string>
-    <string name="d_ab_bg_plus">لێدانی کتێبی دەنگی لە پاشبنەمادا تایبەتە بە Plus؛ وەشانی بەخۆڕایی کاتێک ئەپەکە کراوەیە لێدەدات.</string>
     <string name="d_widget_continue">بەردەوامبوون لە خوێندنەوە</string>
     <string name="d_widget_streak">زنجیرە</string>
     <string name="d_widget_quote">وتەی ڕۆژ</string>

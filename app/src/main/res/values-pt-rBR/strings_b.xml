@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">Paleta Okabe–Ito com um símbolo por cor, para que o significado nunca dependa só da cor</string>
     <string name="b_export_title">Exportar notas</string>
     <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
-    <string name="b_export_plus">Exportação em PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">Falha na exportação</string>
     <string name="b_fmt_txt">Texto simples (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">Abrir</string>
     <string name="b_cancel">Cancelar</string>
     <string name="b_close">Fechar</string>
-    <string name="b_plus_title">Sutoor Plus</string>
-    <string name="b_plus_body">“%1$s” é um recurso do Sutoor Plus. Ele é liberado com uma assinatura.</string>
     <string name="b_a11y_preset">Modo baixa visão</string>
     <string name="b_a11y_preset_sub">Fonte com harakat grandes, tamanho 1,5×, espaçamento maior e alto contraste</string>
     <string name="b_high_contrast">Alto contraste</string>

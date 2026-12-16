@@ -16,10 +16,16 @@ class ReleaseHardeningTest {
     /** "1.0.0-rcN" ⇒ versionCode 100 + N (rc3 = 103; never back to rc1's 100). Final "1.0.0" must be ≥ 110. */
     @Test fun versionCodeMatchesName() {
         val name = BuildConfig.VERSION_NAME.removeSuffix("-dev")
-        val m = Regex("""^1\.0\.0(?:-rc(\d+))?$""").matchEntire(name) ?: return fail("unexpected versionName $name")
-        val rc = m.groupValues[1].toIntOrNull()
-        if (rc != null) assertEquals(100 + rc, BuildConfig.VERSION_CODE) else assertTrue(BuildConfig.VERSION_CODE >= 110)
-        assertTrue(BuildConfig.VERSION_CODE >= 103)
+        // 1.0.0-rcN => 100 + N; 1.0.0 final >= 110; later releases X.Y.Z => X*100 + Y*10 + Z (1.1.0 => 110)
+        Regex("""^1\.0\.0(?:-rc(\d+))?$""").matchEntire(name)?.let { m ->
+            val rc = m.groupValues[1].toIntOrNull()
+            if (rc != null) assertEquals(100 + rc, BuildConfig.VERSION_CODE) else assertTrue(BuildConfig.VERSION_CODE >= 110)
+            return
+        }
+        val m = Regex("""^(\d+)\.(\d+)\.(\d+)$""").matchEntire(name) ?: return fail("unexpected versionName $name")
+        val (x, y, z) = m.destructured
+        assertEquals(x.toInt() * 100 + y.toInt() * 10 + z.toInt(), BuildConfig.VERSION_CODE)
+        assertTrue(BuildConfig.VERSION_CODE >= 110)
     }
 
     @Test fun offlineModeCutsBackendWithoutReflection() {

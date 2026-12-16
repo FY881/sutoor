@@ -351,7 +351,7 @@
     <string name="theme_light">ライト</string>
     <string name="theme_note">ダイナミックカラーには Android 12 以降が必要です</string>
     <string name="theme_system">システム</string>
-    <string name="theme_teal">ペトロールブルーのガラス（デフォルト）</string>
+    <string name="theme_teal">ペトロールブルーのガラス</string>
     <string name="timer_min">%1$d 分</string>
     <string name="timer_off">オフ</string>
     <string name="title">タイトル</string>

@@ -350,7 +350,7 @@
     <string name="theme_light">Light</string>
     <string name="theme_note">Dynamic colours need Android 12+</string>
     <string name="theme_system">System</string>
-    <string name="theme_teal">Teal glass (default)</string>
+    <string name="theme_teal">Teal glass</string>
     <string name="timer_min">%1$d min</string>
     <string name="timer_off">Off</string>
     <string name="title">Title</string>

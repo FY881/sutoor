@@ -9,7 +9,7 @@
     <!-- [track-e] optional quote-of-the-day notification (#148), asked only when the user turns it on -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <!-- [track-d] AI (own key / Sutoor proxy), background read-aloud + audiobooks (Plus), media notification -->
+    <!-- [track-d] AI (own key / Sutoor proxy), background read-aloud + audiobooks, media notification -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
     <uses-permission android:name="android.permission.WAKE_LOCK"/>
@@ -28,13 +28,13 @@
         android:name=".SutoorApp"
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:allowBackup="true"
         android:requestLegacyExternalStorage="true"
         android:localeConfig="@xml/locales_config"
         android:theme="@style/Theme.Sutoor">
-        <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTask"
+        <activity android:name=".ui.MainActivity" android:exported="true" android:launchMode="singleTask" android:theme="@style/Theme.Sutoor.Starting"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden">
             <!-- [track-e] MAIN/LAUNCHER moved to the icon activity-aliases below (#139) -->
             <!-- [integrator] #89 links from exported notes: sutoor://open?book=<id>&amp;ann=<id> -->
@@ -92,7 +92,7 @@
         </activity>
         <!-- [track-e] #139 launcher icon variants: exactly one alias is enabled (ui/design/AppIcons.kt) -->
         <activity-alias android:name="app.sutoor.reader.IconOriginal" android:targetActivity=".ui.MainActivity" android:exported="true"
-            android:enabled="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher">
+            android:enabled="true" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
         </activity-alias>
         <activity-alias android:name="app.sutoor.reader.IconPetrol" android:targetActivity=".ui.MainActivity" android:exported="true"

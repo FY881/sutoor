@@ -14,6 +14,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -80,14 +81,20 @@ fun GlassBox(label: String?, modifier: Modifier = Modifier, content: @Composable
 @Composable
 fun <T> GlassDropdown(label: String, value: T, options: List<T>, text: @Composable (T) -> String, onSelect: (T) -> Unit, modifier: Modifier = Modifier, leading: (@Composable (T) -> Unit)? = null) {
     var open by remember { mutableStateOf(false) }
+    var anchorW by remember { mutableIntStateOf(0) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
     GlassBox(label, modifier) {
-        Box {
+        // v1.1 (Omar recording 2026-12-14): the menu is anchored under its field, as wide as it, and scrolls when long
+        // (it used to open at the card's edge and run past the screen inside the PDF settings card).
+        Box(Modifier.onSizeChanged { anchorW = it.width }) {
             Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable(role = Role.DropdownList) { open = true }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 leading?.invoke(value)
                 Text(text(value), style = Glass.type.body, color = Glass.colors.text, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Icon(Icons.Default.ArrowDropDown, null, tint = Glass.colors.textSecondary)
             }
-            GlassMenu(open, { open = false }) {
+            GlassMenu(open, { open = false },
+                modifier = Modifier.then(if (anchorW > 0) Modifier.widthIn(min = with(density) { anchorW.toDp() }) else Modifier).heightIn(max = 360.dp),
+                offset = androidx.compose.ui.unit.DpOffset(0.dp, 4.dp)) {
                 options.forEach { o -> GlassMenuItem(text(o), { open = false; onSelect(o) }, checked = o == value) }
             }
         }
@@ -111,7 +118,7 @@ fun GlassStepperBox(label: String, value: String, onMinus: () -> Unit, onPlus: (
 @Composable
 fun GlassSwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, subtitle: String? = null, enabled: Boolean = true) {
     val c = Glass.colors
-    Row(modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).clickable(enabled = enabled, role = Role.Switch) { onChange(!checked) }.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(enabled = enabled, role = Role.Switch) { onChange(!checked) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) { // v1.1: 48 dp target
         Column(Modifier.weight(1f)) {
             Text(label, style = Glass.type.body, color = if (enabled) c.text else c.textTertiary)
             subtitle?.let { Text(it, style = Glass.type.footnote, color = c.textSecondary) }

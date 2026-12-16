@@ -19,7 +19,7 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import kotlin.math.max
 
 /**
- * #30 Paper-curl page turn (Sutoor Plus): a snapshot of the old page is folded away from the outer edge, showing the
+ * #30 Paper-curl page turn: a snapshot of the old page is folded away from the outer edge, showing the
  * page behind it, with the turned flap mirrored on top and soft shadows along the fold. Pure Canvas (works on every
  * Android version; no AGSL needed), placed over the reader for the ~380 ms the animation lasts.
  */

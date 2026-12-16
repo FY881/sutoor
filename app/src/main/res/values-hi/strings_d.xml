@@ -6,11 +6,6 @@
     <string name="d_tab_listen">सुनना</string>
     <string name="d_tab_ai">AI</string>
     <string name="d_tab_audiobooks">ऑडियोबुक</string>
-    <string name="d_plus">Sutoor Plus</string>
-    <string name="d_plus_badge">Plus</string>
-    <string name="d_plus_debug">टेस्टिंग के लिए Plus चालू करें (सिर्फ़ डेवलपर बिल्ड)</string>
-    <string name="d_plus_note">अभी ऐप में कोई भुगतान नहीं है। जो मुफ़्त है, वह हमेशा मुफ़्त रहेगा।</string>
-    <string name="d_plus_only">यह Sutoor Plus की सुविधा है</string>
     <string name="d_today">आज</string>
     <string name="d_minutes_n">%d मिनट</string>
     <string name="d_pages_n">%d पेज</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">पहले सेटिंग में अपनी कुंजी जोड़ें।</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">Sutoor सर्वर अभी चालू नहीं है — अपनी कुंजी इस्तेमाल करें।</string>
     <string name="d_ai_refused_QUOTA">आज के उपयोग ख़त्म हो गए। ये कल फिर मिलेंगे, या अपनी कुंजी इस्तेमाल करें।</string>
-    <string name="d_ai_refused_PLUS_ONLY">यह Sutoor Plus की सुविधा है।</string>
     <string name="d_ai_refused_OFFLINE">कनेक्शन नहीं है (या ऑफ़लाइन मोड चालू है)।</string>
     <string name="d_ai_error">जवाब नहीं मिल सका: %s</string>
     <string name="d_ai_no_hits">किताब में इसका जवाब नहीं है।</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d सिंक पॉइंट</string>
     <string name="d_ab_sync_note">प्रायोगिक: सुनने और पढ़ने के बीच स्विच करने के लिए मैन्युअल सिंक पॉइंट + रैखिक इंटरपोलेशन।</string>
     <string name="d_ab_open_text">किताब में खोलें</string>
-    <string name="d_ab_bg_plus">बैकग्राउंड में ऑडियोबुक चलाना Plus में है; मुफ़्त वर्शन में ऐप खुला रहने तक ही चलता है।</string>
     <string name="d_widget_continue">पढ़ना जारी रखें</string>
     <string name="d_widget_streak">सिलसिला</string>
     <string name="d_widget_quote">आज का उद्धरण</string>

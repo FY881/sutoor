@@ -154,10 +154,10 @@ fun GlassSheet(onDismiss: () -> Unit, tint: Color? = null, skipPartiallyExpanded
 // ------------------------------------------------------------------------------------------------ menus & dialogs
 
 @Composable
-fun GlassMenu(expanded: Boolean, onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun GlassMenu(expanded: Boolean, onDismiss: () -> Unit, modifier: Modifier = Modifier, offset: androidx.compose.ui.unit.DpOffset = androidx.compose.ui.unit.DpOffset(0.dp, 0.dp), content: @Composable ColumnScope.() -> Unit) {
     val c = Glass.colors
     DropdownMenu(
-        expanded, onDismiss,
+        expanded, onDismiss, modifier = modifier, offset = offset,
         shape = RoundedCornerShape(22.dp),
         containerColor = c.tintStrong,
         tonalElevation = 0.dp, shadowElevation = 16.dp,

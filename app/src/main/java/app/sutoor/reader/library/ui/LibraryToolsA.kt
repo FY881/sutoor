@@ -348,7 +348,9 @@ fun BookListScreen(title: String, books: List<Book>, back: () -> Unit, onBook: (
 /** Cover from a local file (decoded once, small). */
 @Composable
 fun coil(path: String, modifier: Modifier) {
-    val bmp = remember(path) { runCatching { android.graphics.BitmapFactory.decodeFile(path, android.graphics.BitmapFactory.Options().apply { inSampleSize = 4 })?.asImageBitmap() }.getOrNull() }
+    // v1.1: decoded off the main thread at thumbnail size via the shared cover cache (was a main-thread decode in remember).
+    val wantPx = with(androidx.compose.ui.platform.LocalDensity.current) { app.sutoor.reader.ui.CoverImages.bucket(64.dp.roundToPx()) }
+    val bmp = androidx.compose.runtime.produceState(app.sutoor.reader.ui.CoverImages.any(path), path) { app.sutoor.reader.ui.CoverImages.load(path, wantPx)?.let { value = it } }.value
     if (bmp != null) androidx.compose.foundation.Image(bmp, null, modifier.clip(RoundedCornerShape(6.dp)), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
     else Box(modifier.clip(RoundedCornerShape(6.dp)).background(Glass.colors.tintThin))
 }

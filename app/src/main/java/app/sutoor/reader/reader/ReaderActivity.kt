@@ -174,18 +174,27 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
 
     private suspend fun onOpened() {
         val pub = publication
-        if (!repo.metaDone(book.id)) {
-            val cover = app.opener.saveCover(pub, book.id)
-            val authors = pub.metadata.authors.joinToString("، ") { it.name }.ifBlank { null }
-            repo.updateMeta(book.id, pub.metadata.title, authors, cover)
-        }
-        if (!repo.meta2Done(book.id)) {
-            val m = pub.metadata
-            val series = m.belongsToSeries.firstOrNull()
-            repo.updateMeta2(book.id, series?.name, series?.position?.toInt() ?: 0, m.description, m.languages.firstOrNull(), m.subjects.joinToString("، ") { it.name }.ifBlank { null })
-        }
-        book = repo.book(book.id) ?: book
+        // v1.1 (Omar recording 2026-12-14): the title is shown at once from the library row; first-open metadata (cover
+        // render + two library reloads) now runs on IO after the page is up instead of blocking the first frame.
         ui.title.value = book.title; ui.author.value = book.author.orEmpty(); ui.book.value = book
+        lifecycleScope.launch {
+            val fresh = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    if (!repo.metaDone(book.id)) {
+                        val cover = app.opener.saveCover(pub, book.id) ?: rb.savePdfCover(book.id) // v1.1: lightweight PDF publication has no cover service
+                        val authors = pub.metadata.authors.joinToString("، ") { it.name }.ifBlank { null }
+                        repo.updateMeta(book.id, pub.metadata.title, authors, cover)
+                    }
+                    if (!repo.meta2Done(book.id)) {
+                        val m = pub.metadata
+                        val series = m.belongsToSeries.firstOrNull()
+                        repo.updateMeta2(book.id, series?.name, series?.position?.toInt() ?: 0, m.description, m.languages.firstOrNull(), m.subjects.joinToString("، ") { it.name }.ifBlank { null })
+                    }
+                    repo.book(book.id)
+                }.getOrNull()
+            }
+            if (fresh != null) { book = fresh; ui.title.value = fresh.title; ui.author.value = fresh.author.orEmpty(); ui.book.value = fresh }
+        }
 
         val initial = (intent.getStringExtra(EXTRA_LOCATOR) ?: book.locator)?.let { runCatching { Locator.fromJSON(JSONObject(it)) }.getOrNull() }
         val s = prefs.reader.value
@@ -236,6 +245,17 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
         navigator = nav
         if (nav is EpubNavigatorFragment) I18nReader.attach(this, lifecycleScope, nav, book, pub.metadata.languages.firstOrNull()) { prefs.reader.value.fontId == "original" } // [track-c] Arabic/i18n text layer
         applyThemeToContainer(s)
+        // v1.1: fixed-layout pages (PDF/comics) keep clear of the status/navigation bars (and the cutout) instead of drawing
+        // under them; Readium's EPUB navigator pads itself. In fullscreen only the cutout is kept clear, so the page does
+        // not jump when the bars appear with the menu.
+        if (kind != Kind.EPUB) {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(container) { v, ins ->
+                val fs = app.prefs.app.value.fullscreen != "off"
+                val i = ins.getInsets(ReaderChrome.contentInsetTypes(fs))
+                v.setPadding(i.left, i.top, i.right, i.bottom); ins
+            }
+            androidx.core.view.ViewCompat.requestApplyInsets(container)
+        }
 
         // Taps (ReadEra): upper-left = Day⇄Night, upper-right = bookmark, centre = menu, sides = flip (adapter below).
         nav.addInputListener(cornerListener)
@@ -243,12 +263,17 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
         (nav as? DecorableNavigator)?.addDecorationListener(GROUP, object : DecorableNavigator.Listener {
             override fun onDecorationActivated(event: DecorableNavigator.OnActivatedEvent): Boolean {
                 val annId = event.decoration.id.toLongOrNull() ?: return false
-                ui.quote.value = repo.annotations(book.id).firstOrNull { it.id == annId }
+                // v1.1: the annotations query runs off the main thread (it was a SQLite read on every highlight tap).
+                lifecycleScope.launch {
+                    val q = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { repo.annotations(book.id).firstOrNull { it.id == annId } }.getOrNull() }
+                    if (q != null) ui.quote.value = q
+                }
                 return true
             }
         })
 
-        ui.toc.value = flatten(pub.tableOfContents.ifEmpty { pub.readingOrder })
+        // v1.1: PDFs opened by the Sutoor engine carry no Readium TOC; keep the PDF outline (onViewReady may have set it already)
+        ui.toc.value = if (rb.pdfEngineActive && pub.tableOfContents.isEmpty()) rb.pdfTocLinks().ifEmpty { flatten(pub.readingOrder) } else flatten(pub.tableOfContents.ifEmpty { pub.readingOrder })
         ui.ready.value = true
         ui.ttsAvailable.value = kind == Kind.EPUB
         trackDr = TrackDReader(this, this, book, pub, kind != Kind.EPUB, tts, ui).also { it.attach(container.parent as ViewGroup) } // [track-d]
@@ -256,7 +281,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
         rb.onOpened(kind == Kind.EPUB) // [track-b]
         lifecycleScope.launch {
             positions = runCatching { pub.positions() }.getOrDefault(emptyList())
-            ui.totalPositions.intValue = positions.size
+            if (positions.isNotEmpty() || !rb.pdfEngineActive) ui.totalPositions.intValue = positions.size // engine PDFs: page count set by onViewReady
             val hrefs = positions.map { it.href.toString().substringBefore('#') }
             ui.positionHrefs.value = hrefs
             ui.ticks.value = Chapters.ticks(hrefs, ui.toc.value.filter { it.first == 0 }.map { it.second.url().toString().substringBefore('#') })
@@ -264,6 +289,11 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
 
         lifecycleScope.launch {
             nav.currentLocator.collect { loc ->
+                // v1.1 (Omar recording 2026-12-14): the top/bottom bars covered the text after a page turn; a page turn
+                // (tap/swipe/volume key, not a jump from the TOC or slider) now hides them.
+                val pos = loc.locations.position ?: -1
+                if (ui.controls.value && lastTurnPos >= 0 && pos != lastTurnPos && ReaderChrome.hideOnTurn(android.os.SystemClock.uptimeMillis(), lastJumpAt)) setControls(false)
+                lastTurnPos = pos
                 ui.locator.value = loc
                 trackDr?.onLocator(loc) // [track-d]
                 readerG.onLocator(loc.locations.position ?: 0, loc.locations.totalProgression ?: 0.0, container) // [integrator] #141 #145
@@ -442,7 +472,10 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
     override fun close() = finish()
 
     // ------------------------------------------------------------------ navigation (+ ReadEra page history)
-    private fun jumpFrom() { readerG.onJump(); ui.locator.value?.let { history.jump(it) }; syncHistory() } // [integrator] jumps are not page turns
+    /** v1.1: uptime of the last deliberate jump (TOC, slider, go-to-page): those keep the bars; plain page turns hide them. */
+    private var lastJumpAt = 0L
+    private var lastTurnPos = -1
+    private fun jumpFrom() { lastJumpAt = android.os.SystemClock.uptimeMillis(); readerG.onJump(); ui.locator.value?.let { history.jump(it) }; syncHistory() } // [integrator] jumps are not page turns
     private fun syncHistory() {
         ui.canBack.value = history.canBack; ui.canForward.value = history.canForward
         ui.backPage.intValue = history.backTop?.locations?.position ?: 0
@@ -453,6 +486,11 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
     override fun go(locator: Locator) { jumpFrom(); navigator?.go(locator, animated = false); setControls(false) }
     override fun goToProgression(p: Double) {
         jumpFrom()
+        if (rb.pdfEngineActive && positions.isEmpty()) { // v1.1: engine PDFs have no Readium positions service
+            val n = rb.b.pdfPages.intValue
+            if (n > 0) rb.pdfGoTo((p.coerceIn(0.0, 1.0) * n).toInt().coerceIn(0, n - 1))
+            return
+        }
         lifecycleScope.launch { publication.locateProgression(p.coerceIn(0.0, 1.0))?.let { navigator?.go(it) } }
     }
     override fun goToPosition(n: Int) { positions.getOrNull(n - 1)?.let { go(it) } ?: run { if (rb.pdfEngineActive) { jumpFrom(); rb.pdfGoTo(n - 1) } } } // [track-b]
@@ -673,7 +711,7 @@ class ReaderActivity : AppCompatActivity(), ReaderHost, ReaderBHost, ReaderGHost
     }
     private fun clearTtsDecoration() { lifecycleScope.launch { (navigator as? DecorableNavigator)?.applyDecorations(emptyList(), GROUP_TTS) } }
 
-    override fun onPause() { super.onPause(); if (trackDr?.keepPlaying() != true) tts?.pause(); trackDr?.onPause() } // free tier: foreground read-aloud only; Plus keeps reading [track-d]
+    override fun onPause() { super.onPause(); if (trackDr?.keepPlaying() != true) tts?.pause(); trackDr?.onPause() } // read-aloud keeps going in the background when that setting is on (every feature is free) [track-d]
     override fun onResume() { super.onResume(); trackDr?.onResume() } // [track-d]
     override fun trackD(action: String) { trackDr?.open(action) } // [track-d]
     override fun onDestroy() { trackDr?.close(); tts?.shutdown(); super.onDestroy() }

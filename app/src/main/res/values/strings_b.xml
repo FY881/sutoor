@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">لوحة Okabe–Ito مع رمز لكل لون حتى لا يعتمد المعنى على اللون وحده</string>
     <string name="b_export_title">تصدير الملاحظات</string>
     <string name="b_export_sub">TXT، Markdown، HTML، PDF، DOCX، Obsidian، Notion، Anki</string>
-    <string name="b_export_plus">التصدير المتقدم (PDF، DOCX، Obsidian، Notion، Anki)</string>
     <string name="b_export_failed">تعذّر التصدير</string>
     <string name="b_fmt_txt">نص عادي (TXT)</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">فتح</string>
     <string name="b_cancel">إلغاء</string>
     <string name="b_close">إغلاق</string>
-    <string name="b_plus_title">سطور بلس</string>
-    <string name="b_plus_body">«%1$s» من مزايا سطور بلس. ستتوفر عند تفعيل الاشتراك.</string>
     <string name="b_a11y_preset">وضع ضعف البصر</string>
     <string name="b_a11y_preset_sub">خط بحركات كبيرة، حجم 150٪، تباعد أوسع وتباين عالٍ</string>
     <string name="b_high_contrast">تباين عالٍ</string>

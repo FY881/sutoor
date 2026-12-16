@@ -23,4 +23,10 @@
     <string name="g_air_privacy">صرف یہ جواب، وجہ اور آپ کا نوٹ بھیجا جاتا ہے، کتاب یا منتخب متن کبھی نہیں۔ ایک نقل اسی ڈیوائس پر رہتی ہے۔</string>
     <string name="g_air_thanks">شکریہ، رپورٹ ہو گئی۔</string>
     <string name="g_air_saved">رپورٹ اس ڈیوائس پر محفوظ ہو گئی۔</string>
+    <string name="theme_paper">کاغذ اور سیاہی (طے شدہ)</string>
+    <string name="glass_effects">شیشے کے اثرات</string>
+    <string name="glass_effects_sub">مینو اور بارز کے پیچھے دھندلاہٹ اور انعطاف۔ «خودکار» اسے صرف طاقتور آلات پر چلاتا ہے؛ پڑھنے کا صفحہ کبھی دھندلا نہیں ہوتا۔</string>
+    <string name="glass_auto">خودکار</string>
+    <string name="glass_on">آن</string>
+    <string name="glass_off">آف</string>
 </resources>

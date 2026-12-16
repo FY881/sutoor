@@ -6,11 +6,6 @@
     <string name="d_tab_listen">الاستماع</string>
     <string name="d_tab_ai">الذكاء الاصطناعي</string>
     <string name="d_tab_audiobooks">كتب صوتية</string>
-    <string name="d_plus">سطور بلس</string>
-    <string name="d_plus_badge">بلس</string>
-    <string name="d_plus_debug">تفعيل بلس للتجربة (نسخة التطوير فقط)</string>
-    <string name="d_plus_note">لا يوجد دفع داخل التطبيق بعد. ما كان مجانيًا يبقى مجانيًا دائمًا.</string>
-    <string name="d_plus_only">هذه ميزة في سطور بلس</string>
     <string name="d_today">اليوم</string>
     <string name="d_minutes_n">%d د</string>
     <string name="d_pages_n">%d صفحة</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">أضف مفتاحك الخاص في الإعدادات أولًا.</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">خادم سطور لم يُفعّل بعد — استخدم مفتاحك الخاص.</string>
     <string name="d_ai_refused_QUOTA">انتهت مرات اليوم. تتجدد غدًا، أو استخدم مفتاحك الخاص.</string>
-    <string name="d_ai_refused_PLUS_ONLY">هذه ميزة في سطور بلس.</string>
     <string name="d_ai_refused_OFFLINE">لا اتصال (أو وضع عدم الاتصال مفعّل).</string>
     <string name="d_ai_error">تعذّر الحصول على إجابة: %s</string>
     <string name="d_ai_no_hits">لم أجد في الكتاب ما يجيب عن هذا.</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d نقاط ربط</string>
     <string name="d_ab_sync_note">تجريبي: نقاط ربط يدوية + استيفاء خطي للانتقال بين الاستماع والقراءة.</string>
     <string name="d_ab_open_text">افتح في الكتاب</string>
-    <string name="d_ab_bg_plus">التشغيل في الخلفية للكتب الصوتية من مزايا بلس؛ يعمل التطبيق مفتوحًا مجانًا.</string>
     <string name="d_widget_continue">متابعة القراءة</string>
     <string name="d_widget_streak">السلسلة</string>
     <string name="d_widget_quote">اقتباس اليوم</string>

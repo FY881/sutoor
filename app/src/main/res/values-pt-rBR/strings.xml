@@ -351,7 +351,7 @@
     <string name="theme_light">Claro</string>
     <string name="theme_note">As cores dinâmicas exigem Android 12 ou superior</string>
     <string name="theme_system">Sistema</string>
-    <string name="theme_teal">Vidro azul-petróleo (padrão)</string>
+    <string name="theme_teal">Vidro azul-petróleo</string>
     <string name="timer_min">%1$d min</string>
     <string name="timer_off">Desativado</string>
     <string name="title">Título</string>

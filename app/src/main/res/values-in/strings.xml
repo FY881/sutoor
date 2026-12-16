@@ -351,7 +351,7 @@
     <string name="theme_light">Terang</string>
     <string name="theme_note">Warna dinamis memerlukan Android 12 atau lebih baru</string>
     <string name="theme_system">Sistem</string>
-    <string name="theme_teal">Kaca biru petrol (default)</string>
+    <string name="theme_teal">Kaca biru petrol</string>
     <string name="timer_min">%1$d mnt</string>
     <string name="timer_off">Nonaktif</string>
     <string name="title">Judul</string>

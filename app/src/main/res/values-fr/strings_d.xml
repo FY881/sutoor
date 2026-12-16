@@ -6,11 +6,6 @@
     <string name="d_tab_listen">Écoute</string>
     <string name="d_tab_ai">IA</string>
     <string name="d_tab_audiobooks">Livres audio</string>
-    <string name="d_plus">Sutoor Plus</string>
-    <string name="d_plus_badge">Plus</string>
-    <string name="d_plus_debug">Activer Plus pour les tests (version de développement uniquement)</string>
-    <string name="d_plus_note">Pas encore de paiement intégré. Ce qui est gratuit le restera pour toujours.</string>
-    <string name="d_plus_only">Ceci est une fonction Sutoor Plus</string>
     <string name="d_today">Aujourd\'hui</string>
     <string name="d_minutes_n">%d min</string>
     <string name="d_pages_n">%d pages</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">Ajoutez d\'abord votre propre clé dans les réglages.</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">Le serveur Sutoor n\'est pas encore en service ; utilisez votre propre clé.</string>
     <string name="d_ai_refused_QUOTA">Les utilisations du jour sont épuisées. Elles se renouvellent demain, ou utilisez votre propre clé.</string>
-    <string name="d_ai_refused_PLUS_ONLY">Ceci est une fonction Sutoor Plus.</string>
     <string name="d_ai_refused_OFFLINE">Pas de connexion (ou le mode hors ligne est activé).</string>
     <string name="d_ai_error">Impossible d\'obtenir une réponse : %s</string>
     <string name="d_ai_no_hits">Rien dans le livre ne répond à cette question.</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">%d points de synchro</string>
     <string name="d_ab_sync_note">Expérimental : points de synchro manuels + interpolation linéaire pour passer de l\'écoute à la lecture.</string>
     <string name="d_ab_open_text">Ouvrir dans le livre</string>
-    <string name="d_ab_bg_plus">La lecture des livres audio en arrière-plan est réservée à Plus ; en gratuit, elle fonctionne tant que l\'appli est ouverte.</string>
     <string name="d_widget_continue">Continuer la lecture</string>
     <string name="d_widget_streak">Série</string>
     <string name="d_widget_quote">Citation du jour</string>

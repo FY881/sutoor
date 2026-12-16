@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">Okabe–Ito 配色，每种颜色配一个符号，含义不只依靠颜色区分</string>
     <string name="b_export_title">导出笔记</string>
     <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
-    <string name="b_export_plus">导出为 PDF/DOCX/Obsidian/Notion/Anki</string>
     <string name="b_export_failed">导出失败</string>
     <string name="b_fmt_txt">纯文本（TXT）</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">打开</string>
     <string name="b_cancel">取消</string>
     <string name="b_close">关闭</string>
-    <string name="b_plus_title">Sutoor Plus</string>
-    <string name="b_plus_body">“%1$s”是 Sutoor Plus 功能，订阅后即可解锁。</string>
     <string name="b_a11y_preset">弱视模式</string>
     <string name="b_a11y_preset_sub">大号元音符号字体、1.5 倍字号、更宽间距和高对比度</string>
     <string name="b_high_contrast">高对比度</string>

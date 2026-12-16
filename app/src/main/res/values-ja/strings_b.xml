@@ -100,7 +100,6 @@
     <string name="b_safe_palette_sub">Okabe–Ito パレット。色ごとに記号があり、色だけに頼らず意味が伝わります</string>
     <string name="b_export_title">メモをエクスポート</string>
     <string name="b_export_sub">TXT, Markdown, HTML, PDF, DOCX, Obsidian, Notion, Anki</string>
-    <string name="b_export_plus">PDF/DOCX/Obsidian/Notion/Anki へのエクスポート</string>
     <string name="b_export_failed">エクスポートに失敗しました</string>
     <string name="b_fmt_txt">プレーンテキスト（TXT）</string>
     <string name="b_fmt_md">Markdown</string>
@@ -124,8 +123,6 @@
     <string name="b_open">開く</string>
     <string name="b_cancel">キャンセル</string>
     <string name="b_close">閉じる</string>
-    <string name="b_plus_title">Sutoor Plus</string>
-    <string name="b_plus_body">「%1$s」は Sutoor Plus の機能です。サブスクリプションで利用できます。</string>
     <string name="b_a11y_preset">ロービジョンモード</string>
     <string name="b_a11y_preset_sub">大きな母音記号のフォント、1.5 倍のサイズ、広い間隔、高コントラスト</string>
     <string name="b_high_contrast">高コントラスト</string>

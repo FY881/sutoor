@@ -351,7 +351,7 @@
     <string name="theme_light">בהיר</string>
     <string name="theme_note">צבעים דינמיים דורשים Android 12 ומעלה</string>
     <string name="theme_system">מערכת</string>
-    <string name="theme_teal">זכוכית טורקיז (ברירת מחדל)</string>
+    <string name="theme_teal">זכוכית טורקיז</string>
     <string name="timer_min">%1$d דק׳</string>
     <string name="timer_off">כבוי</string>
     <string name="title">כותר</string>

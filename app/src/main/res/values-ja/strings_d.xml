@@ -6,11 +6,6 @@
     <string name="d_tab_listen">聴く</string>
     <string name="d_tab_ai">AI</string>
     <string name="d_tab_audiobooks">オーディオブック</string>
-    <string name="d_plus">Sutoor Plus</string>
-    <string name="d_plus_badge">Plus</string>
-    <string name="d_plus_debug">テスト用に Plus を有効化（開発ビルドのみ）</string>
-    <string name="d_plus_note">アプリ内課金はまだありません。無料の機能はずっと無料です。</string>
-    <string name="d_plus_only">これは Sutoor Plus の機能です</string>
     <string name="d_today">今日</string>
     <string name="d_minutes_n">%d 分</string>
     <string name="d_pages_n">%d ページ</string>
@@ -112,7 +107,6 @@
     <string name="d_ai_refused_NO_PROVIDER">まず設定でご自身のキーを追加してください。</string>
     <string name="d_ai_refused_PROXY_NOT_DEPLOYED">Sutoor サーバーはまだ稼働していません。ご自身のキーをお使いください。</string>
     <string name="d_ai_refused_QUOTA">今日の利用回数を使い切りました。明日リセットされます。またはご自身のキーをお使いください。</string>
-    <string name="d_ai_refused_PLUS_ONLY">これは Sutoor Plus の機能です。</string>
     <string name="d_ai_refused_OFFLINE">接続がありません（またはオフラインモードがオンです）。</string>
     <string name="d_ai_error">回答を取得できませんでした：%s</string>
     <string name="d_ai_no_hits">この本の中に答えになる内容はありません。</string>
@@ -184,7 +178,6 @@
     <string name="d_ab_anchors_n">同期ポイント %d 件</string>
     <string name="d_ab_sync_note">試験的機能：手動の同期ポイントと線形補間で、聴く・読むを切り替えます。</string>
     <string name="d_ab_open_text">本で開く</string>
-    <string name="d_ab_bg_plus">バックグラウンド再生は Plus の機能です。無料版はアプリを開いている間だけ再生できます。</string>
     <string name="d_widget_continue">続きを読む</string>
     <string name="d_widget_streak">連続記録</string>
     <string name="d_widget_quote">今日の引用</string>
